@@ -1,0 +1,760 @@
+HOLLOW CREEK: THE MILLER FARMHOUSE
+DOCUMENTO DE DESIGN DE JOGO,
+ARQUITETURA 3D & BÍBLIA NARRATIVA
+PLATAFORMA ALVO: SONY PLAYSTATION (PS1 — 1998) |
+AMBIENTAÇÃO: MEIO-OESTE DOS EUA | 60 MIN
+1. AMBIENTAÇÃO NORTE-AMERICANA E SINOPSE NARRATIVA
+Outubro de 1997, Condado de Blackwood, interior profundo do Meio-Oeste dos Estados Unidos (divisa rural do
+Iowa).Umtemporalseverodeoutonodesabasobrearegião,transformandoestradasvicinaisdecascalhoeterrapreta
+em atoleiros intransitáveis cercados por quilômetros de milharais densos de quase três metros de altura. Isolada
+no fim da Estrada Condal 9, ergue-se a decrépita propriedade da família Miller — uma casa de fazenda norte-
+americana em estilo vitoriano rural de dois pavimentos (tábuas brancas descascadas, alpendre de madeira podre,
+moinhodeventoenferrujado,celeirovermelhodesbotadoeporãodetempestadesubterrâneo).
+AjovemjornalistainvestigativaClaireDawson(umamulherloiradecabelocurtoefeiçõesdoces)eseuparceirode
+redação, o repórter policial Arthur Pendelton (um homem magro, perspicaz e analítico), viajam noite adentro
+investigando o desaparecimento e a morte suspeita de Hannah Meyer, uma universitária de 22 anos cujo carro foi
+achadoabandonadopertodeHollowCreek.Quandoacaminhonetedaduplacaiemumavaletadelamacomospneus
+rasgados sob a chuva torrencial, eles buscam abrigo na propriedade Miller — entrando no abatedouro de Otis "The
+Hog"Miller,umserialkillerobeso,barrigudoemascarado,comasroupasencharcadasdesangue,quecaça,tortura
+eesquartejaviajantes.Arthurécapturadoemortonoporão,eClaire,inicialmentemunidaapenasdeumaLanterna
+Tática,precisaencontrarumaPistola9mmparaenfrentaroassassinoeescaparcomvida.
+2. DIREÇÃO VISUAL 3D, TERRENO MOLHADO E ÁUDIO SEM DUBLAGEM
+Concebidoparaproduçãoindependentesemvídeos(zeroFMVs)esemdublagemdevoz,todaahistóriaécontadapor
+caixas de texto na tela, documentos escritos e cortes dramáticos para tela preta apoiados por efeitos sonoros
+viscerais (chuva torrencial, trovões, passos na lama, grunhidos guturais na máscara, respiração trêmula e tiros). O
+chão externo combina texturas de terra preta encharcada com poças reflexivas criadas por polígonos
+semitransparentes (semi-transparency bit do PS1). No início, o feixe cônico da lanterna de Claire é a única fonte de
+luznosambientesescuros;noAto2,aobtençãodapistolaadicionacombatebalísticotensocommuniçãoescassa.
+3. ARQUITETURA TÉCNICA DE MODELOS 3D E TEXTURAS (PADRÃO PS1)
+CATEGORIA DE ASSET
+3D ESCALA, POLÍGONOS E MALHA ESPECIFICAÇÃO DE TEXTURAS (VRAM) E
+SOMBREAMENTO
+EscalaGlobaldoMundo 1UnidadeEngine=1,00Metro
+Real
+Terrenototalde120m × 80m divididoem3zonasde
+carregamento(Exterior/Milharal,Farmhousee
+Porão/Celeiro).
+CasaPrincipal
+(Farmhouse) 18,0m (L) × 12,0m (P) ×
+8,5m (A) |850Tris
+Atlasmodularde256×256 px (CLUT8-bit):tábuas
+brancasdescascadas(weatherboard),musgoúmidoe
+telhasdemadeira.
+Terreno,LamaeChão
+Molhado
+Malhasubdivididaemblocosde
+2,0m × 2,0m
+Texturas64×64 px debarroescuro(#261C15)
+mescladasaquadsdepoçasd'águacom50%de
+transparênciaalfaepingos2D.
+Milharal(Cornfield
+Walls)
+Paredesde2,8m dealtura+talos
+avulsos
+Planoscruzadosem"X"(12triângulospormoita)com
+textura64×128 px etransparência1-bit;balançode
+ventoviavértices.
+Modelosde
+Personagens
+Entre240e460triângulospor
+modelo
+Texturas128×128 px semfiltrobilinear(pixelart
+nítidonacosturaUV),sombreadasporGouraud
+Shadingdinâmico.
+ObjetoseArmas(Itens) Entre18e90triângulosporobjeto Atlascompartilhadode128×128 px (4-bit);modelosde
+inspeçãonoinventáriogirama30FPSsobrefundo
+escuro.
+HOLLOW CREEK: THE MILLER FARMHOUSE — GDD & ESPECIFICAÇÕES 3D (PS1) Página 1 de 12
+4. DOSSIÊ FISIONÔMICO, DIMENSÕES 3D E TEXTURAS — PROTAGONISTAS
+ID 01 — CLAIRE DAWSON
+PROTAGONISTA JOGÁVEL | JORNALISTA INVESTIGATIVA
+CLAIRE DAWSON (26ANOS)
+FisionomiaeRosto:1,64m,54kg,compleiçãodelicada.Cabeloloiroclarocurtoem
+cortebobnaalturadoqueixocomfranjasuavelateral.Rostodoceemformatodecoração,
+peleclaracommaçãsrosadas,grandesolhosazuisexpressivos,narizpequenoetraços
+meigosquecriamfortecontrastevisualcomabrutalidadedocenário.
+VestuárioeEquipamento:Jaquetaimpermeávelazul-marinhocurtasobresuéterdelã
+creme,calçajeansazul-clararespingadadebarronostornozelosebotasdechuvamarrons.
+IniciaojogoportandoapenasumaLanternaTáticadeAlumínioe,noAto2,obtém
+umaPistolaSemiautomática9mmcomcoldrenacintura.
+Modelo3DeTexturasPS1(1,64m × 0,48m × 0,32m |410Triângulos|15Ossos):Ocabeloloirocurto
+(#F7DC8A)émodeladocomoumcapacetegeométricocoladoàcabeçasemmechaslongas,garantindoqueo
+personagemsedestaqueimediatamentenaescuridãodachuvaa320×240.Textura128×128 px (CLUT4-bit):64×64
+reservadoaorostodoceparamanterosolhosazuisnítidos,eorestantemapeadoparaajaquetamolhada(combrilho
+especularazuladonotopodosombros).
+ID 02 — ARTHUR PENDELTON
+COPROTAGONISTA (NPC / VÍTIMA) | REPÓRTER INVESTIGATIVO
+ARTHUR PENDELTON (31ANOS)
+FisionomiaeRosto:1,81m,66kg,biotipomagro,esguioeossudo,composturade
+pesquisadorintelectual.Rostoestreitoeanguloso,queixofino,óculosdegraude
+armaçãometálicaretangular,olharanalíticoeperspicaz,cabelocastanho-claro
+alinhadoerepartidodelado.
+VestuárioePapel:Sobretudoimpermeávelbege(trenchcoat)sobrecamisasocial
+brancaegravatabordô,calçacinza-escurarespingadadelamaesapatossociais
+molhados.ÉocérebrodedutivonoAto1(decifraasabotagemnaestradaeafiaçãoda
+casa)antesdeserarrastadoemortoporOtis.
+Modelo3DeTexturasPS1(1,81m × 0,46m × 0,28m |360Triângulos|14Ossos):Silhuetapropositalmente
+estreitaparacontrastarcomacorpulênciaimensadoserialkiller.Osóculossãodesenhadosdiretamentenatextura
+facial128×128 px comdoistriângulosfrontaisdebrilhobrancosemi-transparentesobreosolhos.NoAto3,seu
+modelonoporão(285triângulos)aparecesemosobretudo,comacamisabrancarasgadaeensanguentada.
+5. INTERAÇÃO DE ILUMINAÇÃO DINÂMICA NOS MODELOS (LANTERNA VS.
+FOGO DE ARMA)
+O modelo de Claire possui um nó emissor (Bone_Hand_R) na mão direita. Quando equipa a Lanterna Tática, o
+motorprojetaumconedeluzporvérticesqueiluminaapenasospolígonosdentrodeumângulode35°até7metros
+dedistância.QuandoequipaaPistola 9mm,Claireseguraalanternacomamãoesquerdacruzadasobopunhoda
+arma (técnica Harries), mantendo o feixe apontado para o alvo enquanto o disparo gera um clarão alaranjado de 3
+quadros.
+HOLLOW CREEK: THE MILLER FARMHOUSE — FICHAS DE PERSONAGENS E MODELOS 3D (PARTE I) Página 2 de 12
+6. DOSSIÊ FISIONÔMICO, DIMENSÕES 3D E TEXTURAS — VÍTIMA E SERIAL
+KILLER
+CASO 03 — HANNAH MEYER
+A MULHER DESAPARECIDA E MORTA | UNIVERSITÁRIA
+HANNAH MEYER (22ANOS)
+FisionomiaeRosto:1,66m,56kg,jovemuniversitáriadoMeio-Oeste.Rostooval
+sereno,olhosverdes,cabeloscastanho-escuroscompridoselisos.Desapareceudeznoites
+antesapósseucarrosofrerumapaneprovocadaporaramefarpadonaEstradaCondal9.
+VestuárioeEstadonoJogo:Jaquetacolegialamericana(varsityjacketbordôcom
+mangascreme)ecalçajeans.SeucadáveréencontradoporClairenoAto2dentrodo
+CeleirodeAbate(Z4),sobreumamesadezincocobertadesanguecoagulado,marcasde
+torturaesalgrosso.
+Modelo3DeTexturasPS1(1,66m × 0,50m × 0,30m |240Triângulos|MalhaEstática):Integrado
+diretamenteàgeometriadamesadedesossadoceleiroparapouparciclosdeCPU.Atextura64×128 px utilizaas
+mangascremedajaquetacolegialmanchadasdevermelho-escuropararefletirimediatamenteofeixedalanternade
+Clairequandoojogadorentranoceleiroescuro.
+ALVO 04 — OTIS MILLER
+O SERIAL KILLER (PERSEGUIDOR ATIVO) | AÇOUGUEIRO
+OTIS "THE HOG" MILLER (54ANOS)
+FisionomiaeMáscara:1,88m,145kg,obeso,extremamentebarrigudoepesado,com
+papadalargasoboqueixoerespiraçãoruidosadeenfisema.Ocultaorostocomuma
+máscaragrotescadecourosuínoeestopacosturadacomaramegrosso.Emiteapenas
+bufospesados,risosabafadosegrunhidosguturais.
+VestuárioSujodeSangue:Camisaclaraencardidaesticadasobreaimensabarriga
+redondaeaventaldeaçougueirocompletamenteencharcadodesanguefrescoecoágulos
+escuros,calçajeanslargapresaporsuspensóriosebotasdeborrachaenlameadas.
+Modelo3DeTexturasPS1(1,88m × 0,86m [barriga] × 0,72m |460Triângulos|14Ossos):Possuium
+ossoexclusivonoabdômen(Bone_Belly)quefazabarrigaenormebalançaracadapassopesadonastábuasdacasa.
+Texturadedicadade8-bit(128×128 px,256cores)focadanocontrasteentreopanosujodabarrigaeasmanchas
+densasdesanguearterial(#7F1D1D).Omodeloocupaquasetodaalarguradoscorredoresde1,40m,dificultandoa
+esquivasemusarapistola.
+7. REAÇÃO BALÍSTICA DE OTIS MILLER AOS DISPAROS DA PISTOLA 9MM
+SISTEMA DE IMPACTO, SANGRAMENTO E ATORDOAMENTO POR TIROS (ATO 2 E ATO 3)
+Otis é corpulento demais para ser morto por tiros comuns nos corredores, mas a Pistola 9mm é vital para
+sobreviver:1 tiro no tronco/barrigageraumspraydepartículasvermelhas2Dereduzavelocidadedeleem
+50%por4segundos;3tirosconsecutivosnacabeçamascaradafazemOtiscairdejoelhosbufandodedor
+por 12 segundos, permitindo que Claire passe por ele em corredores estreitos ou acione mecanismos no
+confrontofinal.
+HOLLOW CREEK: THE MILLER FARMHOUSE — FICHAS DE PERSONAGENS E MODELOS 3D (PARTE II) Página 3 de 12
+8. ESQUEMA DE CONTROLES PS1 (LANTERNA TÁTICA E PISTOLA 9MM)
+BOTÃO / COMANDO AÇÃO PRINCIPAL MECÂNICA DE JOGO, SOM E ANIMAÇÃO ASSOCIADA
+D-Pad(Direcional) MovimentaçãoTanque Cimacaminha/correparafrente;Baixorecuaolhandoparaa
+ameaça;Esquerda/DireitagiramocorpodeClairenopróprio
+eixo.
+BotãoQuadrado Correr(Segurar) Aumentaavelocidadepara3,6 m/s.Nalamaouapós8s
+contínuos,Claireficaofeganteeobarulhodechapinharatrai
+Otis.
+BotãoX Interagir/Examinar Abreportas,coletaitens,acionaalavancaseavançaascaixas
+dediálogoemtextonaparteinferiordatela.
+BotãoCírculo Ligar/DesligarLanterna AlternaofeixecônicodaLanternaTática(cliquemetálico
+seco).ApagaraluzreduzoraiodedetecçãovisualdeOtisno
+escuro.
+BotãoR1(Segurar) PosturadeMira(Pistola) AtivoapósobteraPistola9mm.Clairetravaospés,apoiaa
+mãodaarmasobreopulsodalanternaemira
+automaticamentenotorsodeOtis.
+R1+BotãoX DispararPistola9mm Disparaumprojétil9mm(cadênciade0,6sportiro;pentede
+12balas).SegurarCimanoD-Pad+R1miranacabeça
+mascaradadeOtis.
+BotãoL1(Segurar) PrenderaRespiração Dentrodearmáriosoumoitasdomilharal,abafaosomdo
+fôlegodeClaireenquantoOtispassaaoladobufando.
+Start/Select Inventário/Caderno Startabreoinventário3D(combinarmunição,usarkit
+médico).Selectexibeomapadafazendaeasnotascoletadas.
+9. LIGAÇÃO DOS PONTOS NO MAPA E PROGRESSÃO DOS 3 ATOS (00:00 –
+01:00)
+A arquitetura do jogo foi desenhada para que cada objeto 3D encontrado destranque fisicamente o próximo setor do
+mapa,conectandoainvestigaçãojornalísticaàlutapelasobrevivência:
+1.Ponto1→ Ponto2(Ato1:Estrada,MilharaleEntradanaFarmhouse|00:00–00:10):Acaminhonete
+deArthurbatenavaletadaEstrada Condal 9 (`Z1`)apóspassarsobreumacorrentecompregosescondidana
+lama.Sobchuvatorrencial,Claire(equipadaapenascomsuaLanternaTática)eArthurseguematrilhadebarro
+pelomeiodoMilharal(`Z2`)atéaluzamareladavarandadaFarmhouse(`C1`).Aportaprincipaltrancapor
+foraassimqueentram.
+2.Ponto 2 → Ponto 3 (Ato 1: O Breu da Casa e a Emboscada de Arthur | 00:10–00:20):Acasaestásem
+energia. Na Sala de Estar (`C2`), a dupla acha a bolsa ensanguentada de Hannah Meyer. Para abrir a trava
+elétrica da cozinha, Claire pega o Pé-de-Cabra na despensa (`C4`), arranca as tábuas do Quadro de Fusíveis
+nocorredoreinstalaoFusívelde30A.AoentraremnaCozinha(`C5`),umaportacorredizadeferrodeceleiro
+fechaentreosdois:atelaficapretaeouvimosOtiscapturarearrastarArthurparaoporão.
+3.Ponto 3 → Ponto 4 (Ato 2: A Obtenção da Pistola 9mm e Travessia do Quintal | 00:20–00:40):
+Sozinha e caçada por Otis nos corredores, Claire encontra a Chave de Latão do Escritório no banheiro social
+(`C3`), entra no Escritório do Patriarca (`C6`), decifra o código do armário de armas (`19-74`) gravado nos
+troféus de caça e coleta a Pistola Semiautomática 9mm com 12 balas. Quando Otis arromba a porta do
+escritório, o jogador usa a pistola pela primeira vez para atordoá-lo na barriga, foge pela porta dos fundos,
+atravessaoQuintal Enlameado (`Z3`)eentranoCeleiro de Abate (`Z4`),ondeencontraocorpomutilado
+deHannahMeyereaChavedoPorãodeTempestadepresaemummoedordecarne.
+4.Ponto4→ Ponto5(Ato3:MortedeArthur,TiroteionoPorãoeFuga|00:40–01:00):Clairedesceao
+Porão de Abate (`S1–S3`),presenciaamortedeArthurpenduradonosganchos—quelheentregaasChaves
+da Caminhonete Reserva de Otis — e enfrenta o serial killer na câmara da caldeira. Usando a Pistola 9mm,
+Claire precisa atordoar Otis ao lado dos tubos de gás/caldeira e atirar no Galão de Gasolina para explodir o
+subsolo escapandopelaescotilhaexternaatéacaminhoneteem90segundos
+HOLLOW CREEK: THE MILLER FARMHOUSE — CONTROLES E LIGAÇÃO DOS PONTOS Página 4 de 12
+10. CATÁLOGO TÉCNICO DE OBJETOS E ITENS USÁVEIS (3D, TEXTURAS,
+SONS E ANIMAÇÕES)
+Todos os itens abaixo possuem modelos 3D próprios no cenário e no menu de inventário, com dimensões
+proporcionaisàescaladeClaire(`1,64m`),efeitossonorosem16-bitADPCMeanimaçõesesqueléticasdedicadas:
+OBJETO / ITEM TAMANHO 3D &
+MALHA
+TEXTURA &
+POSIÇÃO MAPA SOM ADEQUADO (SFX) & ANIMAÇÃO DE USO
+LanternaTática
+deAlumínio
+(ItemInicial)
+0,24m × 0,06m ×
+0,06m
+28Triângulos
+64×32 px (Cinza
+escovado+lente
+amarela)
+Posição:MãodeClaire
+[0,0,0]
+Som:Cliquemetálicosecodebotão
+(sfx_flash_click.vag).
+Animação:Clairemantémocotovelodobradoa
+90°nacintura;giraopulsoconformeadireçãodo
+olhar(12quadros).
+Pistola
+Semiautomática
+9mm
+(ArmaPrincipal)
+0,21m × 0,14m ×
+0,035m
+64Triângulos
+64×64 px (Açofosco
+preto+punho
+madeira)
+Posição:Escritório
+[X:14.2, Y:0.9,
+Z:9.5]
+Som:Estaloexplosivo9mm+cápsuladelatão
+quicandonoassoalho+ferrolhometálico.
+Animação:PosturaHarries(mãodaarmasobreo
+pulsodalanterna);recuodeombrode8quadros
+portiro;recargatrocandoopenteem38quadros.
+Caixade
+Munição9mm
+(12Balas)
+(3CaixasnoJogo)
+0,12m × 0,06m ×
+0,04m
+18Triângulos
+32×32 px (Papelão
+vermelho/branco)
+Posições:C6,Z4 eS2
+Som:Rasgodepapelão+tilintarmetálicode
+cartuchosdelatão.
+Animação:Claireseagacha(15quadros)ou
+estendeamãosobreabancada(10quadros)e
+guardanabolsalateral.
+Pé-de-Cabrade
+Ferro
+(Crowbar)
+(FerramentaAto
+1)
+0,65m × 0,08m ×
+0,03m
+34Triângulos
+64×32 px (Ferro
+oxidadovermelho)
+Posição:Despensa
+[X:11.0, Y:0.8,
+Z:3.2]
+Som:Rangeragudodepregossendoarrancadosda
+madeirapodre+estalodetábua.
+Animação:Claireencaixaafendanastábuasdo
+quadrodeforçaeforçaocorpoparatráscomas
+duasmãos(30quadros).
+Fusível
+Cerâmicode
+30A
+(ItemdePuzzle)
+0,08m × 0,03m ×
+0,03m
+20Triângulos
+32×32 px (Porcelana
+brancaecobre)
+Posição:SalaJantar
+[X:6.4, Y:1.1,
+Z:2.8]
+Som:Encaixeelétricofirme+estalodefaísca+
+zumbidogravede60Hz.
+Animação:Claireinsereapeçanaalturados
+olhoserecuameiopassoaoverafaísca(18
+quadros).
+Kitde
+Primeiros
+Socorros
+(Cura—2no
+Jogo)
+0,22m × 0,16m ×
+0,08m
+24Triângulos
+64×64 px (Caixa
+brancacomcruz
+verde)
+Posições:BanheiroC3
+eCeleiroZ4
+Som:Fechodemetalabrindo+sprayantisséptico
++rasgodeesparadrapo.
+Animação:Aplicadonoinventário;restauraa
+posturaeretadeClaire(quemancaeseguraas
+costelasquandoferida).
+Galãode
+Gasolina(20
+Litros)
+(AlvoExplosivo)
+0,36m × 0,25m ×
+0,48m
+42Triângulos
+64×64 px (Plástico
+vermelhosujodeóleo)
+Posição:Porão
+[X:15.5, Y:-4.2,
+Z:6.0]
+Som:Líquidochacoalhando+estrondode
+combustãoaoseratingidoportirode9mm.
+Animação:Clairechutaogalãonopisoda
+caldeira(20quadros)erecuamirandocoma
+pistolaparadetonarocombustível.
+Chaveda
+Caminhonete
+Ford78
+(ItemFinalAto3)
+0,07m × 0,03m ×
+0,01m
+16Triângulos
+32×32 px (Metal
+prateado+chaveiro
+couro)
+Posição:Mãode
+Arthur[S2]
+Som:Tilintarcurtodechavessujasdesangue+
+motorV8dandopartidanofinal.
+Animação:Claireseguraamãoensanguentadade
+Arthursuspensonoganchoefechaosdedossobrea
+chave(28quadros).
+11. FEEDBACK VISUAL DE DANO E INVENTÁRIO EM TEMPO REAL
+SEM HUD NA TELA — LEITURA CORPORAL E SONORA
+Para manter a imersão cinematográfica, não há barras de vida na tela. O estado de saúde de Claire é lido
+diretamentenaanimaçãodomodelo3Denosom:Saudável(caminhadafirme,respiraçãosilenciosa);Ferida
+HOLLOW CREEK: THE MILLER FARMHOUSE — CATÁLOGO DE OBJETOS, SONS E ANIMAÇÕES Página 5 de 12
+12. DETALHAMENTO DE TEXTURAS DO AMBIENTE: CHÃO MOLHADO, LAMA,
+CASA E MILHARAL
+AunidadevisualentreoterrenoexternoeointeriordaFarmhouseéconstruídaatravésdeumapaletadecoresfrias
+detempestade(azul-ardósia#1E293B,marrom-lama#2B1D14 ecinza-chuva)contrastadapelovermelhovisceraldo
+sangue(#7F1D1D)nasáreasdeabate:
+• Chão Molhado e Lama Externa: O solo da estrada e do quintal usa um mapa de repetição 64×64 px de terra
+preta com sulcos de pneus preenchidos por água barrenta. Sobre as áreas planas, um segundo plano elevado em
++0,01m usa transparência 50% (Modo B+F/2 do PS1) para refletir o clarão dos relâmpagos e o feixe da lanterna de
+Claire.QuandoClairepisanaspoças,umspriteanimadode4quadros(16×16 px)desenhaondascircularesbrancas
+nospésdela.
+• Madeira da Casa e Rastro de Barro Interno: As paredes externas da casa usam tábuas horizontais brancas
+descascadas(clapboardsiding)comlimoesverdeadonabase.DentrodoHall(`C1`)edaCozinha(`C5`),astexturas
+depisodecarvalhoescuro(64×64 px)trazempegadasdebotastamanho46delamaesanguepré-pintadasnomapa
+UV,guiandovisualmenteojogadorpeloscaminhosqueOtisutiliza.
+• Milharal e Celeiro: O milharal usa folhas secas amareladas e marrons com bordas recortadas em alfa 1-bit; já o
+Celeiro de Abate (`Z4`) e o Porão (`S1–S3`) combinam tábuas vermelhas rachadas, chapas de zinco corrugado
+enferrujadaseparedesdeconcretoúmidocobertasdemanchasescurasdegorduraesangue.
+13. NOTAS ESCRITAS NO DIÁRIO DO AÇOUGUEIRO (TEXTO EM TELA +
+ÁUDIO AMBIENTE)
+NOTA #01 — SALA DE ESTAR [X:5.2, Y:0.8, Z:4.1] (SOM AO LER: CHUVA FORTE NA JANELA E TROVÃO)
+"[Folha arrancada de um livro de contabilidade agrícola] Depois que o frigorífico estadual fechou na crise de 89,
+acharam que eu ia deixar a fazenda apodrecer no meio do milharal. Meu avô construiu este porão de pedra para
+aguentartornado,easparedesdemeiometroseguramqualquergrito.Quandochoveforteemoutubro,aEstrada
+9viraumfunil.Bastaesticaracorrentededentesdeferronabaixadadoriachoeesperarosfaróisapagarem."
+NOTA #02 — ESCRITÓRIO DO PATRIARCA [X:13.8, Y:0.9, Z:8.4] (SOM AO LER: RELÓGIO DE PAREDE E
+VENTO)
+"[Anotação manchada de gordura ao lado do armário de armas] A garota da jaqueta do colégio que peguei na
+semana passada tentou correr pelo milharal no meio do temporal. Não adiantou nada. O milho tem quase três
+metros e só eu conheço a trilha aberta até o celeiro. Tranquei a pistola 9mm do xerife que matei em 94 dentro do
+gabinetedecarvalho.Códigonoanodagrandegeada(19-74).Eunãoprecisodearmadefogo;oganchoeocutelo
+nãofalhamenãogastamchumbo."
+NOTA #03 — CELEIRO DE ABATE [X:42.0, Y:1.0, Z:18.5] (SOM AO LER: ZUMBIDO DE VAREJEIRAS E
+CORRENTES)
+"[Papel pregado com um prego acima da mesa onde está o corpo de Hannah Meyer] Carne jovem esfria rápido
+quando sangra pelo pescoço. Limpei as peças principais na bancada do celeiro e joguei a chave do alçapão de
+tempestade dentro do funil do moedor. Se alguém vier fuçar atrás dela, vai acabar pendurado no mesmo trilho lá
+embaixo."
+NOTA #04 — PORÃO DE ABATE [X:10.4, Y:-4.2, Z:5.5] (SOM AO LER: CALDEIRA CHIANDO E GOTAS DE
+SANGUE)
+"[Escrito com carvão e dedos sujos de sangue na mesa cirúrgica] Vieram dois xeretas da imprensa hoje. O
+magriceladeóculosachouqueeraesperto,mascaiudireitinhonaarmadilhadaportadacozinha.Jápendureiele
+noganchocentraleabriopeito.Aloirinhaficoutrancadaláemcimacomaquelalanternafraca.Vousubiretrazer
+elaviva."
+14. SISTEMA DE 3 FINAIS BASEADOS EM ESCOLHAS E DESEMPENHO
+FINAL DESBLOQUEADO REQUISITO DE GAMEPLAY SEQUÊNCIA FINAL EM TELAS ESTÁTICAS E TEXTO
+FinalA:"Primeira
+Página"
+(FinalVerdadeiro)
+ExaminarocorpodeHannah,
+pegarapastadeprovasdeArthur,
+explodirOtisnoporãoefugirna
+caminhoneteem<60s.
+ClaireaceleraacaminhoneteFord78pelaestradasoba
+auroraenquantooceleiroeacasaqueimamno
+retrovisor.AcapadoTheBlackwoodChronicleestampa
+ocasoemmemóriadeArthurPendelton.
+HOLLOW CREEK: THE MILLER FARMHOUSE — TEXTURAS DO AMBIENTE, NOTAS E FINAIS Página 6 de 12
+15. PLANTA GERAL: ESTRADA, MILHARAL, QUINTAL E MODELOS 3D
+EXTERNOS (ESCALA 1:500)
+PRANCHA ARQ-01: TERRENO EXTERNO (120m × 80m) — COORDENADAS [X,
+Y, Z] E MODELOS 3D
+NORTE: ↑ | ESCALA: 1:500 |
+CHUVA ATIVA
+[Z1] ESTRADA CONDAL 9
+SUV Batido [-42,0,12]
+Corrente c/ Pregos
+[Z2] MILHARAL DENSO
+Altura: 2,80m | Parede 3D
+Trilha de Lama + Poças
+Espantalho [-18,0,4]
+ALPENDRE [0,0,0]
+MILLER FARMHOUSE
+Dim: 18,0m × 12,0m × 8,5m
+(Ver Prancha ARQ-02)
+[Z3] QUINTAL ENLAMEADO
+Moinho 11m [24,0,6]
+ESCOTILHA
+↓ Porão [19,0,-4]
+FORD 78 (FUGA)
+[31,0,-5] (Chave)
+[Z4] CELEIRO DE ABATE
+Dim: 14,0m × 10,0m × 9,0m
+Corpo Hannah [42,1,18]
+Moedor (Chave)
+• Trator Enferrujado (310 Tris)
+• Caixa Munição 9mm #02
+ORIGEM DO MAPA [0,0,0]: Degrau Central do
+Alpendre
+[■ VERDE]: Escotilha p/
+Porão
+[■ AZUL]: Caminhonete de
+Fuga
+16. DIMENSÕES 3D, POSIÇÕES NO MAPA E TEXTURAS DO AMBIENTE
+EXTERNO
+ZonaZ1—EstradaCondal9eCaminhoneteBatida([X:-42.0, Y:0.0, Z:12.0]):Faixadecascalhoe
+lama preta de 6,0m de largura por 45,0m de extensão. Na coordenada [-38.0, 0.0, 8.0] fica a Corrente
+com Estrepes de Ferro (`0,08m` de altura, 32 triângulos, textura enferrujada `32×32 px`). Na valeta lateral
+repousa o SUV Cherokee 1995 de Arthur (`4,40m × 1,80m × 1,65m`, 280 triângulos, textura verde-escura
+`128×128px`comlamanascaixasderodaefaróisacesoscomspritesdehalobranconachuva).
+ZonaZ2—OMilharalDenso([X:-30.0 a -2.0, Y:0.0, Z:-25.0 a +25.0]):Paredãofechadodepés
+demilhode2,80m dealturaqueimpedeafugapelocampoecriaumcorredorclaustrofóbicodebarrolíquidode
+2,20m de largura até a casa. No ponto [-18.0, 0.0, 4.0] ergue-se um Espantalho de Saco de Estopa
+(`2,10m` de altura, 68 triângulos) que balança ao vento e assusta o jogador quando iluminado pelo feixe da
+lanterna de Claire. No Ato 2, um caminho secundário pelo milharal lateral norte permite contornar Otis rumo ao
+quintal.
+Zona Z3 — Quintal Enlameado, Moinho e Caminhonete de Fuga ([X:18.0 a 36.0, Y:0.0,
+Z:-15.0 a +15.0]): Pátio traseiro de terra preta alagada com 4 poças grandes (`3,5m × 2,0m` cada) que
+reduzemavelocidadedecorridadeClaireem15%egeramsomaltodeáguachapinhando.Nocentro(`[24.0,0.0,
+6.0]`)ficaaTorredoMoinhodeVentoAmericano(`2,4m×2,4m×11,0m`dealtura,190triângulos,textura
+de ferro galvanizado oxidado `64×128 px`, com hélice superior girando no temporal). Junto à parede sul da casa
+(`[19.0, 0.0, -4.0]`) fica a Escotilha Dupla do Porão de Tempestade (Storm Cellar) (`1,80m × 1,40m ×
+0,60m`,48triângulos,madeiraverdeapodrecidatrancadaporcadeado).Em`[31.0,0.0,-5.0]`estáestacionadaa
+CaminhoneteFord1978deOtis(`4,90m×1,95m×1,75m`,310triângulos,pinturaazuldescascadaecaçamba
+sujadesangue),veículousadoporClairenafugafinal.
+ZonaZ4—CeleirodeAbateVermelho([X:36.0 a 50.0, Y:0.0, Z:8.0 a 22.0]):Estruturaclássica
+de celeiro americano (`14,0m × 10,0m × 9,0m` de altura, 520 triângulos, tábuas verticais vermelho-escuras
+`128×128 px` e telhado gambrel). No interior ficam um Trator Agrícola Antigo (`3,4m × 1,8m × 2,1m`, 310
+triângulos, obstáculo central para fugir de Otis), fardos de feno quadrados (`1,2m × 0,8m × 0,8m`, 12 triângulos
+cada), a Mesa de Zinco com o Corpo de Hannah Meyer (`[42.0, 1.0, 18.0]`) e o Moedor Industrial de
+Carne(`1,1m×0,8m×1,3m`,85triângulos)queguardaaChavedoPorãodeTempestade.
+EFEITO DE CHUVA, RELÂMPAGOS E NEBLINA DE DISTÂNCIA NO PS1
+Noexterior,ohorizontealémde14 metros decaiparapretoazulado(#090D16)viaDepthQueuingdoGTE.A
+cada 25 segundos, um trovão dispara um flash branco de 3 quadros em todas as texturas do quintal e do
+milharal,revelandoasilhuetabarrigudadeOtiscaminhandonachuvaaolonge.
+HOLLOW CREEK: THE MILLER FARMHOUSE — PLANTA DO TERRENO, MILHARAL E MODELOS 3D Página 7 de 12
+17. PLANTA BAIXA DA FARMHOUSE AMERICANA E MOBILIÁRIO 3D (ESCALA
+1:100)
+PRANCHA ARQ-02: MILLER FARMHOUSE (18,0m × 12,0m) — MÓVEIS 3D,
+COORDENADAS E CONEXÕES
+PÉ-DIREITO: 3,20m |
+ESCALA: 1:100
+ALPENDRE [0,0,0]
+[C1] FOYER E CORREDOR CENTRAL (Largura: 1,60m)
+Quadro Fusíveis [8.2,1.5,0] ARM. #01
+[C3] BANHEIRO E LAVANDERIA
+Banheira (Chave C6)
+Kit Médico #01 ARM. #02 (L1)
+[C2] SALA DE ESTAR / JANTAR
+Sofá + Bolsa Hannah
+Mesa Jantar (Fusível)
+Lareira [Nota #01]
+[C4] DESPENSA (PANTRY)
+Estante (Pé-de-Cabra) Freezer Horizontal
+[C6] ESCRITÓRIO (PISTOLA 9MM)
+Troféus Cervo (19-74)
+GABINETE DE ARMAS [14.2,0.9,9.5]
+★
+Pistola 9mm + 12 Balas + [Nota #02]
+[C5] COZINHA AMERICANA
+Geladeira Ensanguentada
+Ilha Central (Cutelo)
+ARM. #03 (L1)
+PORTA CORREDIZA
+(Captura Arthur)
+PORTA FUNDOS
+→ Quintal Z3 (Ato 2)
+[★
+AMARELO]: Obtenção da Pistola 9mm
+(Ato 2)
+[■ AZUL]: Armários de
+Esconderijo (L1)
+[--- VERMELHO]: Emboscada
+Ato 1
+18. ESPECIFICAÇÕES 3D DOS CÔMODOS, MÓVEIS, TEXTURAS E CONEXÕES
+INTERNAS
+C1—AlpendreFrontaleCorredorCentral(11,0m × 1,60m × 3,20m):Paredescomtexturadepapelde
+parede floral vitoriano amarelado e descascado (`64×128 px`) e rodapé de madeira escura. No ponto `[8.2, 1.5,
+0.0]`ficaoQuadrodeFusíveisPregadocomTábuas(`0,50m×0,65m×0,15m`,26triângulos),ondeClaire
+usa o Pé-de-Cabra e instala o Fusível de 30A para destravar a porta eletromagnética da cozinha. Em `[10.5, 0.0,
+0.6]` fica o Armário Guarda-Casacos #01 (`0,90m × 0,65m × 2,10m`, 36 triângulos, portas com venezianas
+porondeojogadorvêOtispassaremprimeirapessoa).
+C2 — Sala de Estar e Sala de Jantar (6,50m × 4,20m × 3,20m): Mobiliada com um Sofá Floral
+Rasgado(`2,10m×0,90m×0,85m`,54triângulos,coordenada`[3.4,0.0,-3.5]`)ondeestácaídaaBolsacoma
+Carteira de Motorista de Hannah Meyer; uma Lareira de Tijolos (`1,60m × 0,70m × 2,40m`, 48 triângulos)
+contendo a Nota #01; e a Mesa de Jantar de Carvalho (`2,20m × 1,10m × 0,78m`, 44 triângulos, `[6.4, 0.0,
+-2.8]`),sobreaqualrepousaoFusívelCerâmicode30Aaoladodepratoscomcarnepodre.
+C3 — Banheiro Social e Lavanderia (5,20m × 3,40m × 3,20m): Piso de ladrilho quadriculado preto e
+brancosujodeferrugem(`64×64px`).ContémumaBanheiraVitorianadeFerroFundido(`1,70m×0,75m
+× 0,65m`, 62 triângulos, `[2.8, 0.0, 3.6]`) cheia de água escura e sangue onde brilha a Chave de Latão do
+Escritório (acessível no Ato 2 após a captura de Arthur); um gabinete de parede com o Kit de Primeiros
+Socorros#01eoArmáriodeRoupas#02(`L1`).
+C4 — Despensa de Mantimentos / Pantry (5,40m × 3,40m × 3,20m): Estantes metálicas (`1,80m ×
+0,50m × 2,00m`, 40 triângulos) carregadas de potes de conserva e caixas de papelão úmidas. Na bancada `[11.0,
+0.8,-3.2]`estácravadooPé-de-Cabra de Ferro.AofundoháumFreezer Horizontal Desligado(`1,50m×
+0,70m × 0,90m`, 28 triângulos) acorrentado com cadeado que treme levemente quando Claire passa com a
+lanterna.
+C5 — Cozinha Americana dos Fundos (6,20m × 6,00m × 3,20m): Domina o centro uma Ilha de
+Açougueiro de Madeira Maciça (`1,80m × 1,00m × 0,90m`, 38 triângulos, `[14.8, 0.0, 0.0]`) com um cutelo
+cravado no tampo, uma Geladeira Anos 70 Branca (`0,85m × 0,80m × 1,75m`, 32 triângulos) coberta de
+marcas de mãos ensanguentadas e o Armário Despenseiro #03 (`L1`). Um trilho superior sustenta a Porta
+Corrediza de Ferro que separa Claire de Arthur no fim do Ato 1, bloqueando a passagem até que ela obtenha a
+Pistola9mmnoEscritório(`C6`).
+C6—EscritóriodoPatriarca—LocaldaPistola9mm(5,80m × 3,40m × 3,20m):Trancadoduranteo
+Ato 1; aberto no Ato 2 com a Chave de Latão do banheiro. Na parede oeste há duas Cabeças de Cervo
+Empalhadas (`0,55m × 0,60m × 0,70m`, 92 triângulos) com placas metálicas indicando o ano recorde de caça
+(`19-74`).Naparedenorte(`[14.2,0.9,9.5]`)ergue-seoGabinetedeArmasdeCarvalhoeVidroGradeado
+(`1,10m × 0,45m × 2,05m`, 58 triângulos): ao digitar `19-74` no cadeado numérico, Claire coleta a Pistola
+Semiautomática 9mm e a Caixa de Munição #01 (12 balas), destravando simultaneamente a alavanca
+mecânicadaportadosfundosdacozinhaparaoQuintal(`Z3`).
+HOLLOW CREEK: THE MILLER FARMHOUSE — PLANTA DA CASA, MÓVEIS 3D E PISTOLA 9MM Página 8 de 12
+19. PLANTA DO PORÃO DE ABATE (STORM CELLAR) E CONFRONTO COM A
+PISTOLA (ESCALA 1:100)
+PRANCHA ARQ-03: PORÃO SUBTERRÂNEO DE ABATE (-4,20m) —
+TIROTEIO E FUGA FINAL
+PAREDES: PEDRA E CONCRETO ÚMIDO |
+ESCALA: 1:100
+[S1] ESCADA DA ESCOTILHA
+Corredor de
+Ganchos e Sangue
+[19.0, -4.2, -4.0]
+[S2] CÂMARA DE TORTURA
+Bancada [Nota #04]
+★
+Caixa Munição 9mm #03
+Pasta de Provas Arthur
+GANCHO CENTRAL
+Arthur + Chave Ford 78
+[S3] SALA DA CALDEIRA (CHEFE)
+Válvula #1 (Atirar)
+Válvula #2 (Atirar)
+CALDEIRA
+GALÃO 20L
+[S4] RAMPA DE CARGA
+→ Saída p/ Ford 78 (90s)
+[● VERMELHO]: Alvos Balísticos p/
+Pistola 9mm
+[■ AZUL]: Pasta de Provas
+(Final A)
+[■ VERDE]: Fuga p/
+Caminhonete
+20. DIMENSÕES 3D DO SUBSOLO E MECÂNICA DO CONFRONTO FINAL COM
+A PISTOLA 9MM
+Setor S1 — Escada da Escotilha e Corredor de Carcaças (5,0m × 2,20m × 2,60m):Escadaíngremede
+concreto (`[19.0, -4.2, -4.0]`) que desce do Quintal (`Z3`) ao subsolo. O teto possui trilhos enferrujados com 4
+SacosdeEstopaEnsanguentadosSuspensos(`0,60m×0,60m×1,50m`,38triânguloscada)quebalançam
+quandoClaireesbarranelescomalanterna,projetandosombrasmóveisnasparedesdepedraúmida.
+Setor S2 — Câmara de Tortura e Morte de Arthur Pendelton (7,50m × 6,00m × 2,80m): Piso de
+cimento inclinado para um ralo central coberto por uma poça de sangue fresco (`2,4m × 2,4m`, textura `64×64
+px` vermelha escura com reflexo da lâmpada pendente). No centro (`[10.4, -4.2, 5.5]`), Arthur Pendelton está
+suspenso pelos pulsos em uma Talha de Corrente (`285 triângulos`). Na bancada lateral estão a Caixa de
+Munição 9mm #03 (12 balas), a Nota #04 e a Pasta de Couro de Arthur (`0,42m × 0,30m × 0,10m`, 22
+triângulos—itemobrigatórioparaoFinalVerdadeiro).
+Setor S3 — Sala da Caldeira e Confronto Balístico contra Otis Miller (8,50m × 6,00m × 3,00m):
+Assim que Arthur morre e entrega a Chave da Caminhonete Ford 78 para Claire, Otis desce a escada bloqueando
+`S1`eavançacomseucutelopesadoeaventalencharcadodesangue.Paramatá-loeabrirarampadecarga(`S4`),
+ojogadordeveusaraPistola9mmem3etapastáticas:
+•Etapa1(TirosdeContençãoeVálvulas):ManobrarOtisaoredordasduasColunasdeFerro(`0,60m×0,60m
+× 3,00m`) e quando ele passar ao lado das Válvulas de Vapor Pressurizado #1 e #2 (`0,35m` de diâmetro,
+pintadasdevermelho),dispararcomR1 + X paraestourarosregistros—ojatodevaporferventequeimaorosto
+mascaradodeOtis,arrancandosuamáscaradecouroeexpondoseurostodeformado.
+•Etapa2(AtordoamentonaCabeça):Disparar3tirosde9mmnacabeçadescobertadeOtis(R1 + Cima +
+X) quando ele avançar junto à Caldeira de Alta Pressão (`1,80m × 1,40m × 2,40m`, 110 triângulos), fazendo
+seucorpoobesode145kgdesabardejoelhossobreoóleovazado.
+• Etapa 3 (Detonação do Galão de Gasolina): Chutar o Galão de 20L de Gasolina (`[15.5, -4.2, 6.0]`) aos pés
+deOtisedispararumúltimotirode9mmnogalão,incendiandooassassinoedetonandoacaldeira.
+SetorS4—RampadeCargaeCorridaatéaCaminhonete(Cronômetrode90s):Aexplosãodestravao
+portãodecargaleste;Clairesobearampasobdesabamentos,correpeloquintalchuvosoatéaFord1978(`[31.0,
+0.0,-5.0]`),dáapartidacomachavedeArthureatravessaacercademadeiraemdireçãoàestrada.
+BALANCEAMENTO DE MUNIÇÃO 9MM NA CAMPANHA DE 60 MINUTOS
+O jogo disponibiliza exatamente 36 projéteis de 9mm (12 na Pistola no Escritório `C6` + 12 na Caixa do
+Celeiro `Z4` + 12 na Caixa do Porão `S2`). O confronto final exige no mínimo 8 disparos certeiros (2 nas
+válvulas,5emOtise1nogalão),permitindoqueojogadoruseaté28balasparasedefendernasperseguiçõesdo
+Ato2semtravaroprogresso.
+HOLLOW CREEK: THE MILLER FARMHOUSE — PLANTA DO PORÃO E TIROTEIO FINAL Página 9 de 12
+21. ROTEIRO INTEGRAL DE DIÁLOGOS EM TEXTO E DIREÇÃO DE SOM —
+ATO 1 (00:00 – 00:20)
+Guia cronológico completo com todos os diálogos exibidos em caixas de texto na tela, cores de legenda (Claire em
+Branco, Arthur em Azul-Claro, Sistema/Exame em Amarelo, Pensamento em Verde) e gatilhos de
+som/ambientação.
+MOMENTO 01 (00:00) — ESTRADA CONDAL 9 [Z1]: O CARRO SABOTADO NA TEMPESTADE
+[AMBIENTE&SOM:CâmerafixamostraoSUVCherokeeinclinadonavaletadelamapreta.Chuvatorrencialaçoitaa
+lataria (loop ADPCM contínuo). Trovão estoura ao longe, iluminando o paredão do milharal de 2,80m. Os faróis do
+carropiscameapagam.Cliquemetálico:ClaireligasuaLanternaTática.]
+[TEXTO—ARTHUR(Azul-Claro)]:"Droga...oradiadorrachoueosdoispneusdafrenteestãoemtiras.Nãofoi
+buracodechuva,Claire.Olhaoqueficoupresonaroda."(Som:Passoschapinhandonalama+suspirotensodeArthur)
+[TEXTO—CLAIRE(Branco)]:"Umacorrentecompontasdeferrosoldadas...enterradabemnacurvadoriacho.
+Arthur,ocarrodaHannahMeyerfoiachadoamenosdeumquilômetrodaqui."
+[TEXTO—ARTHUR]:"Quemcolocouessacorrentenalamasabiaqueotemporaliaderrubarosinalderádio.Olhalá
+nofimdatrilhadomilharal...temumaluzacesanoalpendredaquelafazenda."
+[TEXTO—CLAIRE]:"Seguraasuapastapertodocorpoeficanofachodaminhalanterna.Vamostentaracharum
+telefoneládentroantesqueahipotermiapegueagente."
+MOMENTO 02 (00:04) — TRILHA DO MILHARAL [Z2] E ALPENDRE DA FARMHOUSE [C1]
+[AMBIENTE & SOM: Gatilho ao passar pela coordenada [-18,0,4] no meio do milharal. O vento uiva forte nas folhas
+secas de milho; o feixe da lanterna de Claire revela o Espantalho de saco de estopa. Acorde metálico grave na trilha
+sonora.]
+[TEXTO—CLAIRE]:"Quecheirohorríveléessevindodovento?Parececarnevelhamisturadacomóleoqueimado..."
+[TEXTO—ARTHUR]:"ÉaantigapropriedadedosMiller.Nosarquivosdojornalconstavaqueofrigoríficodelesfaliu
+háoitoanos.Nãodeviaterninguémmorandoaqui."
+[GATILHONOALPENDRE[0,0,0]:Clairesobeosdegrausdemadeirapodre(somdetábuasrangendo)eabreaporta
+da frente. Assim que os dois entram no Foyer escuro, o vento bate a porta com violência e um trinco externo pesado
+desliza(CLANK!).]
+[TEXTO—ARTHUR]:"Espera!Afechaduracorreupeloladodefora...Claire,alguémacaboudetrancaragenteaqui
+dentro!"(Som:Maçanetasendoforçadainutilmente+respiraçãoacelerada)
+[TEXTO—CLAIRE]:"Calma,Arthur.Deveterumasaídapelosfundosnacozinha.Nãoseafastadaluzdaminha
+lanterna."
+MOMENTO 03 (00:08) — SALA DE ESTAR [C2] E DESPENSA [C4]: A BOLSA DE HANNAH E O QUADRO
+DE FORÇA
+[AMBIENTE&SOM:Breutotalnointerior,iluminadoapenaspeloconedalanternadeClairesobreopapeldeparede
+floraldescascado.Goteiraspingamembaldesdealumínio(PLIM...PLIM...).Aoexaminarosofáem[3.4,0,-3.5]:]
+[TEXTO—CLAIRE]:"Arthur,iluminaaqui!ÉumacarteiradeestudantedaUniversidadeEstadual...'HannahMeyer,
+22anos'.Aalçadabolsafoicortadacomumalâminagrossa!"
+[TEXTO—ARTHUR]:"Elaestevenestasala...eolhaessaspegadasenormesdelamaesanguesecoindoparaaporta
+dosfundos.Atravadacozinhaéeletromagnética;precisamosligaracaixadefusíveisnocorredor."
+[GATILHO AO USAR O PÉ-DE-CABRA E O FUSÍVEL EM [8.2,1.5,0]: Som de madeira rasgando, faísca elétrica e
+zumbidode60Hz.Alâmpadaamareladacozinhapiscaaofundoeatravadestranca(CLACK!).]
+MOMENTO 04 (00:18) — COZINHA AMERICANA [C5]: A EMBOSCADA (CORTE PARA TELA PRETA)
+[AMBIENTE & SOM: Cheiro denso de sangue; moscas zumbem ao redor da ilha central de açougueiro. Arthur avança
+atéaportadesaídaem[584]enquantoClaireexaminaocutelocravadonamesa.]
+[TEXTO—ARTHUR]:"Acheiaportaquedáparaoquintaleparaoceleiro!Vemrápido,Claire,temuma
+caminhonetevelhaláfora—"
+[CORTE INSTANTÂNEO PARA TELA PRETA — ZERO VÍDEO: Ouve-se o estrondo metálico de uma pesada porta
+corrediza de celeiro fechando no trilho (CLANG!!), trancando Claire do lado de dentro da cozinha. Do outro lado da
+chapa de ferro, surge uma respiração imensa, obesa e chiada dentro de uma máscara de couro (BUFOS GUTURAIS).
+Som visceral de um gancho de ferro rasgando carne, seguido pelo grito abafado de Arthur, barulho de óculos
+quebrandonochãoeumcorposendoarrastadopelaescotilhanachuva.]
+[TEXTOEMTELAPRETA—CLAIRE]:"ARTHUR!!Abreessaporta!!Soltaele,seumonstro!ARTHUR!!"(Som:
+HOLLOW CREEK: THE MILLER FARMHOUSE — ROTEIRO DE DIÁLOGOS E SOM (ATO 1) Página 10 de 12
+22. ROTEIRO INTEGRAL DE DIÁLOGOS EM TEXTO E DIREÇÃO DE SOM —
+ATO 2 (00:20 – 00:40)
+MOMENTO 05 (00:21) — CORREDOR CENTRAL [C1] E BANHEIRO [C3]: A CAÇADA COMEÇA
+[AMBIENTE & SOM: A imagem retorna na Cozinha. Claire está sozinha, respiração trêmula. De repente, a porta da
+frente da casa bate com força: passos monstruosamente pesados (THUD... THUD...) fazem as tábuas do corredor
+rangeremsobos145kgdeOtisMiller,acompanhadosporseubufosuínonamáscara.]
+[PENSAMENTO—CLAIRE(Verde)]:(Eleentrounacasa...Pelopesodospassosnoassoalho,eleéenorme.Estou
+desarmada,sótenhoestalanterna.Precisomeescondereacharalgoparamedefender!)
+[GATILHO DENTRO DO ARMÁRIO #01 (SEGURANDO L1): Pelas frestas da madeira, o jogador vê a barriga imensa
+coberta pelo avental encharcado de sangue e a máscara costurada de Otis passando a meio metro da porta. Som de
+batimentocardíacoacelerado(TUM-TUM...TUM-TUM)eoraspardocutelonaparede.]
+[GATILHONABANHEIRA[C3]:Aodrenaraáguasujadesangue(somdesucçãonoralo),umtilintarmetálicorevelaa
+ChavedeLatãodoEscritório.]
+[SISTEMA(Amarelo)]:Vocêobtevea[ChavedeLatãodoEscritório].Hámanchasdegorduraesangueno
+chaveiro.
+MOMENTO 06 (00:27) — ESCRITÓRIO DO PATRIARCA [C6]: A OBTENÇÃO DA PISTOLA 9MM
+[AMBIENTE&SOM:ClairedestrancaoEscritório[C6].Relâmpagosiluminamostroféusdecervonaparede(`19-74`).
+Aodigitar`19-74`noGabinetedeArmasem[14.2,0.9,9.5],atrancadeferroabre(CLICK-CLACK).]
+[SISTEMA(Amarelo)]:Vocêencontroua[PistolaSemiautomática9mm](Carregada:12balas)epuxouaalavanca
+dedestravamentodaportatraseiradacozinha.
+[TEXTO—CLAIRE(Branco)]:"Uma9mmcarregada...Meupaimeensinouaatirarcomumadessasnoclubedo
+condado.Agoraaqueledesgraçadonãovaimepegardemãosvazias."(Som:Engatilharfirmedoferrolhodapistola:
+CHAK-CHAK!)
+[GATILHO DE COMBATE IMEDIATO: No instante em que Claire pega a pistola, Otis arromba a porta do Escritório
+com o ombro (CRASH!), bufando alto e erguendo o cutelo. O jogador deve segurar R1 + X e disparar 2 a 3 tiros no
+abdômenensanguentadodeOtis.]
+[SOM DO DISPARO: Estrondo seco de 9mm ecoando na madeira + grunhido grave e urro abafado de dor de Otis
+("GHRRAAAH!")enquantoelerecuasegurandoabarrigafurada,abrindoespaçoparaClairecorreratéaCozinha.]
+MOMENTO 07 (00:33) — QUINTAL ENLAMEADO [Z3] E CELEIRO DE ABATE [Z4]: O CORPO DE HANNAH
+[AMBIENTE&SOM:ClairesaipelaportadosfundosdaCozinhaparaoQuintal[Z3]sobchuvatorrencial.Ahélicedo
+moinhodeventorangealtoláemcima(SCREEECH...).AoexaminaraEscotilhadoPorãoem[19,0,-4]eaCaminhonete
+Ford78em[31,0,-5]:]
+[PENSAMENTO—CLAIRE(Verde)]:(VozdoArthur...estávindodebaixodessaescotilhademadeira!Maso
+cadeadoestátrancado,eacaminhoneteprecisadachavenaignição.OrastrodesanguelevadiretoparaoCeleiro
+Vermelho.)
+[GATILHO NO INTERIOR DO CELEIRO [Z4 — 42,1,18]: O feixe da lanterna de Claire ilumina a bancada de zinco. Ali
+estáocadávermutiladodeHannahMeyerusandosuajaquetacolegialmanchadadesangueesalgrosso.Acordeagudo
+deviolinodissonante+somdarespiraçãodeClairefalhandoemchoque.]
+[TEXTO—CLAIRE(Branco)]:"MeuDeus...Hannah...Não...Eleesquartejouelacomosefossegado...Eujuroque
+voutiraroArthurdaquiefazeressemonstropagarporvocê!"
+[GATILHO NO MOEDOR DE CARNE [606]: Claire aciona a alavanca reversa do moedor (som de engrenagens sujas
+girando:GRIND-CLANK)eretiraaChavedoPorãodeTempestade.]
+[SISTEMA(Amarelo)]:Vocêobtevea[ChavedoPorãodeTempestade]e[CaixadeMunição9mm(+12balas)].
+[GATILHO DE PERSEGUIÇÃO NO CELEIRO: As portas duplas do celeiro se abrem no temporal. A silhueta obesa de
+Otis aparece contra o relâmpago. Claire deve contornar o trator enferrujado, atordoá-lo com a Pistola 9mm e correr
+peloquintalatédestrancaraEscotilhadoPorão.]
+HOLLOW CREEK: THE MILLER FARMHOUSE — ROTEIRO DE DIÁLOGOS E SOM (ATO 2) Página 11 de 12
+23. ROTEIRO INTEGRAL DE DIÁLOGOS EM TEXTO E DIREÇÃO DE SOM —
+ATO 3 E FINAIS (00:40 – 01:00)
+MOMENTO 08 (00:42) — CÂMARA DE TORTURA [S2]: A MORTE DE ARTHUR PENDELTON
+[AMBIENTE &SOM: Claire desce a escada de pedra [S1]. Osomda chuva fica abafado acima do concreto, substituído
+pelo chiar da caldeira a vapor, o zumbido de lâmpadas fluorescentes falhando e o gotejar lento de sangue no ralo. Em
+[S2], Arthur Pendelton está pendurado pelos pulsos no gancho central, sem o sobretudo, o peito aberto e os óculos
+quebradospenduradosemumaorelha.]
+[TEXTO—CLAIRE(Branco)]:"Arthur!!Não,não,não...Ficacomigo!Euacheiumapistolaláemcima,euvou
+soltaressacorrenteetelevarprohospital!"(Som:Correnteschacoalhando+chorocontidodeClaire)
+[TEXTO—ARTHUR(Azul-Claro—Letrassurgindomuitodevagar,tremendonatela)]:"Claire...você
+veio...Nãotenta...medescer...Ogancho...atravessoumeupulmão...Eujá...nãosinto...minhaspernas..."(Som:Tosse
+úmidaegorgolejodesangue)
+[TEXTO—CLAIRE]:"Paradefalarassim,Arthur!Agenteveioinvestigaressamatériajuntosevaisairdaquijuntos!"
+[TEXTO—ARTHUR]:"Escuta...quandoaqueleporcomearrastou...euarranqueiachave...dacaminhoneteazul...do
+cintodele...Tánaminhamãodireita...Pega...epegaminhapasta...nabancada..."
+[TEXTO—ARTHUR]:"Acaldeira...nasaladofundo...távazandogásegasolina...Usaessaarma,Claire...Mataesse
+desgraçado...econtapromundo...oqueaconteceuaqui..."
+[SOM DE MORTE: Um último suspiro longo de Arthur, seguido de silêncio absoluto na câmara. A cabeça dele pende
+paraafrente.ClairefechaamãosobreaChavedaCaminhoneteFord78.]
+[TEXTO—CLAIRE]:"Descanseempaz,meuamigo...Euprometo."
+MOMENTO 09 (00:48) — SALA DA CALDEIRA [S3]: TIROTEIO FINAL CONTRA OTIS MILLER
+[AMBIENTE&SOM:Estrondometáliconaescada[S1]!Otistrancaasaídadesubidaeentrapesadamentenacâmara
+bufandocomoumjavaliferido,oaventalpingandosangue.Músicaindustrialdepercussãofrenéticainicia.]
+[PENSAMENTO—CLAIRE(Verde)]:(Acouraçadegorduraecourodeleabsorveostirosnopeito!Precisoatirar
+nasduasVálvulasVermelhasdeVaporquandoelepassaraoladodelasparaarrancaraquelamáscara!)
+[GATILHO APÓS ESTOURAR AS 2 VÁLVULAS COM A PISTOLA 9MM: Jato violento de vapor branco (SHHHHHH!!)
+atingeorostodeOtis.Eleurradedorearrancaamáscaradecouroqueimada,revelandoorostoobesoedesfigurado.
+Agoratirosnacabeça(R1+Cima+X)causamdanototal.]
+[GATILHO APÓS 3 TIROS NA CABEÇA + CHUTAR E ATIRAR NO GALÃO DE GASOLINA [468]: Otis cai de joelhos
+sobreocombustível.Clairemiracomasduasmãos:]
+[TEXTO—CLAIRE(Branco)]:"IstoépelaHannah...epeloArthur.Queimenoinferno!"(Som:Disparoúnicode
+9mm→ Explosãoensurdecedoradacaldeira+gritoagonizantedeOtisengolidopelaschamas!)
+MOMENTO 10 (00:55 – 01:00) — FUGA PELA RAMPA [S4] E TEXTOS DOS FINAIS
+[CONTAGEM REGRESSIVA DE 90s: Sirene de pressão da caldeira e vigas desabando. Claire sobe a rampa [S4],
+atravessaalamadoquintal[Z3],entranaFord78egiraachave(somdomotorV8roncandoaltoepneuscantandona
+lama).]
+•TEXTODOFINALA("PRIMEIRAPÁGINA"—ComPastadeArthure<60s):"24deOutubrode1997.A
+caminhoneterompeuacercadapropriedadeMillersegundosantesdacaldeirasubterrâneaexplodiroceleiroeacasa
+principal.ComosdocumentosrecuperadosnapastadeArthurPendeltoneasprovasdosubsolo,apolíciaestadual
+identificoudozevítimasemHollowCreek.AreportagemdecapadeClaireDawsonganhouoprêmionacionalde
+jornalismoinvestigativo—dedicadaàmemóriadeseuparceiroArthurPendeltonedeHannahMeyer."
+•TEXTODOFINALB("SOBREVIVENTENACHUVA"—SemaPastadeArthur):"ClaireDawsonalcançou
+arodoviaestadualaoamanhecer,feridaeemestadodechoque.EmboratenhasobrevividoaostiroscontraOtis
+Miller,oincêndiodegasolinacalcinouoporãoedestruiuasnotasdeinvestigaçãodeArthur.OcasodeHollowCreek
+permaneceuanosenvoltoemdisputaspericiais,eClairenuncamaisvoltouapisarnointerior."
+•TEXTODOFINALC("COLHEITADEOUTUBRO"—MorteouTempoEsgotado):"Otemporalcessouna
+manhãseguintesobreoCondadodeBlackwood.Acaminhonetedosdoisjornalistasdacapitalfoiencontradavaziana
+valetadaEstradaCondal9.Nomeiodomilharalsilencioso,apenasumalanternadealumínioquebradarestou
+enterradanalama."
+HOLLOW CREEK: THE MILLER FARMHOUSE — ROTEIRO DE DIÁLOGOS (ATO 3 E FINAIS) Página 12 de 12
+

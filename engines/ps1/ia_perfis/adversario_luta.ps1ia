@@ -1,0 +1,30 @@
+# Perfil pronto (CP3): o adversário de luta. Fica de frente, chega na distância do golpe, ataca na sorte e recua.
+personagem "Adversário"
+var agressao = 40                   # chance (de 100) de atacar a cada vez que está no alcance
+var recuo_s = 1s                    # o tempo de recuo depois do golpe
+
+estado rodear
+  olhar_para_jogador
+  se distancia > alcance * 2
+    andar_para_jogador
+  senao
+    se aleatorio(100) < agressao
+      ir golpe
+    fim
+  fim
+
+estado golpe
+  se distancia <= alcance
+    atacar
+  senao
+    andar_para_jogador correndo
+  fim
+  se tempo > 1s
+    ir recuar
+  fim
+
+estado recuar
+  fugir_do_jogador
+  se tempo > recuo_s
+    ir rodear
+  fim

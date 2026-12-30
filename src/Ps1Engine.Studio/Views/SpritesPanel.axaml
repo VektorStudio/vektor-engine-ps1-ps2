@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.SpritesPanel"
+             x:DataType="vm:SpritesViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 🎭 Sprites (22/10). Só a tela: a regra está no SpritesViewModel e no Core (SpriteFerramentas). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{tm:C F5C2E7}" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="220, *, 300" Margin="8">
+    <!-- os sprites do projeto -->
+    <DockPanel Grid.Column="0" Margin="0,0,8,0">
+      <StackPanel DockPanel.Dock="Top" Spacing="4">
+        <TextBlock Text="Sprites do projeto" Classes="titulo" />
+        <TextBlock Text="Cada um é uma pasta em assets/sprites com os quadros (PNG). O PS1 e o PS2 montam o atlas no build." Classes="dica" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <TextBox x:Name="NovoNomeBox" Text="{Binding NovoNome}" Watermark="nome do sprite novo" />
+        <Button x:Name="NovoSpriteBotao" Classes="acao" Content="➕ Novo sprite" Command="{Binding NovoAcaoCommand}" />
+        <Button Classes="acao" Content="🔄 Ler de novo" Command="{Binding LerCommand}" />
+      </StackPanel>
+      <ListBox x:Name="SpritesLista" ItemsSource="{Binding Sprites}" SelectedItem="{Binding Escolhido}" Background="{tm:C 181825}" />
+    </DockPanel>
+    <!-- os quadros -->
+    <DockPanel Grid.Column="1">
+      <StackPanel DockPanel.Dock="Top" Spacing="4">
+        <TextBlock Text="Quadros (na ordem da animação)" Classes="titulo" />
+        <WrapPanel>
+          <Button x:Name="QuadroVazioBotao" Classes="acao" Content="🖌 Quadro vazio para desenhar" Command="{Binding QuadroVazioCommand}"
+                  ToolTip.Tip="Um quadro transparente do tamanho de baixo, aberto no editor de pixel art" />
+          <Button Classes="acao" Content="🖌 Desenhar este quadro" Command="{Binding DesenharCommand}" />
+          <Button Classes="acao" Content="📥 Imagens do PC..." Click="OnImagensClick"
+                  ToolTip.Tip="PNG, BMP ou JPG: recorta o fundo e encaixa (ou pixela) no tamanho de baixo; cada imagem vira um quadro" />
+          <Button Classes="acao" Content="🧩 Fatiar uma folha..." Click="OnFolhaClick"
+                  ToolTip.Tip="Uma imagem com vários quadros lado a lado, cortada em quadros do tamanho de baixo" />
+        </WrapPanel>
+        <WrapPanel>
+          <Button x:Name="DeModeloBotao" Classes="acao" Content="🧊 De um modelo 3D (.glb)..." Click="OnModeloClick"
+                  ToolTip.Tip="O Studio desenha cada animação do modelo em várias direções, no tamanho e nas cores de baixo (sem o Blender); o nome vem do campo do sprite novo" />
+          <CheckBox IsChecked="{Binding OitoDirecoes}" Content="8 direções (senão 2, de lado)" Margin="4,0,8,4" />
+          <TextBlock Text="quadros por animação" VerticalAlignment="Center" Margin="0,0,4,4" />
+          <NumericUpDown Value="{Binding Quadros3d}" Minimum="1" Maximum="32" FormatString="0" Width="100" Margin="0,0,4,4" />
+        </WrapPanel>
+        <WrapPanel>
+          <Button Classes="acao" Content="◀ Antes" Command="{Binding QuadroAntesCommand}" />
+          <Button Classes="acao" Content="Depois ▶" Command="{Binding QuadroDepoisCommand}" />
+          <Button Classes="acao" Content="🗑 Tirar o quadro" Command="{Binding RemoverQuadroCommand}" />
+          <ComboBox ItemsSource="{Binding Animacoes}" SelectedItem="{Binding Animacao}" Width="100" Margin="8,0,4,4" />
+          <Button Classes="acao" Content="✨ Animar este quadro" Command="{Binding AnimarCommand}"
+                  ToolTip.Tip="O quadro vira 4: sobe (1 pixel para cima e para baixo), amassa (estica e amassa no chão) ou pisca" />
+        </WrapPanel>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <TextBlock Text="As imagens que entram" Classes="titulo" />
+        <WrapPanel>
+          <TextBlock Text="Tamanho do quadro" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <NumericUpDown Value="{Binding Largura}" Minimum="1" Maximum="256" Increment="8" Width="110" FormatString="0" />
+          <TextBlock Text="×" VerticalAlignment="Center" Margin="4,0" />
+          <NumericUpDown Value="{Binding Altura}" Minimum="1" Maximum="256" Increment="8" Width="110" FormatString="0" Margin="0,0,12,0" />
+          <CheckBox IsChecked="{Binding RecortarFundo}" Content="Recortar o fundo liso" Margin="0,0,6,0" />
+          <NumericUpDown Value="{Binding Tolerancia}" Minimum="0" Maximum="255" Increment="4" Width="100" FormatString="0" ToolTip.Tip="Tolerância do recorte (0 a 255)" />
+        </WrapPanel>
+        <WrapPanel>
+          <CheckBox IsChecked="{Binding Pixelar}" Content="Pixelar em" Margin="0,0,6,0" ToolTip.Tip="Reduz pela média e põe numa paleta pequena (pixel art de verdade). Sem marcar: só encaixa, sem borrar" />
+          <NumericUpDown Value="{Binding Cores}" Minimum="1" Maximum="255" Width="100" FormatString="0" />
+          <TextBlock Text="cores" VerticalAlignment="Center" Margin="4,0,12,0" />
+          <CheckBox IsChecked="{Binding Contorno}" Content="Contorno escuro" Margin="0,0,12,0" />
+          <TextBlock Text="Âncora" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox ItemsSource="{Binding Ancoras}" SelectedItem="{Binding Ancora}" Width="100" ToolTip.Tip="Sem pixelar: onde a imagem fica no quadro (baixo = o pé no chão)" />
+        </WrapPanel>
+        <TextBlock Text="15 cores cabem na paleta de 4 bits do PS1 (a cor 0 é o transparente)." Classes="dica" />
+        <TextBlock x:Name="StatusText" Text="{Binding Status}" Classes="dica" />
+      </StackPanel>
+      <Border Background="{tm:C 181825}" CornerRadius="4" Padding="4">
+        <ListBox x:Name="QuadrosLista" ItemsSource="{Binding Quadros}" SelectedIndex="{Binding QuadroEscolhido}" Background="Transparent">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SpriteQuadroItem">
+              <StackPanel Spacing="2" DoubleTapped="OnQuadroDuploClique">
+                <Image Source="{Binding Miniatura}" Width="72" Height="72" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                <TextBlock Text="{Binding Legenda}" Classes="dica" HorizontalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+    </DockPanel>
+    <!-- a animação e o sprite.json -->
+    <ScrollViewer Grid.Column="2" Margin="8,0,0,0">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Animação" Classes="titulo" />
+        <Border Background="{tm:C 11111B}" CornerRadius="4" Width="280" Height="280">
+          <Image x:Name="PreviaImagem" Source="{Binding Previa}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="8" />
+        </Border>
+        <TextBlock x:Name="InfoText" Text="{Binding Info}" Classes="dica" />
+        <TextBlock Text="No jogo (sprite.json)" Classes="titulo" />
+        <Grid ColumnDefinitions="130, *" RowDefinitions="Auto, Auto, Auto">
+          <TextBlock Text="Altura no mundo (m)" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Column="1" Value="{Binding AlturaMetros}" Minimum="0.05" Maximum="100" Increment="0.1" FormatString="0.##" />
+          <TextBlock Grid.Row="1" Text="Quadros por segundo" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Fps}" Minimum="0" Maximum="60" FormatString="0" />
+          <TextBlock Grid.Row="2" Text="Virar para a câmera" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Modos}" SelectedItem="{Binding Modo}" HorizontalAlignment="Stretch"
+                    ToolTip.Tip="cilindrico: gira só em volta do eixo de pé; esferico: sempre de frente para a tela" />
+        </Grid>
+        <Button Classes="acao" Content="💾 Salvar o sprite.json" Command="{Binding SalvarAjustesCommand}" />
+        <StackPanel IsVisible="{Binding MostraSalas}" Spacing="6">
+          <TextBlock Text="Pôr numa sala do jogo" Classes="titulo" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <ComboBox x:Name="SalaCombo" ItemsSource="{Binding Salas}" SelectedIndex="{Binding SalaIndex}" Width="230" />
+            <Button Classes="acao" Content="🔄" Command="{Binding LerSalasCommand}" ToolTip.Tip="Ler as salas de novo" />
+          </StackPanel>
+          <TextBlock Text="Onde fica o pé (metros: X, altura, Z)" Classes="dica" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <NumericUpDown Value="{Binding PosX}" Increment="0.5" FormatString="0.##" Width="92" />
+            <NumericUpDown Value="{Binding PosY}" Increment="0.5" FormatString="0.##" Width="92" />
+            <NumericUpDown Value="{Binding PosZ}" Increment="0.5" FormatString="0.##" Width="92" />
+          </StackPanel>
+          <TextBlock Text="Altura (m; 0 = a do atlas), quadro inicial, fps (-1 = o do atlas; 0 = parado) e frente (graus no chão: num atlas de 8 direções escolhe a direção)" Classes="dica" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <NumericUpDown x:Name="SpSalaAltura" Value="{Binding SalaAltura}" Minimum="0" Maximum="20" Increment="0.1" FormatString="0.##" Width="70" ToolTip.Tip="altura em metros (0 = a do sprite.json do atlas)" />
+            <NumericUpDown x:Name="SpSalaQuadro" Value="{Binding SalaQuadro}" Minimum="0" Maximum="255" Increment="1" FormatString="0" Width="70" ToolTip.Tip="quadro inicial" />
+            <NumericUpDown x:Name="SpSalaFps" Value="{Binding SalaFps}" Minimum="-1" Maximum="60" Increment="1" FormatString="0" Width="70" ToolTip.Tip="quadros por segundo: -1 = o do atlas; 0 = parado no quadro" />
+            <NumericUpDown x:Name="SpSalaFrente" Value="{Binding SalaFrente}" Minimum="-360" Maximum="360" Increment="45" FormatString="0.#" Width="80" ToolTip.Tip="frente em graus no chão (0 = +Z, 90 = +X)" />
+          </StackPanel>
+          <Button x:Name="PorNaSalaBotao" Classes="acao" Content="📍 Pôr o sprite nesta sala" Command="{Binding PorNaSalaAcaoCommand}" />
+          <TextBlock Text="Nesta sala" Classes="dica" />
+          <ListBox ItemsSource="{Binding NaSala}" SelectedIndex="{Binding NaSalaIndex}" Height="110" Background="{tm:C 181825}" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button x:Name="SpMudarNaSala" Classes="acao" Content="✏ Gravar os campos no escolhido" Command="{Binding MudarNaSalaAcaoCommand}" />
+            <Button Classes="acao" Content="🗑 Tirar da sala" Command="{Binding TirarDaSalaCommand}" />
+          </StackPanel>
+          <TextBlock Text="O PS1 não tem Z-buffer: o sprite entra na tabela de ordenação pela mesma profundidade das paredes. Até 32 sprites por sala. O próximo build (F5) leva para o jogo." Classes="dica" />
+        </StackPanel>
+        <TextBlock Text="{Binding DicaPs2}" Classes="dica" IsVisible="{Binding Ps2}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

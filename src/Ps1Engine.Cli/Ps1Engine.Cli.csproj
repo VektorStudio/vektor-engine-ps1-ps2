@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Ps1Engine.Cli</RootNamespace>
+    <AssemblyName>ps1cli</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ps1Engine.Core\Ps1Engine.Core.csproj" />
+  </ItemGroup>
+
+</Project>

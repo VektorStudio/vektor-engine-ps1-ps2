@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        xmlns:cm="using:Ps1Engine.Core.Common"
+        xmlns:views="using:Ps1Engine.Studio.Views"
+        x:Class="Ps1Engine.Studio.Views.InicioWindow"
+        x:DataType="vm:InicioViewModel"
+        x:CompileBindings="True"
+        Width="760" Height="700" Background="{tm:C 1E1E2E}" WindowStartupLocation="CenterScreen"
+        Title="{Binding Titulo}">
+  <!-- A tela inicial (DT-87). Só a tela: a regra está no InicioViewModel (MVVM) e no StudioInicio (Core). -->
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+    <Style Selector="Button.grande">
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="Padding" Value="16,10" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.bloco">
+      <Setter Property="Width" Value="300" />
+      <Setter Property="Height" Value="110" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+  </Window.Styles>
+  <ScrollViewer>
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock x:Name="TituloText" Text="{Binding Titulo}" FontSize="24" FontWeight="Bold" Foreground="{tm:C 89B4FA}" />
+    <TextBlock x:Name="UltimoText" Text="{Binding UltimoTexto}" FontSize="12" Foreground="{tm:C A6ADC8}" TextWrapping="Wrap" />
+    <Button x:Name="ContinuarBotao" Classes="grande" Content="▶ Continuar o último projeto" Command="{Binding ContinuarCommand}" IsEnabled="{Binding TemUltimo}" />
+    <Button x:Name="AbrirBotao" Classes="grande" Content="📂 Abrir um projeto..." Click="OnAbrirClick" />
+    <Button x:Name="NovoBotao" Classes="grande" Content="✨ Novo projeto" Command="{Binding NovoCommand}" />
+    <Button x:Name="AparenciaBotao" Classes="grande" Content="🎨 Aparência: escolher o visual da engine" Click="OnAparenciaClick" />
+    <Button x:Name="DependenciasBotao" Classes="grande" Content="🛡 Diagnóstico &amp; Instalar Dependências (1 clique)" Click="OnDependenciasClick" />
+    <TextBlock Text="Projetos em desenvolvimento" FontWeight="Bold" Margin="0,6,0,0" />
+    <!-- (21/10) os executáveis PS1EngineStudio e PS2EngineStudio mostram só o bloco do console deles -->
+    <UniformGrid Rows="1">
+      <Border Background="{tm:C 11111B}" CornerRadius="8" Padding="10" Margin="0,0,6,0" IsVisible="{Binding MostraPs1}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="PlayStation 1" FontWeight="Bold" />
+          <TextBlock Text="Nenhum em projects/." FontSize="11" Foreground="{tm:C A6ADC8}" IsVisible="{Binding !TemProjetosPs1}" />
+          <ItemsControl x:Name="ListaPs1" ItemsSource="{Binding ProjetosPs1}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="cm:ProjetoStudio">
+                <Button Content="{Binding Nome}" Background="{tm:C 45475A}" Foreground="{tm:C CDD6F4}" HorizontalAlignment="Stretch" Margin="0,2"
+                        Command="{Binding $parent[Window].((vm:InicioViewModel)DataContext).AbrirExistenteCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border Background="{tm:C 11111B}" CornerRadius="8" Padding="10" Margin="6,0,0,0" IsVisible="{Binding MostraPs2}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="PlayStation 2" FontWeight="Bold" />
+          <TextBlock Text="Nenhum em projects_ps2/." FontSize="11" Foreground="{tm:C A6ADC8}" IsVisible="{Binding !TemProjetosPs2}" />
+          <ItemsControl x:Name="ListaPs2" ItemsSource="{Binding ProjetosPs2}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="cm:ProjetoStudio">
+                <Button Content="{Binding Nome}" Background="{tm:C 1E3A5F}" Foreground="{tm:C CDD6F4}" HorizontalAlignment="Stretch" Margin="0,2"
+                        Command="{Binding $parent[Window].((vm:InicioViewModel)DataContext).AbrirExistenteCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+    <Border IsVisible="{Binding NovoAberto}" Background="{tm:C 11111B}" CornerRadius="8" Padding="14">
+      <StackPanel Spacing="10">
+        <TextBlock Text="1. A plataforma (cada uma com a sua engine)" FontWeight="Bold" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button x:Name="BlocoPs1" Classes="bloco" Background="{tm:C 45475A}" Command="{Binding EscolherPlataformaCommand}" CommandParameter="PS1" IsVisible="{Binding MostraPs1}">
+            <StackPanel>
+              <TextBlock Text="PlayStation 1" FontSize="16" FontWeight="Bold" />
+              <TextBlock Text="PSn00bSDK, DuckStation; salas, cenas, CD" FontSize="11" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="BlocoPs2" Classes="bloco" Background="{tm:C 1E3A5F}" Command="{Binding EscolherPlataformaCommand}" CommandParameter="PS2" IsVisible="{Binding MostraPs2}">
+            <StackPanel>
+              <TextBlock Text="PlayStation 2" FontSize="16" FontWeight="Bold" />
+              <TextBlock Text="ps2sdk, VU1, Play! e PCSX2; Lua, vídeo, música" FontSize="11" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding PlataformaEscolhida}" Spacing="8">
+          <TextBlock Text="2. O tipo de jogo" FontWeight="Bold" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <RadioButton x:Name="Tipo3D" Content="3D" IsChecked="{Binding !Tipo2D}" Foreground="{tm:C CDD6F4}" />
+            <RadioButton x:Name="Tipo2D" Content="2D (plataforma, visão de cima, navinha, luta)" IsChecked="{Binding Tipo2D}" IsEnabled="{x:Static vm:InicioViewModel.Tem2D}" Foreground="{tm:C CDD6F4}"
+                         ToolTip.Tip="A engine 2D (item 51): começa pelo exemplo &quot;Quatro Mundos&quot;, uma fase de cada gênero, e abre no Editor 2D." />
+          </StackPanel>
+          <TextBlock Text="3. O nome (letras, números, _ e -)" FontWeight="Bold" />
+          <TextBox x:Name="NomeBox" Text="{Binding Nome}" Width="300" HorizontalAlignment="Left" />
+          <CheckBox x:Name="CasaFechadaBox" Content="Começar pelo jogo pronto 'Casa fechada' (só PS1)" IsChecked="{Binding CasaFechada}" IsVisible="{Binding EhPs1}" Foreground="{tm:C CDD6F4}" />
+          <StackPanel Spacing="6" IsVisible="{Binding !EhPs1}">
+            <TextBlock Text="4. As opções do PS2 (mudam depois na aba ⚙ Projeto)" FontWeight="Bold" />
+            <ComboBox x:Name="DesenhoNovoBox" ItemsSource="{x:Static vm:InicioViewModel.DesenhosPs2}" SelectedIndex="{Binding DesenhoIndex}" Width="460" />
+            <CheckBox x:Name="Tela16Box" Content="Tela de 16 bits (sobram ~2,4 MB de VRAM para as texturas, contra ~736 KB na de 32; cores com 5 bits por canal)" IsChecked="{Binding Tela16}" Foreground="{tm:C CDD6F4}" />
+            <CheckBox x:Name="MenuPs2Box" Content="Menu antes do jogo (título, Começar/Continuar e as opções)" IsChecked="{Binding MenuPs2}" Foreground="{tm:C CDD6F4}" />
+          </StackPanel>
+          <Button x:Name="CriarBotao" Classes="grande" Content="Criar e abrir" Command="{Binding CriarCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <!-- (04/11/2026) o app do celular na tela inicial, para o PS1 e o PS2: o mesmo da aba 📱 Captura do PS2 -->
+    <views:AppCelularPainel x:Name="AppCelularView" />
+    <TextBlock x:Name="MensagemText" Text="{Binding Mensagem}" Foreground="{tm:C F38BA8}" TextWrapping="Wrap" />
+  </StackPanel>
+  </ScrollViewer>
+</Window>

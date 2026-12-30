@@ -1,0 +1,793 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        xmlns:views="using:Ps1Engine.Studio.Views"
+        x:Class="Ps1Engine.Studio.Views.Ps2Window"
+        x:DataType="vm:Ps2ProjetoViewModel"
+        x:CompileBindings="True"
+        Width="1200" Height="780" Background="{tm:C 1E1E2E}"
+        DragDrop.AllowDrop="True"
+        Title="{Binding Nome, StringFormat='Vektor Engine — {0} (PlayStation 2)'}">
+  <!-- O projeto de PS2 (DT-93): a engine de PS2 é outra, então a janela também. Só a tela: a regra está no
+       Ps2ProjetoViewModel (MVVM). Arraste arquivos para a janela para importar.
+       As abas seguem a ordem do trabalho (aval de 2026-10-16): Projeto → Modelos 3D → Mundo → Som → Lógica → Testar. -->
+  <!-- DSU2 (16/11/2026): o Ctrl+S grava o projeto, como o botão 💾 Salvar -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SalvarCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <!-- o texto comum da janela e dos painéis; a dica e a seção ficam com a cor delas, do App.axaml -->
+    <Style Selector="TextBlock:not(.dica):not(.secao):not(.sinal)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+    <!-- DS7 (20/11/2026): o TextBlock.dica, o TextBlock.secao, o Button.acao e as sub-abas vêm do App.axaml (um estilo só
+         para a janela e os painéis; antes cada painel tinha a sua cópia, com 4 espaçamentos de botão diferentes) -->
+  </Window.Styles>
+  <DockPanel Margin="10">
+    <Border DockPanel.Dock="Top" Background="{tm:C 11111B}" CornerRadius="6" Padding="10" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding Nome, StringFormat='🎮 PS2 · {0}'}" FontSize="18" FontWeight="Bold" Foreground="{tm:C 89B4FA}" />
+          <TextBlock Text="{Binding Pasta}" Classes="dica" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border x:Name="NaoSalvoSelo" IsVisible="False" Background="{tm:C F9E2AF}" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" ToolTip.Tip="Há mudanças que ainda não foram gravadas. O 💾 Salvar e o ▶ Jogar gravam tudo.">
+            <TextBlock Text="● não salvo" FontSize="11" FontWeight="Bold" Foreground="{tm:C 11111B}" />
+          </Border>
+          <Button x:Name="SalvarTopoBotao" Classes="acao" Content="💾 Salvar" Command="{Binding SalvarCommand}" ToolTip.Tip="Grava o ps2projeto.json e o scripts/jogo.lua" />
+          <Button x:Name="JogarTopoBotao" Classes="acao" Content="▶ Jogar" Command="{Binding JogarCommand}" CommandParameter="play" ToolTip.Tip="Compila e abre no Play! (a aba ▶ Testar e lançar tem o resto)" />
+          <Button x:Name="LaboratorioTopoBotao" Classes="acao" Content="🧪 Laboratório" Click="OnLaboratorioClick" ToolTip.Tip="Calculadoras do hardware do PS2: VRAM, som, vídeo e pacote do quadro" />
+          <Button x:Name="PortPcTopoBotao" Classes="acao" Content="🖥 Port PC" Click="OnPortPcTopoClick" ToolTip.Tip="Exporta o jogo como executável nativo de PC (sem emulador) em pasta separada" />
+          <Button x:Name="CockpitTopoBotao" Classes="acao" Content="🚀 Cockpit" Click="OnCockpitTopoClick" ToolTip.Tip="Cockpit Manual + IA, Raytracing Híbrido PRT/SH1, Materiais GS, VTPK DMA e Arenas 32 MB" />
+          <Button x:Name="BuscarTopoBotao" Classes="acao" Content="🔎 Buscar" Click="OnBuscarTopoClick" ToolTip.Tip="Acha qualquer aba ou função pelo nome (Ctrl+K)" />
+          <Button x:Name="AparenciaTopoBotao" Classes="acao" Content="🎨 Aparência" Click="OnAparenciaClick" ToolTip.Tip="Escolhe o visual da engine: minimalista, branco, neon, guiado..." />
+          <Button x:Name="ManuaisTopoBotao" Classes="acao" Content="❓ Manuais" Click="OnManuaisTopoClick" ToolTip.Tip="Os manuais da engine em PDF" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="{tm:C 11111B}" CornerRadius="6" Padding="8" Margin="0,8,0,0">
+      <DockPanel>
+        <ProgressBar DockPanel.Dock="Right" IsIndeterminate="True" IsVisible="{Binding Ocupado}" Width="120" Margin="10,0,0,0" VerticalAlignment="Center" />
+        <!-- DS10 (20/11/2026): o último teste da versão de teste (o FPS e o pior quadro contra a regra 5), sempre à vista -->
+        <TextBlock x:Name="UltimoTesteText" DockPanel.Dock="Right" FontSize="12" Foreground="{tm:C A6ADC8}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="760" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+    <TabControl x:Name="Abas">
+
+      <!-- 1. ⚙ Projeto: as escolhas que valem para o jogo inteiro -->
+      <TabItem x:Name="AbaProjeto" Header="⚙ Projeto">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+            <Button x:Name="SalvarBotao" Classes="acao" Content="💾 Salvar o projeto" Command="{Binding SalvarCommand}" />
+            <Button x:Name="AbrirPastaBotao" Classes="acao" Content="📂 Abrir a pasta do projeto" Click="OnAbrirPastaClick" />
+          </StackPanel>
+          <TabControl Classes="sub">
+            <!-- DS10 (20/11/2026): o que falta para o disco sair, lido do projeto (Views/Ps2EstadoPanel, Core/Ps2/Ps2Prontidao) -->
+            <TabItem x:Name="AbaEstado" Header="🧭 Estado do projeto">
+              <ContentControl x:Name="EstadoHost" />
+            </TabItem>
+            <!-- CT1 a CT3 (28/11/2026): a lista do conteúdo, as duas rotas e a caixa de entrada (Views/ConteudoPanel) -->
+            <TabItem x:Name="AbaConteudo" Header="📦 Conteúdo">
+              <ContentControl x:Name="ConteudoHost" />
+            </TabItem>
+            <TabItem x:Name="AbaCockpitPs2" Header="🚀 Cockpit &amp; Realismo">
+              <ContentControl x:Name="CockpitPs2Host" />
+            </TabItem>
+            <TabItem Header="🖥 Tela e desenho">
+              <ScrollViewer>
+                <StackPanel Spacing="8" Margin="6">
+                  <TextBlock Text="Desenho do 3D" FontWeight="Bold" />
+                  <ComboBox x:Name="DesenhoBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Desenhos}" SelectedIndex="{Binding DesenhoIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="VU1: o microprograma da engine desenha o que está inteiro na tela e o processador recorta o resto. EE: tudo pelo processador (mais lento, igual na tela). ps2gl: a biblioteca aberta estilo OpenGL (LGPL: quem distribuir o jogo tem de permitir trocar a biblioteca)." />
+                  <TextBlock Text="Recorte dos triângulos na borda da tela" FontWeight="Bold" />
+                  <ComboBox x:Name="RecorteBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Recortes}" SelectedIndex="{Binding RecorteIndex}" MinWidth="420" IsEnabled="{Binding DesenhoVu1}" />
+                  <TextBlock Classes="dica" Text="VU1 alivia o processador quando a câmera passa perto de objetos grandes (a ilha do Farol caiu de ~20 ms para ~16 ms por quadro). A rodada do percurso (a regra do FPS) mostra quando vale ligar." />
+                  <TextBlock Text="Personagem cortado pela borda da tela" FontWeight="Bold" />
+                  <ComboBox x:Name="SkinNaBordaBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.SkinsNaBorda}" SelectedIndex="{Binding SkinNaBordaIndex}" MinWidth="420" IsEnabled="{Binding DesenhoVu1}" />
+                  <TextBlock x:Name="AvisoOpcoesText" Text="{Binding AvisoOpcoes}" Foreground="{tm:C F38BA8}" TextWrapping="Wrap" IsVisible="{Binding AvisoOpcoes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="dica" Text="Quando a câmera encosta no jogador ou num ator (o braço da câmera encurtado pela parede), o EE refaz o skin dele: com o personagem da IA de 4.500 triângulos, mais de 30 ms por quadro. VU1 mantém o skin na VU1 e só os triângulos colados na câmera somem (o Farol: de 21 para 60 fps). A rodada do percurso (a regra do FPS) mostra quando vale ligar." />
+                  <TextBlock Text="Pacote do quadro (KB)" FontWeight="Bold" />
+                  <NumericUpDown x:Name="PacoteKbBox" Value="{Binding PacoteKb}" Minimum="0" Maximum="6000" Increment="256" FormatString="0" Width="160" HorizontalAlignment="Left" />
+                  <TextBlock Classes="dica" Text="0 = o pior caso da engine (2 pacotes de ~5 MB do heap). O registro do jogo mostra o pico (PACOTEPICO, no percurso e no robô do gate): ponha o pico com folga (no mínimo 1024) e o resto do heap fica para o jogo. Um quadro que passar não estoura: o que não cabe fica de fora e o registro avisa (PACOTECHEIO)." />
+                  <TextBlock Text="Personagens iguais na tela" FontWeight="Bold" />
+                  <NumericUpDown x:Name="PersonagensNaTelaBox" Value="{Binding PersonagensNaTela}" Minimum="0" Maximum="64" Increment="1" FormatString="0" Width="120" HorizontalAlignment="Left" />
+                  <TextBlock Classes="dica" Text="Quantas cópias de cada ator aparecem juntas (um jogo de luta com 4 lutadores do mesmo corpo: 4). 0 = 1. O pacote do quadro nunca fica abaixo do que o jogador e essas cópias pedem; a linha PACOTE do registro mostra a conta." />
+                  <TextBlock Text="Cadeia da VU1 (KB)" FontWeight="Bold" />
+                  <NumericUpDown x:Name="PacoteVu1KbBox" Value="{Binding PacoteVu1Kb}" Minimum="0" Maximum="2048" Increment="64" FormatString="0" Width="160" HorizontalAlignment="Left" />
+                  <TextBlock Classes="dica" Text="Só no desenho pela VU1. 0 = os 375 KB da engine (24.000 qwords); de 375 a 2048. O VU1PICO do registro mostra o pico do jogo; com a cadeia cheia (VU1CHEIO) os lotes que não cabem ficam de fora." />
+                  <TextBlock Text="Objetos do jogo (máximo)" FontWeight="Bold" />
+                  <NumericUpDown x:Name="ModelosMaxBox" Value="{Binding ModelosMax}" Minimum="0" Maximum="512" Increment="16" FormatString="0" Width="160" HorizontalAlignment="Left" />
+                  <TextBlock Classes="dica" Text="0 = os 64 da engine; de 64 a 512 (cada objeto a mais custa ~1 KB das tabelas). A soma dos vértices não muda." />
+                  <TextBlock Text="Objetos por sala: RAM e VRAM (KB)" FontWeight="Bold" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <NumericUpDown x:Name="PacoteSalaKbBox" Value="{Binding PacoteSalaKb}" Minimum="0" Maximum="12288" Increment="256" FormatString="0" Width="160" />
+                    <NumericUpDown x:Name="VramSalaKbBox" Value="{Binding VramSalaKb}" Minimum="0" Maximum="2048" Increment="32" FormatString="0" Width="160" />
+                  </StackPanel>
+                  <TextBlock Classes="dica" Text="O modo sala do disco: cada sala lê do PACOTE.BIN só os objetos dela, numa região da RAM (256 a 12288 KB) e da VRAM (64 a 2048, múltiplo de 32; 0 = 512). 0 e 0 = todos os objetos no boot, como antes. Não existe no desenho ps2gl." />
+                  <TextBlock Text="Tela" FontWeight="Bold" />
+                  <ComboBox x:Name="TelaBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Telas}" SelectedIndex="{Binding TelaIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="16 bits: a tela e o zbuffer ocupam metade da memória de vídeo (sobram ~2,4 MB para as texturas, contra ~736 KB na de 32); as cores ficam com 32 tons por canal e o pontilhado do GS esconde as faixas, como em muitos jogos de PS2." />
+                  <TextBlock Text="Vídeo" FontWeight="Bold" />
+                  <ComboBox x:Name="ModoVideoBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.ModosVideo}" SelectedIndex="{Binding ModoVideoIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="O 480p (progressivo) só aparece pelo cabo componente (YPbPr); no cabo comum a tela fica preta. Por isso o padrão é 480i e o jogador escolhe segurando triângulo + X no começo, como nos jogos de PS2." />
+                  <TextBlock Text="Tela larga" FontWeight="Bold" />
+                  <ComboBox x:Name="TelaLargaBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.TelasLargas}" SelectedIndex="{Binding TelaLargaIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="16:9 aperta a imagem na horizontal (0,75) para a TV larga esticar de volta. No script Lua, ps2.tela_larga(true) troca durante o jogo." />
+                  <TextBlock Text="Texturas dos objetos" FontWeight="Bold" />
+                  <ComboBox x:Name="TexturasBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Texturas}" SelectedIndex="{Binding TexturasIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="4 bits (PSMT4) ocupa metade da memória de vídeo do 8 bits e cabe o dobro de texturas. O automático só usa 4 bits quando a imagem já tem até 16 cores (nada muda na tela)." />
+                  <TextBlock Text="Paleta das texturas" FontWeight="Bold" />
+                  <ComboBox x:Name="PaletaBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Paletas}" SelectedIndex="{Binding PaletaIndex}" MinWidth="420" />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="🧍 Jogador e comandos">
+              <ScrollViewer>
+                <StackPanel Spacing="8" Margin="6">
+                  <TextBlock Text="Personagem do jogador" FontWeight="Bold" />
+                  <ComboBox x:Name="PersonagemBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Personagens}" SelectedIndex="{Binding PersonagemIndex}" MinWidth="420" />
+                  <TextBlock Classes="dica" Text="Um .glb com esqueleto importado como o jogador (aba 🧱 Modelos 3D) vale mais que esta escolha. No jogo: o clipe 'parado', o 'andar' e o 'pular' (ou idle, walk, jump), até 4500 triângulos e 2 ossos por vértice." />
+                  <TextBlock Text="Comandos do jogo (a página de comandos do manual)" FontWeight="Bold" />
+                  <TextBox x:Name="ComandosBox" Text="{Binding Comandos}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MinWidth="420" Watermark="Pegar e falar = △ Triângulo" />
+                  <TextBlock Classes="dica" Text="Um por linha: a ação, o sinal de igual e os botões. Vêm depois dos da engine (andar, pular, girar a câmera, pausar); o mesmo nome troca o da engine." />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="💿 Disco, menu e texto">
+              <ScrollViewer>
+                <StackPanel Spacing="8" Margin="6">
+                  <TextBlock Text="Vídeo de abertura (intro)" FontWeight="Bold" />
+                  <ComboBox x:Name="VideoBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Videos}" SelectedIndex="{Binding VideoIndex}" MinWidth="420" />
+                  <TextBlock x:Name="IntroInfoText" Text="{Binding IntroInfo}" Classes="dica" />
+                  <TextBlock Classes="dica" Text="O vídeo entra pelo 📥 Importar (.mp4, .mkv, .ogv, .m2v... vira a intro; .ogg é o som de uma intro .m2v pronta) ou arrastado para a janela." />
+                  <CheckBox x:Name="SemMarcaBox" Content="Disco sem o vídeo da Vektor Engine no fim da abertura" IsChecked="{Binding SemMarcaEngine}" />
+                  <TextBlock Classes="dica" Text="Ligado por padrão em todo jogo: o cavaleiro em 16:9 (engines/marca/rumble_dex_16x9.mp4), inteiro numa TV 4:3 com as faixas pretas em cima e embaixo. Só no disco." />
+                  <TextBlock Text="Região do disco e versão" FontWeight="Bold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ComboBox x:Name="RegiaoBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.Regioes}" SelectedIndex="{Binding RegiaoIndex}" MinWidth="320" />
+                    <TextBox x:Name="VersaoBox" Text="{Binding VersaoJogo}" Width="80" Watermark="1.00" />
+                  </StackPanel>
+                  <TextBlock Classes="dica" Text="Vão para o SYSTEM.CNF do disco (VMODE e VER, que a BIOS do PS2 exige nessa ordem com o BOOT2). A engine desenha em 640x448 nos dois modos." />
+                  <TextBlock Text="ID do jogo no disco" FontWeight="Bold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBox x:Name="IdDoDiscoBox" Text="{Binding IdDoDisco}" Width="140" Watermark="HABC_123.45" MaxLength="11" FontFamily="{StaticResource FonteMono}" />
+                    <Button x:Name="SortearIdBotao" Classes="acao" Content="🎲 Sortear" Command="{Binding SortearIdDoDiscoCommand}" ToolTip.Tip="H + as 3 primeiras letras do nome + 5 números; grava ao salvar" />
+                  </StackPanel>
+                  <TextBlock x:Name="IdInfoText" Text="{Binding IdInfo}" Classes="dica" TextWrapping="Wrap" />
+                  <TextBlock Classes="dica" TextWrapping="Wrap" Text="O ID vai para o BOOT2 do SYSTEM.CNF, para o nome do ELF de boot e para o nome da ISO na pasta DVD/ do OPL, que guarda a capa (ART/), a configuração e o cartão virtual por ele. Escolha um (4 letras, _, 3 números, ponto, 2 números) ou deixe vazio: a primeira ISO sorteia e grava, e as seguintes usam o mesmo. Num DVD gravado o ID vai igual no SYSTEM.CNF, mas só um console modificado dá boot em disco gravado." />
+                  <!-- FR5 (21/11/2026): a ordem dos arquivos na ISO (o ordemDisco do ps2projeto.json) -->
+                  <TextBlock Text="Ordem dos arquivos no disco" FontWeight="Bold" />
+                  <TextBox x:Name="OrdemDiscoBox" Text="{Binding OrdemDisco}" AcceptsReturn="True" Height="70" Width="320" HorizontalAlignment="Left"
+                           Watermark="um caminho por linha, ex.: ASSETS/PACOTE.BIN, VIDEO/*" FontFamily="{StaticResource FonteMono}" />
+                  <TextBlock Classes="dica" TextWrapping="Wrap" Text="Do começo do disco para o fim, depois do SYSTEM.CNF e do ELF; o * vale qualquer trecho. O que não estiver na lista vem depois, na ordem de sempre. Pesa num disco gravado (o laser anda menos); pelo OPL no pendrive quase não pesa. Cada ISO grava o build/jogo_lba.txt com onde ficou cada arquivo. Vazio: a ordem de sempre." />
+                  <CheckBox x:Name="MenuBox" Content="Menu antes do jogo (título, Começar/Continuar, Opções)" IsChecked="{Binding Menu}" />
+                  <TextBlock Classes="dica" Text="O título com o aperte Start, o menu e as opções (música, efeitos, vibração, tela, posição da imagem), gravadas no cartão. No script: function novo_jogo() e function continuar(dados), ps2.salvar(texto) e ps2.carregar()." />
+                  <CheckBox x:Name="MultitapBox" Content="Multitap: até 4 controles na porta 1 (jogos de luta de 3 ou 4 no mesmo console)" IsChecked="{Binding Multitap}" />
+                  <TextBlock Classes="dica" Text="Liga o libmtap e os módulos novos do controle (XSIO2MAN, XMTAPMAN e XPADMAN da ROM, ou os do ps2sdk dentro do ELF). No Lua: ps2.lutadores(n) e ps2.lutador_botoes(i); ps2.lutador_portas() diz se o multitap foi achado. Sem ele, os lutadores 1 e 2 usam as portas 1 e 2." />
+                  <CheckBox x:Name="Queda30Box" Content="Cair para 30 fps fixos quando o jogo pesar (a lógica segue a 60 Hz)" IsChecked="{Binding Queda30}" />
+                  <TextBlock Classes="dica" Text="Se 8 dos últimos 60 quadros passam de 13 ms, o jogo desenha 1 quadro a cada 2 VSyncs (30 fps sem tremer) até ficar 3 janelas de 60 quadros sem estouro; aí volta a 60. Desligado, o jogo fica sempre tentando 60. O gate prova com uma carga de mentira (RITMO30)." />
+                  <TextBlock Text="Fonte do texto do jogo" FontWeight="Bold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ComboBox x:Name="FonteBox" ItemsSource="{Binding Fontes}" SelectedIndex="{Binding FonteIndex}" MinWidth="320" />
+                    <NumericUpDown x:Name="FonteTamanhoBox" Value="{Binding FonteTamanho}" Minimum="6" Maximum="40" Increment="1" FormatString="0" Width="120" />
+                    <TextBlock Text="pixels" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="dica" Text="As fontes livres do pacote (tools/fonts). O tamanho é na tela de 640x448; a fonte vira um atlas de 8 bits no build (até 256x256: letras grandes demais não cabem e o build avisa)." />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <!-- DS11 c (20/11/2026): a luz, o quadro em paralelo, o UCAB, a oclusão e o terreno (Views/Ps2OpcoesBuildPanel) -->
+            <TabItem x:Name="AbaBuildAvancado" Header="🎛 Build avançado">
+              <ContentControl x:Name="BuildAvancadoHost" />
+            </TabItem>
+            <TabItem Header="🔧 Ferramentas">
+              <ScrollViewer>
+                <StackPanel Spacing="8" Margin="6">
+                  <TextBlock Classes="dica" Text="O que este computador tem para compilar e testar o jogo de PS2." />
+                  <TextBlock x:Name="FerramentasText" Text="{Binding FerramentasInfo}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+                  <TextBlock Text="🤖 Módulos de IA e Hardware" FontWeight="Bold" Margin="0,10,0,0" />
+                  <TextBlock x:Name="Ps2IaHardwareResumo" Classes="dica" TextWrapping="Wrap" Text="Detectando hardware..." />
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="Perfil:" Classes="dica" VerticalAlignment="Center" />
+                    <ComboBox x:Name="Ps2IaPerfilCombo" MinWidth="260" SelectionChanged="OnPs2IaPerfilChanged">
+                      <ComboBoxItem Content="Automático (recomendado)" />
+                      <ComboBoxItem Content="Só CPU (Notebook leve)" />
+                      <ComboBoxItem Content="GPU Vulkan" />
+                      <ComboBoxItem Content="NVIDIA CUDA" />
+                      <ComboBoxItem Content="AMD ROCm" />
+                    </ComboBox>
+                    <Button Classes="acao" Content="📦 Gerenciar / baixar outras IAs..." Click="OnGerenciarIaClick" />
+                    <Button Classes="acao" Content="🛡 Diagnóstico &amp; Integridade Lite..." Click="OnOpenLiteDiagnosticoClick" />
+                  </StackPanel>
+                  <TextBlock Text="🔄 Atualizar a engine do projeto" FontWeight="Bold" Margin="0,10,0,0" />
+                  <TextBlock Classes="dica" TextWrapping="Wrap" Text="O projeto leva uma cópia do código da engine (o src/ e o Makefile do modelo, em engines/ps2), feita quando foi criado. Para um projeto antigo receber os módulos novos, copie o código do modelo. Os arquivos que o build gera (os *_ia.c, o script_jogo.c...), os scripts e os assets ficam como estão, nada é apagado, e os trocados ficam guardados em engine_anterior/ dentro do projeto." />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="EngineVerBotao" Classes="acao" Content="🔍 Ver o que muda" Click="OnEngineVerClick" />
+                    <Button x:Name="EngineAtualizarBotao" Classes="acao" Content="⬆ Atualizar a engine do projeto" IsEnabled="False" Click="OnEngineAtualizarClick" ToolTip.Tip="Primeiro veja o que muda; o botão aplica exatamente o que foi mostrado" />
+                    <Button x:Name="EngineRollbackBotao" Classes="acao" Content="↩ Restaurar versão anterior" IsEnabled="False" Click="OnEngineRollbackClick" ToolTip.Tip="Restaura a última cópia guardada em engine_anterior/" />
+                  </StackPanel>
+                  <SelectableTextBlock x:Name="EnginePlanoText" Classes="dica" FontFamily="{StaticResource FonteMono}" TextWrapping="Wrap" Text="Clique em &quot;Ver o que muda&quot;." />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </TabItem>
+
+      <!-- 2. 🧱 Modelos 3D: todos os modelos do jogo, abertos na vista 3D -->
+      <TabItem x:Name="AbaFontes" Header="🔤 Fontes">
+        <views:Ps2FontesPanel x:Name="FontesPs2Panel" />
+      </TabItem>
+
+      <TabItem x:Name="AbaControles" Header="🎮 Controles">
+        <ContentControl x:Name="ControlesHost" />
+      </TabItem>
+
+      <TabItem x:Name="AbaModelos" Header="🧱 Modelos 3D">
+        <TabControl x:Name="AbasModelos" Classes="sub">
+          <TabItem x:Name="AbaListaModelos" Header="📦 Modelos">
+            <views:Ps2ModelosPanel x:Name="ModelosPanel" />
+          </TabItem>
+          <TabItem x:Name="AbaCriarOtimizar" Header="📐 Criar e otimizar">
+            <views:Ps2ModelagemPanel x:Name="ModelagemPanel" />
+          </TabItem>
+          <TabItem x:Name="AbaCriarIa" Header="🤖 Criar com IA">
+            <!-- a mesma esteira do Studio do PS1 (Views/IaProducaoPanel), com os limites do PS2 pela marca ps2projeto.json
+                 (IaPerfil): até 2000 faces, textura de 256 cores, voz a 24000 Hz. O objeto entra no jogo pelo build. -->
+            <views:IaProducaoPanel x:Name="IaPanelView" />
+          </TabItem>
+          <!-- DS9 (20/11/2026): o editor de quadros dos sprites junto dos modelos, como no PS1 (antes ficava no 🗺 Mundo) -->
+          <TabItem x:Name="AbaSpritesQuadros" Header="🎭 Sprites (quadros)">
+            <views:SpritesPanel x:Name="SpritesPs2Panel" />
+          </TabItem>
+          <TabItem x:Name="AbaAnimacao" Header="🎞 Animação">
+            <!-- PA2: a linha do tempo do personagem (clipe, quadro, chaves por osso, I/Alt+I, tocar), gravada no .glb -->
+            <views:Ps2AnimacaoPanel x:Name="AnimacaoPanel" />
+          </TabItem>
+          <TabItem x:Name="AbaEditorPersonagem" Header="🧍 Editor de personagem">
+            <!-- item 53: o personagem por partes e por conversa (Views/EditorPersonagemPanel); grava o jogador ou um ator do PS2 -->
+            <views:EditorPersonagemPanel x:Name="EditorPersonagemView" />
+          </TabItem>
+          <TabItem x:Name="AbaCaptura" Header="📱 Captura">
+            <StackPanel Spacing="8" Margin="6">
+              <!-- (21/10, item E) o app no celular: onde está o APK, se está velho, gerar de novo e instalar pelo cabo -->
+              <Border Background="{tm:C 181825}" CornerRadius="6" Padding="8">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="📱 O app no celular (PS2Scan3D: a captura, o Modelo 3D e o Filme 3D)" FontWeight="Bold" />
+                  <TextBlock x:Name="AppEstadoText" Classes="dica" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="GerarApkBotao" Classes="acao" Content="🔨 Gerar o APK novo" Click="OnGerarApkClick" ToolTip.Tip="Compila o app (o Gradle, sem internet; uns minutos)" />
+                    <Button x:Name="InstalarApkBotao" Classes="acao" Content="📲 Instalar no celular pelo cabo" Click="OnInstalarApkClick" />
+                    <ToggleButton x:Name="EnviarOtaApkBotao" Content="📡 Enviar atualização via Wi-Fi" Click="OnEnviarOtaApkClick" ToolTip.Tip="Liga servidor HTTP local (porta 47323) para o celular baixar a atualização pelo Wi-Fi" />
+                    <Button x:Name="PastaApkBotao" Classes="acao" Content="📂 Abrir a pasta do APK" Click="OnPastaApkClick" />
+                  </StackPanel>
+                  <TextBlock Classes="dica" TextWrapping="Wrap" Text="Para instalar pelo cabo, uma vez no celular: Configurações > Sobre o telefone > toque 7 vezes em &quot;Número da versão&quot;; em Opções do desenvolvedor, ligue a &quot;Depuração USB&quot;; ligue o cabo e aceite a pergunta na tela. Sem cabo: copie o app-debug.apk da pasta para o celular e abra ele lá (aceite &quot;instalar apps desconhecidos&quot;)." />
+                  <TextBlock x:Name="AppSaidaText" Classes="dica" FontFamily="{StaticResource FonteMono}" TextWrapping="Wrap" MaxHeight="160" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="dica" Text="O app de captura do celular (tools/ps2_captura_android): no fim da sessão ele mostra o IP e um código de 6 dígitos. O PC e o celular têm de estar na mesma rede (nada vai para a internet). O Studio confere cada arquivo pelo SHA-256 e guarda em assets/captura." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="IP do celular:" VerticalAlignment="Center" />
+                <TextBox x:Name="CelularIpBox" Text="{Binding CelularIp}" Width="160" Watermark="192.168.0.20" />
+                <TextBlock Text="Código:" VerticalAlignment="Center" />
+                <TextBox x:Name="CelularCodigoBox" Text="{Binding CelularCodigo}" Width="90" Watermark="000000" />
+                <Button x:Name="ReceberCelularBotao" Classes="acao" Content="📥 Receber do celular" Command="{Binding ReceberCelularCommand}" />
+                <Button x:Name="AcharCelularBotao" Content="🔎 Achar o celular" Command="{Binding AcharCelularCommand}" ToolTip.Tip="Procura o app na rede local (mDNS) e põe o IP no campo" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ToggleButton x:Name="VigiarRecepcaoBotao" Content="👀 Vigiar o Quick Share e o Bluetooth" IsChecked="{Binding VigiarRecepcao}"
+                              ToolTip.Tip="No app, o botão ZIP manda a sessão pelo Quick Share ou pelo Bluetooth; o .zip que chegar na Downloads entra sozinho, conferido" />
+                <TextBlock x:Name="VigiaInfoTexto" Text="{Binding VigiaInfo}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="Sessões recebidas" FontWeight="Bold" />
+              <ListBox x:Name="CapturasLista" ItemsSource="{Binding Capturas}" SelectedIndex="{Binding CapturaIndex}" MinHeight="60" Background="{tm:C 181825}" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="GerarPersonagemCapturaBotao" Classes="acao" Content="🧍 Gerar personagem" Command="{Binding GerarPersonagemCapturaCommand}"
+                        ToolTip.Tip="O pipeline do PC (tools/captura_pc): a malha base ajustada às silhuetas, a textura das vistas, 25 ossos e os clipes → assets/personagem/personagem.glb" />
+                <Button x:Name="GerarPedidosVozBotao" Content="🎙 Gerar os pedidos da voz" Command="{Binding GerarPedidosVozCommand}"
+                        ToolTip.Tip="O ai_manifest.json da sessão: o objeto 3D, a textura, o som e a música que você pediu no ditado" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="📐 Modelo 3D exato (item 57): as fotos de todos os lados viram a malha exata da pessoa pela fotogrametria (o COLMAP e o OpenMVS, na CPU, uns minutos). Ela fica em assets/modelo_exato; o jogo recebe a versão reduzida (o jogador até 4.500 triângulos, um ator até 2.000), com o esqueleto da engine encaixado. O pacote do 🎬 Filme 3D vai sozinho para a aba 🎬 Filme 3D." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="GerarModeloExatoBotao" Classes="acao" Content="📐 Modelo 3D exato" Command="{Binding GerarModeloExatoCommand}"
+                        ToolTip.Tip="A fotogrametria da sessão escolhida (tools/captura_pc/fotogrametria.py) → assets/modelo_exato/&lt;sessão&gt;" />
+                <Button x:Name="ExatoJogadorBotao" Content="🧍 Exato → jogador" Command="{Binding ExatoParaJogadorCommand}"
+                        ToolTip.Tip="A malha exata reduzida para 4.500 triângulos vira o jogador (assets/personagem/personagem.glb)" />
+                <Button x:Name="ExatoAtorBotao" Content="🧑 Exato → ator" Command="{Binding ExatoParaAtorCommand}"
+                        ToolTip.Tip="A malha exata reduzida para 2.000 triângulos vira um ator com o nome do campo ao lado" />
+                <TextBox x:Name="ExatoAtorNomeBox" Text="{Binding ExatoAtorNome}" Width="120" Watermark="ator" />
+                <TextBlock Text="Centro da pessoa:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ExatoCentroCombo" SelectedIndex="{Binding ExatoCentroIndex}" Width="230"
+                          ToolTip.Tip="Auto: o que o app marcou, trocado pelo da malha se errar mais de 30 cm. App: só o do app. Malha: o meio do anel das câmeras e a coluna mais cheia da malha">
+                  <ComboBoxItem Content="Auto (o do app, conferido)" />
+                  <ComboBoxItem Content="O que o app marcou" />
+                  <ComboBoxItem Content="Pela malha" />
+                </ComboBox>
+              </StackPanel>
+              <!-- (05/11/2026) o recorte do fundo, o rosto riscado com a caneta e a webcam como fonte do modelo -->
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <CheckBox x:Name="ExatoRecorteBox" Content="Recortar o fundo" IsChecked="{Binding ExatoRecorte}"
+                          ToolTip.Tip="A máscara da pessoa em cada foto (o MediaPipe): a fotogrametria só casa os pontos do corpo, não os da parede e dos móveis" />
+                <CheckBox x:Name="ExatoRostoRiscadoBox" Content="Rosto riscado (apagar os riscos)" IsChecked="{Binding ExatoRostoRiscado}"
+                          ToolTip.Tip="Riscos de caneta no rosto dão à fotogrametria os pontos que a pele lisa não tem; depois eles saem das fotos que pintam a malha" />
+                <TextBlock Text="Espelhar a forma do rosto:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ExatoEspelharCombo" SelectedIndex="{Binding ExatoEspelharIndex}" Width="200"
+                          ToolTip.Tip="O lado riscado da pessoa (a esquerda dela): a forma desse lado vai para o outro lado da cabeça">
+                  <ComboBoxItem Content="Não espelhar" />
+                  <ComboBoxItem Content="Do lado esquerdo riscado" />
+                  <ComboBoxItem Content="Do lado direito riscado" />
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="GravarWebcamBotao" Content="📷 Webcam → sessão" Command="{Binding GravarWebcamCommand}"
+                        ToolTip.Tip="A webcam parada e a pessoa girando devagar, uma volta inteira: sai uma sessão nova na lista, pronta para o 📐 Modelo 3D exato (o celular dá mais precisão)" />
+                <TextBlock Text="segundos:" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="ExatoWebcamSegundosBox" Value="{Binding ExatoWebcamSegundos}" Minimum="8" Maximum="120" Width="110" FormatString="0" />
+                <TextBlock Text="altura da pessoa (m):" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="ExatoWebcamAlturaBox" Value="{Binding ExatoWebcamAltura}" Minimum="0.5" Maximum="2.5" Increment="0.01" Width="120" FormatString="0.00" />
+              </StackPanel>
+              <!-- (05/11/2026) o rosto e busto: de perto, a webcam comum dá muito mais detalhe no rosto -->
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="o que gravar:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ExatoWebcamAlvoCombo" ItemsSource="{Binding ExatoWebcamAlvos}" SelectedIndex="{Binding ExatoWebcamAlvoIndex}" Width="420"
+                          ToolTip.Tip="A webcam comum tem pouca resolução: de corpo inteiro (a 2,5 m) o rosto fica com 80 a 100 pixels; sentado a 70 cm, numa cadeira giratória, passa de 500. A meia volta vai de um lado do rosto ao outro pela frente (basta com o espelho do rosto)" />
+                <TextBlock Text="pupilas (cm):" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="ExatoWebcamPupilasBox" Value="{Binding ExatoWebcamPupilas}" Minimum="4.5" Maximum="8.5" Increment="0.1" Width="110" FormatString="0.0"
+                               ToolTip.Tip="A distância entre as pupilas dá o tamanho do busto (a altura não serve): 6,3 cm é a média dos adultos; medida com uma régua no espelho, fica exata" />
+              </StackPanel>
+              <!-- (05/11/2026) o mesmo do app do celular: o temporizador falado, a parede atrás e a lente -->
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="⏱ temporizador:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ExatoWebcamTemporizadorCombo" SelectedIndex="{Binding ExatoWebcamTemporizadorIndex}" Width="90"
+                          ToolTip.Tip="A contagem antes de gravar, em voz alta (a voz pt-BR do Windows) e com bipes, e o número grande na prévia">
+                  <ComboBoxItem Content="3 s" />
+                  <ComboBoxItem Content="5 s" />
+                  <ComboBoxItem Content="10 s" />
+                  <ComboBoxItem Content="12 s" />
+                </ComboBox>
+                <TextBlock Text="atrás da pessoa:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ExatoWebcamFundoCombo" SelectedIndex="{Binding ExatoWebcamFundoIndex}" Width="170"
+                          ToolTip.Tip="A parede lisa atrás da pessoa: o recorte usa a cor dela e a borda do corpo sai justa (95 a 97% contra 74% só pelo MediaPipe, medido)">
+                  <ComboBoxItem Content="Sem parede lisa" />
+                  <ComboBoxItem Content="Parede branca" />
+                  <ComboBoxItem Content="Parede verde" />
+                </ComboBox>
+                <TextBlock Text="abertura da webcam (°):" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="ExatoWebcamAberturaBox" Value="{Binding ExatoWebcamAbertura}" Minimum="30" Maximum="120" Increment="1" Width="110" FormatString="0"
+                               ToolTip.Tip="O ângulo de visão horizontal da webcam (está na caixa ou no site dela; 60 a 78° é o comum). O COLMAP refina a partir dele" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Ao gravar, abre a prévia da webcam (na maior resolução que ela aceita, até 4K): fique de corpo inteiro, espere a contagem e gire devagar. Esc cancela." />
+              <TextBlock Classes="dica" Text="FreeMoCap (programa de fora, aberto no PC): manda os vídeos da sessão para ele processar e traz o esqueleto 3D como um clipe. Só ganha precisão com 2 ou mais câmeras calibradas." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="MandarFreeMoCapBotao" Content="🎥 Mandar para o FreeMoCap" Command="{Binding MandarFreeMoCapCommand}" />
+                <Button x:Name="TrazerFreeMoCapBotao" Content="🎥 Trazer do FreeMoCap" Command="{Binding TrazerFreeMoCapCommand}"
+                        ToolTip.Tip="A gravação processada mais nova do FreeMoCap vira o clipe com este nome" />
+                <TextBox x:Name="ClipeFreeMoCapBox" Text="{Binding ClipeFreeMoCap}" Width="110" Watermark="andar" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Prévia ao vivo: o esqueleto que o celular manda pela rede enquanto você grava (no app, PRÉVIA NO PC; com o IP vazio vai para a rede toda)." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ToggleButton x:Name="PreviaCapturaBotao" Content="📡 Prévia ao vivo" IsChecked="{Binding PreviaLigada}" />
+                <ToggleButton x:Name="GravarAoVivoBotao" Content="⏺ Gravar ao vivo (.psmov3d)" IsChecked="{Binding GravandoAoVivo}"
+                              ToolTip.Tip="Salva os quadros recebidos em tempo real direto em assets/captura/ao_vivo_*.psmov3d (sem áudio)" />
+                <Button x:Name="ExportarBvhBotao" Content="🎞 Exportar → .bvh" Click="OnExportarBvhClick"
+                        ToolTip.Tip="Converte uma tomada (.psmov3d/.skel32) para .bvh padrão (Blender, Godot, Unity, Unreal)" />
+                <Button x:Name="MesclarAdrBotao" Content="🎙 Mesclar ADR" Click="OnMesclarAdrClick"
+                        ToolTip.Tip="Mescla o rosto (52 feições + olhar) e voz WAV de uma tomada ADR (close 50 cm) sobre uma tomada de corpo" />
+                <Button x:Name="FundirMultiCamBotao" Content="🎥 Fundir multi-cam" Click="OnFundirMultiCamClick"
+                        ToolTip.Tip="Funde 2 ou mais tomadas .psmov3d de ângulos diferentes em uma única tomada limpa" />
+                <Button x:Name="ImportarVCamBotao" Content="📹 Importar VCam" Click="OnImportarVCamClick"
+                        ToolTip.Tip="Lê e valida um arquivo camera/vcam_XX.json gravado pela Câmera Virtual 60 fps" />
+                <TextBlock x:Name="PreviaCapturaInfo" Text="{Binding PreviaInfo}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Pose no jogo: o seu movimento no personagem do jogo do PS2, ao vivo (só no build de teste, com o FPS na tela; o jogo lê o host:pose_ao_vivo.bin a cada 4 quadros). Desligar volta aos clipes." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ToggleButton x:Name="PoseNoJogoBotao" Content="🎮 Pose no jogo" IsChecked="{Binding PoseNoJogo}" />
+                <TextBlock x:Name="PoseNoJogoInfo" Text="{Binding PoseNoJogoInfo}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="700" />
+              </StackPanel>
+              <views:PreviaEsqueletoControl x:Name="PreviaEsqueleto" Quadro="{Binding QuadroPrevia}" Height="240" Width="240" HorizontalAlignment="Left" />
+              <TextBox Text="{Binding Log}" IsReadOnly="True" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap" MinHeight="120" />
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <!-- 3. 🗺 Mundo: onde as coisas ficam -->
+      <TabItem x:Name="AbaMundo" Header="🗺 Mundo">
+        <TabControl x:Name="AbasMundo" Classes="sub">
+          <TabItem x:Name="AbaCena" Header="🏠 Cena">
+            <views:Ps2CenaPanel x:Name="CenaPanel" />
+          </TabItem>
+          <TabItem Header="🏔 Terreno">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="6">
+                <TextBlock x:Name="TerrenoInfoText" Text="{Binding TerrenoInfo}" Classes="dica" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="MapaAlturaBotao" Classes="acao" Content="🏔 Mapa de altura..." Click="OnMapaAlturaClick" />
+                  <Button x:Name="RelevoIaBotao" Classes="acao" Content="🤖 Relevo de uma foto (IA)..." Click="OnRelevoIaClick" IsEnabled="{Binding !Ocupado}" />
+                  <CheckBox x:Name="RelevoInverterBox" Content="Inverter (fundo = alto)" IsChecked="{Binding RelevoInverter}" />
+                </StackPanel>
+                <TextBlock Classes="dica" Text="O mapa de altura é uma imagem em tons de cinza (branco = alto). Importe ou desenhe o mapa; o tamanho, a altura e a grade ficam no ps2projeto.json (terrenoTamanho, terrenoAltura, terrenoLado). Uma cor.png ao lado do altura.png pinta o terreno. O relevo de um GeoTIFF real está em 🧱 Modelos 3D → 📐 Criar e otimizar." />
+                <!-- GP1 (16/11/2026): o terreno por regra (Ps2TerrenoGerador) -->
+                <Border x:Name="TerrenoGeradorPainel" BorderBrush="{tm:C 45475A}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,6,0,0">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="🎲 Gerar o terreno por regra" FontWeight="Bold" />
+                    <TextBlock Classes="dica" TextWrapping="Wrap" Text="Os morros, o vale, o barranco no limite do mapa, a estrada abaulada com valetas e os lugares planos (as portas). A mesma semente dá o mesmo terreno; a imagem atual fica guardada como altura_anterior_*.png; a receita vai para assets/terreno/gerador.json." />
+                    <WrapPanel Orientation="Horizontal">
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Semente" /><NumericUpDown x:Name="TerSementeBox" Value="{Binding TerSemente}" Minimum="0" Maximum="2000000000" Increment="1" FormatString="0" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Morros (% da altura)" /><NumericUpDown x:Name="TerMorrosBox" Value="{Binding TerMorros}" Minimum="0" Maximum="100" Increment="5" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Largura dos morros (m)" /><NumericUpDown x:Name="TerEscalaBox" Value="{Binding TerEscala}" Minimum="2" Maximum="200" Increment="2" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Vale no meio (%)" /><NumericUpDown x:Name="TerValeBox" Value="{Binding TerVale}" Minimum="0" Maximum="100" Increment="5" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Barranco na borda (%)" /><NumericUpDown x:Name="TerBarrancoBox" Value="{Binding TerBarranco}" Minimum="0" Maximum="100" Increment="5" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Faixa do barranco (m)" /><NumericUpDown x:Name="TerLarguraBarrancoBox" Value="{Binding TerLarguraBarranco}" Minimum="0" Maximum="100" Increment="1" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Inclinação máxima (°)" /><NumericUpDown x:Name="TerInclinacaoBox" Value="{Binding TerInclinacao}" Minimum="5" Maximum="60" Increment="1" Width="130" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Largura da estrada (m)" /><NumericUpDown x:Name="TerLarguraEstradaBox" Value="{Binding TerLarguraEstrada}" Minimum="1" Maximum="20" Increment="0.5" Width="130" /></StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="Estrada: os pontos em metros, &quot;x,z; x,z; ...&quot; (o meio do mapa é 0,0; vazio = sem estrada)" />
+                    <TextBox x:Name="TerEstradaBox" Text="{Binding TerEstrada}" Watermark="-30,0; 0,5; 30,0" />
+                    <TextBlock Text="Lugares planos (portas, pátio): &quot;x,z,raio,altura; ...&quot; em metros" />
+                    <TextBox x:Name="TerPlanosBox" Text="{Binding TerPlanos}" Watermark="10,-8,2.5,2" />
+                    <!-- DS11 i (20/11/2026): a praia do gerador (AQ6), que só a linha de comando mudava -->
+                    <TextBlock Text="Praia (vazio = sem): &quot;lado,nível,linha,largura,fundo&quot; em metros; o lado é x+, x-, z+ ou z- (para onde fica o mar)" />
+                    <TextBox x:Name="TerPraiaBox" Text="{Binding TerPraia}" Watermark="z+,0,20,6,4" ToolTip.Tip="O nível da água (o do ps2.mar), onde a areia encontra a água (metros do centro para o lado do mar), a largura da rampa de areia e quanto o fundo desce abaixo do nível. Desse lado o barranco da borda não sobe." />
+                    <!-- GP6 (20/11/2026): a cor do chão junto com o relevo -->
+                    <CheckBox x:Name="TerCorBox" Content="Pintar o chão também (cor.png: a estrada, a valeta, a areia, a grama no plano, a terra e a pedra nas encostas)" IsChecked="{Binding TerCor}" ToolTip.Tip="As cores ficam na receita (assets/terreno/gerador.json, em &quot;cores&quot;): troque pelas do jogo. A cor.png anterior fica guardada como cor_anterior_*.png." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button x:Name="GerarTerrenoBotao" Classes="acao" Content="🎲 Gerar terreno" Command="{Binding GerarTerrenoCommand}" IsEnabled="{Binding !Ocupado}" />
+                      <Button x:Name="SementeNovaTerrenoBotao" Content="🔀 Semente nova" Command="{Binding SementeNovaTerrenoCommand}" IsEnabled="{Binding !Ocupado}" />
+                    </StackPanel>
+                    <TextBlock x:Name="TerRelatorioText" Text="{Binding TerRelatorio}" TextWrapping="Wrap" Classes="dica" />
+                    <!-- GP10 (20/11/2026): clicar na vista de cima desenha a estrada; Shift+clique põe um lugar plano -->
+                    <TextBlock Classes="dica" TextWrapping="Wrap" Text="Clique na vista de cima para pôr o próximo ponto da estrada; Shift+clique põe um lugar plano (2,5 m, na altura do chão ali). A linha de cima da imagem é o lado −Z." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button x:Name="TerTirarPontoBotao" Content="↶ Tirar o último ponto" Command="{Binding TerTirarPontoCommand}" />
+                      <Button x:Name="TerLimparEstradaBotao" Content="🧹 Apagar a estrada" Command="{Binding TerLimparEstradaCommand}" />
+                    </StackPanel>
+                    <Panel x:Name="TerVistaPainel" Width="256" Height="256" HorizontalAlignment="Left" Background="{tm:C 1E1E2E}">
+                      <Image x:Name="TerPreviaImagem" Source="{Binding TerPrevia}" Width="256" Height="256" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="None" />
+                      <Canvas x:Name="TerMarcasCanvas" Width="256" Height="256" IsHitTestVisible="False" />
+                    </Panel>
+                  </StackPanel>
+                </Border>
+                <!-- GP8 (20/11/2026): as texturas por regra (o GP5, tools/texturas_ps2.py) com a folha 2 x 2 para aprovar -->
+                <Border x:Name="TexturasRegraPainel" BorderBrush="{tm:C 45475A}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,6,0,0">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="🧱 Texturas por regra (chão e paredes que repetem)" FontWeight="Bold" />
+                    <TextBlock Classes="dica" TextWrapping="Wrap" Text="Feitas aqui por ruído com semente, sem IA e sem a placa de vídeo. A folha 2 x 2 mostra se a emenda aparece. A textura fica em assets/texturas_regra até você aprovar (só depois vai para o jogo); as cores do jogo entram em &quot;Cores&quot;, do escuro para o claro." />
+                    <WrapPanel Orientation="Horizontal">
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Material" /><ComboBox x:Name="TexMaterialCombo" ItemsSource="{Binding TexMateriais}" SelectedIndex="{Binding TexMaterialIndex}" Width="260" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Lado (px)" /><ComboBox x:Name="TexLadoCombo" ItemsSource="{Binding TexLados}" SelectedIndex="{Binding TexLadoIndex}" Width="90" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Cores" /><ComboBox x:Name="TexBitsCombo" ItemsSource="{Binding TexBitsOpcoes}" SelectedIndex="{Binding TexBitsIndex}" Width="180" /></StackPanel>
+                      <StackPanel Margin="0,0,12,4"><TextBlock Text="Semente" /><NumericUpDown x:Name="TexSementeBox" Value="{Binding TexSemente}" Minimum="0" Maximum="2000000000" Increment="1" FormatString="0" Width="130" /></StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="Cores do jogo (vazio = as do material): &quot;#rrggbb, #rrggbb, ...&quot; do escuro para o claro" />
+                    <TextBox x:Name="TexCoresBox" Text="{Binding TexCores}" Watermark="#2e2116, #4a3522, #6b4e31, #8a6a45" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button x:Name="GerarTexturaBotao" Classes="acao" Content="🧱 Gerar textura" Command="{Binding GerarTexturaRegraCommand}" IsEnabled="{Binding !Ocupado}" />
+                      <Button x:Name="SementeNovaTexturaBotao" Content="🔀 Semente nova" Command="{Binding SementeNovaTexturaCommand}" IsEnabled="{Binding !Ocupado}" />
+                    </StackPanel>
+                    <TextBlock x:Name="TexRelatorioText" Text="{Binding TexRelatorio}" TextWrapping="Wrap" Classes="dica" />
+                    <Image x:Name="TexFolhaImagem" Source="{Binding TexFolha}" Width="256" Height="256" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="None" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="👾 Spawns">
+            <views:Ps2SpawnsPanel x:Name="SpawnsPanel" />
+          </TabItem>
+          <TabItem x:Name="AbaGrafoSalas" Header="🕸 Grafo de salas">
+            <DockPanel Margin="6">
+              <TextBlock x:Name="GrafoAvisoText" DockPanel.Dock="Top" Classes="dica" />
+              <ContentControl x:Name="GrafoHost" />
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="AbaWorldBake" Header="🧱 World Baker (.vchk)">
+            <ContentControl x:Name="WorldBakeHost" />
+          </TabItem>
+          <!-- DS9 (20/11/2026): os sprites que ficam de frente para a câmera no mundo (o editor de quadros foi para 🧱 Modelos 3D) -->
+          <TabItem Header="🌫 Sprites no mundo">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="6">
+                <TextBlock Text="Sprites 2D no mundo (estilo Doom: sempre de frente para a câmera)" FontWeight="Bold" />
+                <TextBlock x:Name="SpritesInfoText" Text="{Binding SpritesInfo}" Classes="dica" />
+                <TextBlock Classes="dica" Text="Cada pasta de assets/sprites vira um atlas de 8 bits (até 256x256; o transparente do PNG recorta o fundo). O sprite.json da pasta: { &quot;altura&quot;: 1.8, &quot;fps&quot;: 8, &quot;modo&quot;: &quot;cilindrico&quot; } (ou &quot;esferico&quot;). No Lua: ps2.sprite_animar, ps2.sprite_quadro, ps2.sprite_mover e ps2.sprite_apagar." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="Tim2ImportarBotao" Classes="acao" Content="📥 Importar TIM2 (.tm2)..." Click="OnTim2ImportarClick" ToolTip.Tip="Cada imagem do .tm2 vira um quadro em assets/sprites/&lt;nome&gt;" />
+                  <Button x:Name="Tim2ExportarBotao" Classes="acao" Content="📤 Gravar imagem como TIM2..." Click="OnTim2ExportarClick" ToolTip.Tip="Uma imagem vira .tm2 de 8 bits com a paleta na ordem do GS" />
+                  <!-- DS11 i (20/11/2026): o tm2 info e o tm2 png do ps1cli -->
+                  <Button x:Name="Tim2VerBotao" Classes="acao" Content="🔍 Ver um TIM2..." Click="OnTim2VerClick" ToolTip.Tip="Mostra cada imagem do .tm2: o tamanho, os bits, a paleta e o PSM do GS" />
+                  <Button x:Name="Tim2PngBotao" Classes="acao" Content="🖼 TIM2 para PNG..." Click="OnTim2PngClick" ToolTip.Tip="Grava cada imagem do .tm2 como PNG (a 2ª em diante com _1, _2...)" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <!-- 4. 🔊 Som: a música e os efeitos -->
+      <!-- DS8/DS9 (20/11/2026): o Diretor em abas, como o do PS1: os créditos e o menu, as cinemáticas, o Filme 3D e o
+           editor de vídeo (antes os três ficavam no 🗺 Mundo) -->
+      <TabItem x:Name="AbaDiretor" Header="🎬 Diretor">
+        <TabControl x:Name="AbasDiretor" Classes="sub">
+          <TabItem x:Name="AbaCreditosMenu" Header="📋 Créditos e menu">
+            <views:Ps2DiretorPanel x:Name="DiretorPs2Panel" />
+          </TabItem>
+          <!-- DS11 b (20/11/2026): a abertura em fases, a demonstração e as imagens de assets/telas (Views/Ps2AberturaPanel) -->
+          <TabItem x:Name="AbaAbertura" Header="🎞 Abertura e telas">
+            <ContentControl x:Name="AberturaHost" />
+          </TabItem>
+          <TabItem Header="🎬 Cinemáticas">
+            <views:Ps2CinematicasPanel x:Name="CinematicasPanel" />
+          </TabItem>
+          <!-- item 54c: o Filme 3D (Views/Filme3dPanel, o mesmo da janela do PS1): a tomada do app no personagem e a exportação -->
+          <TabItem x:Name="AbaFilme3d" Header="🎬 Filme 3D">
+            <ContentControl x:Name="Filme3dHost" />
+          </TabItem>
+          <TabItem x:Name="AbaEditorVideo" Header="🎞 Editor de vídeo">
+            <ContentControl x:Name="EditorVideoHost" />
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <TabItem x:Name="AbaSom" Header="🔊 Som">
+        <TabControl Classes="sub">
+          <TabItem Header="🎵 Música">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="6">
+                <TextBlock x:Name="MusicaInfoText" Text="{Binding MusicaInfo}" Classes="dica" />
+                <TextBlock Classes="dica" Text="Uma música pronta (.mid) ou instrumentos (.sf2) entram pelo 📥 Importar da aba 🧱 Modelos 3D ou arrastados para a janela." />
+                <TextBlock Classes="secao" Text="🎼 Compor (o compositor do Studio, sem IA): cada uma vira uma faixa do jogo" />
+                <WrapPanel>
+                  <TextBlock Text="Estilo" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <ComboBox x:Name="EstiloMusicaCombo" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.EstilosMusica}" SelectedItem="{Binding EstiloMusica}" Width="110" Margin="0,0,8,0" />
+                  <TextBlock Text="Tom" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <ComboBox ItemsSource="{x:Static vm:Ps2ProjetoViewModel.TonsMusica}" SelectedIndex="{Binding TomMusica}" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="BPM (0 = o do estilo)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding BpmMusica}" Minimum="0" Maximum="220" Increment="5" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Compassos" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding CompassosMusica}" Minimum="4" Maximum="128" Increment="4" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Semente" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding SementeMusica}" Minimum="0" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Nome da faixa" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <TextBox x:Name="NomeMusicaBox" Text="{Binding NomeMusica}" Width="110" Margin="0,0,8,0" />
+                  <Button x:Name="ComporMusicaBotao" Classes="acao" Content="🎼 Compor e gravar" Command="{Binding ComporMusicaCommand}" Margin="0,0,6,0" />
+                  <Button Classes="acao" Content="🎲 Outra semente" Command="{Binding OutraSementeCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding EstiloMusicaInfo}" Classes="dica" />
+                <TextBlock Classes="dica" Text="A mesma semente dá a mesma música; outra semente, outra música do mesmo estilo. Ela termina no fim exato do último compasso (o laço emenda). Grava assets/musica/nome.mid; no jogo, ps2.musica(&quot;nome&quot;) troca de faixa com fade, ps2.musica_parar() para e, nas 🎬 Cinemáticas, a marca música troca a faixa." />
+                <TextBlock x:Name="MusicaIaTitulo" Classes="secao" Text="🤖 Gerar com a IA (o ACE-Step 1.5, MIT: a música pode ser vendida)" />
+                <WrapPanel x:Name="MusicaIaForm">
+                  <TextBlock Text="Clima" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <ComboBox ItemsSource="{x:Static vm:Ps2ProjetoViewModel.ClimasMusicaIa}" SelectedIndex="{Binding ClimaMusicaIaIndex}" Width="110" Margin="0,0,8,0" />
+                  <TextBlock Text="Segundos" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding SegundosMusicaIa}" Minimum="10" Maximum="240" Increment="10" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Semente" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding SementeMusicaIa}" Minimum="0" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Nome da faixa" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <TextBox x:Name="NomeMusicaIaBox" Text="{Binding NomeMusicaIa}" Width="110" Margin="0,0,8,0" />
+                  <Button x:Name="GerarMusicaIaBotao" Classes="acao" Content="🤖 Gerar a música" Command="{Binding GerarMusicaIaCommand}" IsEnabled="{Binding !Ocupado}" />
+                </WrapPanel>
+                <TextBox x:Name="DescricaoMusicaIaBox" Text="{Binding DescricaoMusicaIa}" AcceptsReturn="True" Height="44" TextWrapping="Wrap"
+                         Watermark="A descrição (em inglês o modelo entende melhor): o clima, os instrumentos, o ritmo" />
+                <TextBlock x:Name="MusicaIaAviso" Classes="dica" Text="Roda no processador: uns 3 minutos por minuto de música. A faixa vai para assets/musica/nome.ogg e entra no jogo como uma faixa em áudio (o PS2 decodifica o Vorbis); a soma das faixas em áudio cabe em 8 MB (uns 2 min por MB)." />
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem x:Name="AbaSons" Header="🔈 Sons do jogo">
+            <views:Ps2SonsPanel x:Name="SonsPs2Panel" />
+          </TabItem>
+          <TabItem x:Name="AbaCompositor" Header="🎼 Compositor">
+            <views:CompositorPanel x:Name="CompositorPs2Panel" />
+          </TabItem>
+          <TabItem Header="💥 Efeitos e ambiente">
+            <ScrollViewer>
+              <StackPanel Spacing="8" Margin="6">
+                <Button x:Name="EditorSomBotao" Classes="acao" Content="🎙 Editor de som (gravar e editar)..." Click="OnEditorSomClick" ToolTip.Tip="Grava do microfone, corta, muda o volume e salva nos efeitos do jogo" />
+                <TextBlock Classes="secao" Text="🎛 Efeitos do sintetizador do Studio (sem amostras de terceiros)" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ComboBox x:Name="EfeitoCombo" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.EfeitosSintese}" SelectedIndex="{Binding EfeitoIndex}" MinWidth="320" />
+                  <Button x:Name="AdicionarEfeitoBotao" Classes="acao" Content="➕ Pôr no jogo" Command="{Binding AdicionarEfeitoCommand}" />
+                </StackPanel>
+                <TextBlock Classes="dica" Text="Cada efeito vira assets/sons/&lt;nome&gt;.vag (22050 Hz). No script: ps2.som(ps2.som_id(&quot;sons/pulo&quot;)). Um .vag seu nessa pasta também entra." />
+                <TextBlock x:Name="EfeitoIaTitulo" Classes="secao" Text="🤖 Efeito pela IA (o Stable Audio Open, na placa AMD: Stability AI Community License)" />
+                <WrapPanel x:Name="EfeitoIaForm">
+                  <TextBlock Text="Nome" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <TextBox x:Name="NomeEfeitoIaBox" Text="{Binding NomeEfeitoIa}" Width="100" Margin="0,0,8,0" />
+                  <TextBlock Text="Segundos" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding SegundosEfeitoIa}" Minimum="0.5" Maximum="8" Increment="0.5" FormatString="0.0" Width="80" Margin="0,0,8,0" />
+                  <TextBlock Text="Semente" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding SementeEfeitoIa}" Minimum="0" FormatString="0" Width="80" Margin="0,0,8,0" />
+                  <Button x:Name="GerarEfeitoIaBotao" Classes="acao" Content="🤖 Gerar o efeito" Command="{Binding GerarEfeitoIaCommand}" IsEnabled="{Binding !Ocupado}" />
+                </WrapPanel>
+                <TextBox x:Name="DescricaoEfeitoIaBox" Text="{Binding DescricaoEfeitoIa}" Height="28" Watermark="A descrição em inglês: heavy wooden door creaking open slowly" />
+                <TextBlock x:Name="EfeitoIaAviso" Classes="dica" Text="O som vira o VAG mono em assets/sons/nome.vag (no Lua: ps2.som(ps2.som_id(&quot;sons/nome&quot;))); o WAV original fica em assets/sons_ia para refazer. Sem internet. Nos créditos do jogo: Powered by Stability AI." />
+                <TextBlock Classes="secao" Text="🌧 Laços de ambiente" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ComboBox x:Name="AmbienteCombo" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.AmbientesSintese}" SelectedIndex="{Binding AmbienteIndex}" MinWidth="320" />
+                  <Button x:Name="AdicionarAmbienteBotao" Classes="acao" Content="🌧 Pôr o laço de ambiente" Command="{Binding AdicionarAmbienteCommand}" />
+                </StackPanel>
+                <TextBlock Classes="dica" Text="Os laços de ambiente (vento, chuva, zumbido, goteira, fogo, água, grilos, caverna) emendam sem buraco: vão para assets/sons/amb_&lt;nome&gt;.vag e tocam em laço numa zona ou num ponto da sala (🗺 Mundo → 🏠 Cena, ou ps2.ambiente no Lua)." />
+                <TextBlock Text="Os sons do jogo (assets/sons)" FontWeight="Bold" />
+                <ListBox x:Name="SonsList" ItemsSource="{Binding Sons}" SelectedItem="{Binding SomEscolhido}" MinHeight="60" Background="{tm:C 181825}" />
+                <CheckBox x:Name="SomAbafadoCaixa" Content="Abafado atrás da parede (cópia grave do som escolhido)" IsChecked="{Binding SomAbafado}" IsEnabled="{Binding SomEscolhido, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          ToolTip.Tip="O SPU2 não tem filtro por voz: o Studio grava uma cópia do som sem os agudos (passa-baixa de 1 kHz) e o ps2.som3d toca a cópia quando há parede entre a câmera e o som. Ocupa a RAM de som da cópia." />
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <!-- 5. 📜 Lógica: o script do jogo -->
+      <TabItem x:Name="AbaLogica" Header="📜 Lógica (Lua)">
+        <TabControl x:Name="AbasLogica" Classes="sub">
+          <TabItem x:Name="AbaCodigoC" Header="💻 Código C e Lua">
+            <ContentControl x:Name="CodigoHost" />
+          </TabItem>
+          <TabItem x:Name="AbaScriptTexto" Header="📝 Texto (jogo.lua)">
+            <DockPanel Margin="6">
+              <TextBlock DockPanel.Dock="Top" Classes="dica" Margin="0,0,0,6"
+                         Text="scripts/jogo.lua: function iniciar() e function quadro(n); a API na tabela ps2 (log, texto, jogador, teleportar, botao, som, quadro, tecla, mouse). Ver docs/ps2/COMO_CRIAR_JOGOS_PS2.md." />
+              <Border x:Name="ScriptIaPainel" DockPanel.Dock="Top" Background="{tm:C 11111B}" CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                <StackPanel Spacing="4">
+                  <TextBlock x:Name="ScriptIaTitulo" Text="🤖 Gerar com IA (local): descreva o que o script deve fazer" FontWeight="Bold" />
+                  <TextBox x:Name="PedidoScriptBox" Text="{Binding PedidoScript}" AcceptsReturn="True" Height="54" TextWrapping="Wrap"
+                           Watermark="Ex.: conte os pulos do jogador e mostre na linha 3 do HUD; com o quadrado, zere a conta" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ComboBox x:Name="ModeloScriptCombo" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.ModelosScript}" SelectedIndex="{Binding ModeloScriptIndex}" Width="220"
+                              ToolTip.Tip="O Qwen2.5 acertou 6 de 6 pedidos em 21 a 38 s; o Qwen3 5 de 6, em 1 a 5 min (docs/IAS_AMD.md)" />
+                    <Button x:Name="GerarScriptBotao" Classes="acao" Content="🤖 Gerar o script" Command="{Binding GerarScriptCommand}" />
+                    <Button x:Name="ConferirScriptBotao" Classes="acao" Content="✔ Conferir no Lua do PC" Command="{Binding ConferirScriptCommand}" />
+                  </StackPanel>
+                  <TextBlock x:Name="ConferenciaText" Text="{Binding ConferenciaScript}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+                </StackPanel>
+              </Border>
+              <Button DockPanel.Dock="Bottom" Classes="acao" Content="💾 Salvar o script" Command="{Binding SalvarCommand}" Margin="0,6,0,0" />
+              <TextBox x:Name="ScriptBox" Text="{Binding Script}" AcceptsReturn="True" AcceptsTab="True" FontFamily="{StaticResource FonteMono}" FontSize="13" />
+            </DockPanel>
+          </TabItem>
+          <!-- o script por nós (item 52c): gera o mesmo scripts/jogo.lua; o grafo fica em scripts/jogo.nos.json -->
+          <TabItem x:Name="AbaScriptNos" Header="🧩 Nós">
+            <views:NosPanel x:Name="NosPs2Panel" />
+          </TabItem>
+          <TabItem x:Name="AbaIaGrafo" Header="🧠 IA &amp; Diálogos (Grafo)">
+            <ContentControl x:Name="IaGrafoHost" />
+          </TabItem>
+          <!-- DS11 f (20/11/2026): os idiomas do jogo (Views/Ps2IdiomasPanel, Core/Ps2/Ps2Idiomas) -->
+          <TabItem x:Name="AbaIdiomas" Header="🌐 Idiomas">
+            <ContentControl x:Name="IdiomasHost" />
+          </TabItem>
+          <TabItem x:Name="AbaSistemasUniversais" Header="🧩 Sistemas Universais">
+            <views:Ps2SistemasPanel x:Name="SistemasPs2Panel" />
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <!-- 6. ▶ Testar e lançar: jogar, o disco, o console, a capa -->
+      <TabItem x:Name="AbaTestar" Header="▶ Testar e lançar">
+        <TabControl x:Name="AbasTestar" Classes="sub">
+          <TabItem x:Name="AbaJogarPs2" Header="▶ Jogar">
+            <DockPanel Margin="6">
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                <Button x:Name="CompilarBotao" Classes="acao" Content="🔨 Compilar" Command="{Binding CompilarCommand}" />
+                <Button x:Name="JogarPlayBotao" Classes="acao" Content="▶ Jogar no Play!" Command="{Binding JogarCommand}" CommandParameter="play" />
+                <Button x:Name="JogarPcsx2Botao" Classes="acao" Content="▶ Jogar no PCSX2" Command="{Binding JogarCommand}" CommandParameter="pcsx2" />
+                <Button x:Name="GravarFitaBotao" Classes="acao" Content="⏺ Gravar partida (Play!)" Command="{Binding GravarFitaCommand}"
+                        ToolTip.Tip="Joga no Play! gravando o controle; segure Select + Start por 2 s para parar. A fita vai para fitas/ do projeto." />
+                <Button x:Name="RepetirFitaBotao" Classes="acao" Content="🔁 Repetir a última fita" Command="{Binding RepetirFitaCommand}"
+                        ToolTip.Tip="Repete a partida gravada sozinha e confere se o jogo chegou ao mesmo estado (REPLAYTEST)." />
+              </StackPanel>
+              <!-- DS11 d (20/11/2026): o PCSX2 com o multitap e com a rede (vale também para o 🕹 Jogar aqui) -->
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,2">
+                <TextBlock Text="No PCSX2:" VerticalAlignment="Center" />
+                <CheckBox x:Name="Pcsx2MultitapBox" IsChecked="{Binding Pcsx2Multitap}" Content="🎮 4 controles (multitap)" ToolTip.Tip="O PCSX2 com o multitap na porta 1, para testar até 4 jogadores. Começa como o &quot;multitap&quot; do projeto." />
+                <CheckBox x:Name="Pcsx2RedeBox" IsChecked="{Binding Pcsx2Rede}" Content="🌐 Com a rede" ToolTip.Tip="O PCSX2 com a placa de rede ligada, para testar o online. Precisa da rede configurada no PCSX2 (o aviso diz como). Começa como o &quot;online&quot; do projeto." />
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,4">
+                <TextBlock Text="Mostrar:" VerticalAlignment="Center" />
+                <ComboBox x:Name="LogFiltroBox" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.LogFiltros}" SelectedIndex="{Binding LogFiltro}" MinWidth="280" />
+                <Button x:Name="CopiarErroBotao" Content="📋 Copiar o erro" Click="OnCopiarErroClick" ToolTip.Tip="Copia a primeira linha de erro do registro (FAIL, ✖, erro), com as 3 linhas seguintes" />
+                <Button x:Name="AbrirBuildBotao" Content="📂 Abrir a pasta do build" Click="OnAbrirBuildClick" ToolTip.Tip="A pasta build do projeto: o jogo.elf, o ps2engine.log do host: e a ISO" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding Ocupado}" Width="160" VerticalAlignment="Center" />
+              </StackPanel>
+              <!-- DSU7 (17/11/2026): o orçamento do hardware do PS2 em gráficos, embaixo do registro (Views/Ps2OrcamentoPanel) -->
+              <ContentControl x:Name="OrcamentoPs2Host" DockPanel.Dock="Bottom" />
+              <TextBox x:Name="LogBox" Text="{Binding LogVisivel, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap" />
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="AbaJogarAqui" Header="🕹 Jogar aqui dentro">
+            <ContentControl x:Name="JogarAquiHost" />
+          </TabItem>
+          <!-- DS9 (20/11/2026): primeiro o que testa (jogar, o console de verdade, o hardware), depois o que entrega
+               (o disco, a vitrine, a rede, os manuais) -->
+          <TabItem x:Name="AbaHardware" Header="📊 Hardware e VRAM">
+            <ContentControl x:Name="HardwareHost" />
+          </TabItem>
+          <TabItem x:Name="AbaConsole" Header="📡 Console">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8" Margin="6">
+              <TextBlock Classes="dica" Text="O jogo num PS2 de verdade pela rede: o console tem de estar no ps2link (o passo a passo completo está em docs/ps2/TESTE_NO_CONSOLE.md). 1) Grave o ps2link num pendrive; 2) abra no console pelo uLaunchELF; 3) mande o jogo." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="IP do PS2:" VerticalAlignment="Center" />
+                <TextBox x:Name="IpBox" Text="{Binding ConsoleIp}" Width="160" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="PrepararBotao" Classes="acao" Content="💾 Gravar o ps2link numa pasta (pendrive)..." Click="OnPrepararClick" />
+                <Button x:Name="EnviarBotao" Classes="acao" Content="📡 Mandar o jogo ao PS2" Command="{Binding EnviarConsoleCommand}" />
+                <Button x:Name="CancelarConsoleBotao" Content="✋ Parar de esperar" Command="{Binding CancelarConsoleCommand}" />
+                <Button x:Name="ReiniciarConsoleBotao" Classes="acao" Content="🔄 Reiniciar o console" Command="{Binding ReiniciarConsoleCommand}" ToolTip.Tip="Manda o ps2link do PS2 voltar ao começo (o jogo que estava rodando para), pela rede, como o ps1cli ps2 console reiniciar" />
+                <Button x:Name="AoVivoBotao" Classes="acao" Content="↻ Atualizar ao vivo" Command="{Binding AtualizarAoVivoCommand}" ToolTip.Tip="Grava as texturas e o microprograma da VU1 na pasta do host: do jogo; no console, L3 + R3 troca sem reiniciar" />
+                <Button x:Name="DepurarConsoleBotao" Classes="acao" Content="🐞 GDB no terminal" Command="{Binding DepurarConsoleCommand}" ToolTip.Tip="Ponto de parada e registradores no PS2 de verdade pelo ps2gdb: abre um terminal com o GDB (no PCSX2 não há: use o Depurador do EE pelo PINE)" />
+              </StackPanel>
+              <CheckBox x:Name="ConsoleRelatorioBox" IsChecked="{Binding ConsoleRelatorio}" Content="Com o relatório (a versão de teste: o FPS por sala e as fotos da tela voltam para o PC pelo cabo)" />
+              <!-- ES12 (28/11/2026): o que mudou desde o último teste no console -->
+              <TextBlock Classes="dica" Text="O que mudou desde o último teste no console: os commits que ainda não rodaram no aparelho. Depois de testar no PS2, marque o commit." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="MudouConsoleBotao" Content="🔍 O que mudou desde o console" Command="{Binding AtualizarMudouDesdeOConsoleCommand}" />
+                <TextBox x:Name="TesteConsoleOQueBox" Text="{Binding TesteNoConsoleOQue}" Width="260" Watermark="o que foi testado (ex.: a ISO de entrega, o menu)" />
+                <Button x:Name="MarcarConsoleBotao" Classes="acao" Content="✔ Testei no console" Command="{Binding MarcarTesteNoConsoleCommand}" ToolTip.Tip="Grava o commit atual em dados/teste_no_console.json como o último que rodou no console" />
+              </StackPanel>
+              <TextBlock x:Name="MudouConsoleTexto" Text="{Binding MudouDesdeOConsole}" TextWrapping="Wrap" FontFamily="{StaticResource FonteMono}" />
+              <TextBlock Classes="dica" Text="Sem rede: a ISO de teste (um projeto limpo com tudo o que a engine tem) pelo Open PS2 Loader. O resultado aparece na TV e fica no cartão (mc0:/PS2ENGINE/REGISTRO.TXT)." />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="IsoTesteBotao" Classes="acao" Content="💿 Gerar a ISO de teste do console" Command="{Binding GerarIsoTesteCommand}" />
+                <!-- DS11 i (20/11/2026): o jogador e os atores de um projeto na ISO de teste (a opção personagens do ps1cli ps2 iso-teste) -->
+                <ComboBox x:Name="IsoTestePersonagensCombo" ItemsSource="{Binding ProjetosComPersonagens}" SelectedIndex="{Binding IsoTestePersonagensIndex}" MinWidth="260"
+                          ToolTip.Tip="Leva para a ISO de teste o jogador e os atores (.glb) do projeto escolhido, por exemplo os personagens da Produção IA do Farol" />
+              </StackPanel>
+              <TextBox Text="{Binding Log}" IsReadOnly="True" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap" MinHeight="120" />
+              <TextBlock Classes="dica" Text="Depurar com o GDB (o ps2gdb, licença só não comercial): pelo terminal, ps1cli ps2 console depurar &lt;IP&gt; (o GDB precisa do terminal)." />
+              <!-- 18/11/2026 (itens B e D da depuração pela rede): os gráficos e as fotos do console de verdade (Views/Ps2ConsoleAoVivoPanel) -->
+              <ContentControl x:Name="ConsoleAoVivoHost" />
+            </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="💿 Disco, capa e saves">
+            <StackPanel Spacing="8" Margin="6">
+              <TextBlock Classes="secao" Text="🚀 Publicador Final PS2 (ELF + ISO + OPL + Conferência)" />
+              <WrapPanel>
+                <Button x:Name="PublicarFinalBotao" Classes="acao" Content="🚀 Conferir prontidão e publicar pacote OPL + ISO" Click="OnPublicarFinalClick" Margin="0,0,8,4" />
+                <Button x:Name="IsoBotao" Classes="acao" Content="💿 Gerar a ISO" Command="{Binding GerarIsoCommand}" Margin="0,0,0,4" />
+              </WrapPanel>
+              <TextBlock x:Name="PublicarResumoText" Classes="dica" TextWrapping="Wrap" />
+              <TextBlock Classes="dica" Text="A ISO do jogo para o emulador ou o Open PS2 Loader (a região e a versão estão em ⚙ Projeto → 💿 Disco, menu e texto)." />
+              <TextBlock Classes="secao" Text="📀 A caixa e o cartão" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="CapaBotao" Classes="acao" Content="📀 Capa e manual..." Click="OnCapaClick" />
+                <Button x:Name="SavesBotao" Classes="acao" Content="💾 Saves do cartão..." Click="OnSavesClick" />
+              </StackPanel>
+            </StackPanel>
+          </TabItem>
+          <!-- DS11 e (20/11/2026): o cartão de memória completo (Views/Ps2CartaoPanel) -->
+          <TabItem x:Name="AbaCartao" Header="💾 Cartão de memória">
+            <ContentControl x:Name="CartaoHost" />
+          </TabItem>
+          <TabItem x:Name="AbaVitrine" Header="📣 Vitrine">
+            <views:VitrinePanel x:Name="VitrinePs2Panel" />
+          </TabItem>
+          <TabItem x:Name="AbaRede" Header="🌐 Rede e jogo online">
+            <!-- DS11 d (20/11/2026): o analisador de rede (Views/Ps2AnalisadorRedePanel) embaixo, fechado até ser aberto -->
+            <DockPanel>
+              <Expander x:Name="AnalisadorExpander" DockPanel.Dock="Bottom" Header="📶 Analisador de rede: perda, atraso e banda entre o jogo e o servidor" HorizontalAlignment="Stretch" Margin="0,6,0,0">
+                <ContentControl x:Name="AnalisadorHost" />
+              </Expander>
+              <views:Ps2RedePanel x:Name="RedePanel" />
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="AbaManuais" Header="📄 Manuais">
+            <DockPanel Margin="6">
+              <TextBlock DockPanel.Dock="Top" Classes="dica" Margin="0,0,0,6"
+                         Text="Os manuais da engine de PS2 em PDF (a pasta docs/ps2/manuais). O botão abre o arquivo no leitor de PDF do Windows. Para pôr outro manual, copie o .pdf para essa pasta e toque em Atualizar." />
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+                <Button x:Name="AbrirManualBotao" Classes="acao" Content="📄 Abrir no leitor de PDF" Command="{Binding AbrirManualCommand}" />
+                <Button Classes="acao" Content="🔄 Atualizar" Command="{Binding AtualizarManuaisCommand}" />
+                <Button x:Name="GerarManualBotao" Classes="acao" Content="📘 Gerar o manual principal (PS1 e PS2)" Command="{Binding GerarManualPrincipalCommand}" ToolTip.Tip="Junta os documentos do projeto (docs/MANUAL_PRINCIPAL.md e os apêndices) num PDF" />
+              </StackPanel>
+              <ListBox x:Name="ManuaisLista" ItemsSource="{Binding ManuaisTitulos}" SelectedIndex="{Binding ManualIndex}" DoubleTapped="OnManualDoubleTapped" />
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

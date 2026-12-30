@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.GameStructurePanel"
+             x:DataType="vm:GameStructureViewModel"
+             x:CompileBindings="True">
+  <!-- Estrutura do jogo (Game Director, submódulo 3). Só a tela: a regra está no GameStructureViewModel (MVVM). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.rotulo">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{tm:C BAC2DE}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FormatString" Value="0.##" />
+      <Setter Property="Increment" Value="0.25" />
+      <Setter Property="Minimum" Value="-31" />
+      <Setter Property="Maximum" Value="31" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" Margin="4">
+    <!-- topo: resumo e atualizar -->
+    <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="10,6" Margin="0,0,0,6" BorderBrush="{tm:C 313244}" BorderThickness="1">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="🗺️ Estrutura do jogo" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="14" />
+          <TextBlock Text="{Binding Summary}" Foreground="{tm:C A6ADC8}" FontSize="11" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="↻ Atualizar" Command="{Binding ReloadCommand}" Background="{tm:C 313244}" Foreground="{tm:C CDD6F4}"
+                FontSize="11" Padding="10,4" VerticalAlignment="Center" ToolTip.Tip="Lê de novo as salas, o roteiro e o menu" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*">
+      <!-- esquerda: menu e Novo jogo -->
+      <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="8" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="titulo" Text="▶ Novo jogo começa em" Foreground="{tm:C A6E3A1}" />
+            <Grid ColumnDefinitions="110,*">
+              <TextBlock Classes="rotulo" Text="sala inicial" />
+              <ComboBox x:Name="StartRoomBox" Grid.Column="1" FontSize="11" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding StartRoom}" />
+            </Grid>
+            <Grid ColumnDefinitions="110,*,*,*" Margin="0,2,0,0">
+              <TextBlock Classes="rotulo" Text="posição (m) x y z" />
+              <NumericUpDown x:Name="StartXBox" Grid.Column="1" Margin="0,0,4,0" Value="{Binding StartX}" />
+              <NumericUpDown x:Name="StartYBox" Grid.Column="2" Margin="0,0,4,0" Value="{Binding StartY}" />
+              <NumericUpDown x:Name="StartZBox" Grid.Column="3" Value="{Binding StartZ}" />
+            </Grid>
+            <TextBlock Text="Grava no game_flow.json na hora. A posição é em metros, com os pés no chão, até 31 m do centro da sala."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+            <TextBlock Classes="titulo" Text="🎨 Textura perto da câmera" Foreground="{tm:C F9E2AF}" Margin="0,12,0,4" />
+            <ComboBox x:Name="TextureCorrectionBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.TextureCorrectionNames}" SelectedIndex="{Binding TextureCorrectionIndex}" />
+            <TextBlock Text="A GPU do PS1 pinta a textura sem perspectiva: perto da câmera ela entorta. Dividir o triângulo antes de projetar corrige, ao custo de CPU (medido na sala 1 do exemplo). Ver docs/TEXTURA_PERTO_DA_CAMERA.md."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="📳 Tremor da câmera" Foreground="{tm:C F38BA8}" Margin="0,12,0,4" />
+            <ComboBox x:Name="CameraShakeBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.CameraShakeNames}" SelectedIndex="{Binding CameraShakeIndex}" />
+            <TextBlock Text="Cada golpe no jogador faz a tela tremer e o tremor some em 1 s. A câmera fixa da sala não sai do lugar: só a imagem treme um pouco. Ver docs/MANUAL_DE_USO.md (item 52d)."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="🎬 Troca entre as câmeras da sala" Foreground="{tm:C F38BA8}" Margin="0,12,0,4" />
+            <ComboBox x:Name="CameraCutBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.CameraCutNames}" SelectedIndex="{Binding CameraCutIndex}" />
+            <TextBlock Text="Com várias câmeras fixas na sala (os gatilhos do Viewport), o jogador entrando no gatilho de outra troca a vista. Corte seco é o clássico; o escurecer rápido suaviza. Ver docs/MANUAL_DE_USO.md (G2)."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="⏱ Quadros por segundo" Foreground="{tm:C A6E3A1}" Margin="0,12,0,4" />
+            <ComboBox x:Name="FpsBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.FpsNames}" SelectedIndex="{Binding FpsIndex}" />
+            <TextBlock Text="O alvo do jogo. O robô de QA do gate anda por todas as salas e mede o quadro inteiro (a sala, o jogador, os inimigos da sala e a barra de vida) em cada ponto: passou do orçamento do alvo, o gate reprova. Muitos jogos de PS1 rodam a 30."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="🎞 Demonstração" Foreground="{tm:C F9E2AF}" Margin="0,12,0,4" />
+            <ComboBox x:Name="DemoBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.DemoNames}" SelectedIndex="{Binding DemoIndex}" />
+            <TextBlock Text="Com a tela de início parada esse tempo, o jogo se joga sozinho com a fita do disco (▶ Jogar: ⏺ grave uma partida a partir da tela de início e use 🎞 Usar como demonstração). Qualquer botão volta ao início."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="❤ Barra de vida" Foreground="{tm:C F38BA8}" Margin="0,12,0,4" />
+            <ComboBox x:Name="HudStyleBox" FontSize="11" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:GameStructureViewModel.HudStyleNames}" SelectedIndex="{Binding HudStyleIndex}" />
+            <Border Background="{tm:C 11111B}" CornerRadius="4" Padding="6" Margin="0,4,0,0" HorizontalAlignment="Left">
+                <Image x:Name="HudPreviewImage" Source="{Binding HudPreview}" MaxHeight="110" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="None" ToolTip.Tip="O estilo desenhado no PS1 (foto do autoteste HUDSHOT no emulador)" />
+            </Border>
+            <TextBlock x:Name="HudNoteText" Text="{Binding HudNote}" Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="⚙ Tela de Opções do jogo" Foreground="{tm:C 89DCEB}" Margin="0,12,0,4" />
+            <TextBlock Text="Os itens que o jogador vê em Opções e os valores com que o jogo começa. O jogador muda na tela; vai para o cartão com o save."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+            <ItemsControl x:Name="OptionItemsList" ItemsSource="{Binding OptionItems}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StructureOptionItem">
+                  <CheckBox Content="{Binding Name}" IsChecked="{Binding Shown}" FontSize="11" Margin="0,0,10,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="110,*,110,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+              <TextBlock Grid.Row="0" Grid.Column="0" Classes="rotulo" Text="brilho (-4 a 4)" />
+              <NumericUpDown x:Name="OptBrightnessBox" Grid.Row="0" Grid.Column="1" Minimum="-4" Maximum="4" Increment="1" FormatString="0" Margin="0,0,8,4" Value="{Binding OptBrightness}" />
+              <TextBlock Grid.Row="0" Grid.Column="2" Classes="rotulo" Text="som" />
+              <ComboBox x:Name="OptSoundBox" Grid.Row="0" Grid.Column="3" FontSize="11" HorizontalAlignment="Stretch" Margin="0,0,0,4"
+                        ItemsSource="{x:Static vm:GameStructureViewModel.SoundNames}" SelectedIndex="{Binding OptSoundIndex}" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Classes="rotulo" Text="música (0 a 10)" />
+              <NumericUpDown x:Name="OptMusicBox" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="10" Increment="1" FormatString="0" Margin="0,0,8,4" Value="{Binding OptMusic}" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Classes="rotulo" Text="dificuldade" />
+              <ComboBox x:Name="OptDifficultyBox" Grid.Row="1" Grid.Column="3" FontSize="11" HorizontalAlignment="Stretch" Margin="0,0,0,4"
+                        ItemsSource="{x:Static vm:GameStructureViewModel.DifficultyNames}" SelectedIndex="{Binding OptDifficultyIndex}" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Classes="rotulo" Text="efeitos (0 a 10)" />
+              <NumericUpDown x:Name="OptSfxBox" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="10" Increment="1" FormatString="0" Margin="0,0,8,4" Value="{Binding OptSfx}" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Classes="rotulo" Text="texto" />
+              <ComboBox x:Name="OptTextBox" Grid.Row="2" Grid.Column="3" FontSize="11" HorizontalAlignment="Stretch" Margin="0,0,0,4"
+                        ItemsSource="{x:Static vm:GameStructureViewModel.TextSpeedNames}" SelectedIndex="{Binding OptTextSpeedIndex}" />
+              <CheckBox x:Name="OptAimBox" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Content="mira automática ligada" FontSize="11" IsChecked="{Binding OptAutoAim}" />
+            </Grid>
+            <TextBlock Text="Larguras que o jogador pode escolher (Opções → Resolução)" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,2" />
+            <ItemsControl x:Name="WidthItemsList" ItemsSource="{Binding WidthItems}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StructureOptionItem">
+                  <CheckBox Content="{Binding Name}" IsChecked="{Binding Shown}" IsEnabled="{Binding Enabled}" FontSize="11" Margin="0,0,10,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding WidthNote}" Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+            <TextBlock Text="Brilho diferente de 0 custa GPU (um retângulo da tela inteira por quadro, ver docs/OPCOES_DO_JOGO.md)."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+
+            <TextBlock Classes="titulo" Text="📺 Menu de título → para onde leva" Foreground="{tm:C F5C2E7}" Margin="0,12,0,4" />
+            <TextBlock Text="Os botões do menu (submódulo 2) e o que cada um faz no jogo." Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+            <ItemsControl x:Name="MenuList" ItemsSource="{Binding Menu}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StructureMenuRow">
+                  <Border Background="{tm:C 11111B}" CornerRadius="5" Padding="8,6" Margin="0,0,0,4" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                    <StackPanel Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Label}" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="12" />
+                        <TextBlock Text="{Binding Action}" Foreground="{tm:C A6ADC8}" FontSize="10" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Destination, StringFormat='→ {0}'}" Foreground="{tm:C CDD6F4}" FontSize="11" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- direita: mapas -->
+      <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="8" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="titulo" Text="🧱 Mapas do projeto (salas)" Foreground="{tm:C FAB387}" />
+            <TextBlock Text="As salas do Grafo de Salas, a cena de cada uma e para onde as portas levam. Novas salas e portas: aba Grafo de Salas."
+                       Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" />
+            <ItemsControl x:Name="RoomList" ItemsSource="{Binding Rooms}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StructureRoomRow">
+                  <Border Background="{tm:C 11111B}" CornerRadius="5" Padding="8,6" Margin="0,0,0,4" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{tm:C CDD6F4}" FontSize="12" />
+                          <TextBlock Text="{Binding Badges}" Foreground="{tm:C F9E2AF}" FontSize="10" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Scene}" Foreground="{tm:C 89B4FA}" FontSize="10" />
+                        <TextBlock Text="{Binding Doors}" Foreground="{tm:C A6ADC8}" FontSize="10" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Content="🎮 Abrir no Viewport" FontSize="10" Padding="8,4" VerticalAlignment="Center"
+                              Background="{tm:C 313244}" Foreground="{tm:C A6E3A1}"
+                              Command="{Binding $parent[ItemsControl].((vm:GameStructureViewModel)DataContext).OpenRoomCommand}"
+                              CommandParameter="{Binding Id}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- embaixo: problemas e avisos -->
+    <StackPanel Grid.Row="2" Spacing="2" Margin="0,6,0,0">
+      <ItemsControl x:Name="ProblemList" ItemsSource="{Binding Problems}" IsVisible="{Binding HasProblems}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" Foreground="{tm:C F38BA8}" FontSize="11" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl x:Name="WarningList" ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" Foreground="{tm:C F9E2AF}" FontSize="11" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Grid>
+</UserControl>

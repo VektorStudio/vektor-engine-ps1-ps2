@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        xmlns:views="using:Ps1Engine.Studio.Views"
+        x:Class="Ps1Engine.Studio.Views.EditorSomWindow"
+        x:DataType="vm:EditorSomViewModel"
+        x:CompileBindings="True"
+        Width="1160" Height="640" Background="{tm:C 1E1E2E}"
+        Title="{Binding Titulo}">
+  <!-- O editor de som (22/10). A regra está no EditorSomViewModel e no SomEditavel (Core). -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding DesfazerCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RefazerCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SalvarSomCommand}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding TudoOuNadaCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.dica">
+      <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Top" Spacing="2">
+      <WrapPanel>
+        <Button x:Name="GravarBotao" Classes="acao" Content="🎙 Gravar / ⏹ Parar" Command="{Binding GravarCommand}" Background="{tm:C F38BA8}" Foreground="{tm:C 11111B}" />
+        <ComboBox ItemsSource="{Binding Taxas}" SelectedItem="{Binding TaxaGravacao}" Width="100" Margin="0,0,4,4" ToolTip.Tip="A taxa da gravação (Hz)" />
+        <CheckBox IsChecked="{Binding JuntarNoFim}" Content="Juntar no fim do som" Margin="0,0,12,4" />
+        <TextBlock x:Name="GravandoText" Text="🔴" IsVisible="{Binding Gravando}" Foreground="{tm:C F38BA8}" Margin="0,0,12,4" />
+        <Button Classes="acao" Content="📂 Abrir um WAV..." Click="OnAbrirClick" />
+        <TextBlock Text="sons do projeto" Margin="8,0,4,4" />
+        <ComboBox ItemsSource="{Binding Sons}" SelectedItem="{Binding Escolhido}" Width="150" Margin="0,0,12,4" />
+        <TextBlock Text="nome" Margin="0,0,4,4" />
+        <TextBox Text="{Binding Nome}" Width="120" Margin="0,0,4,4" />
+        <Button x:Name="SalvarSomBotao" Classes="acao" Content="💾 Salvar (Ctrl+S)" Command="{Binding SalvarSomCommand}" />
+      </WrapPanel>
+      <WrapPanel>
+        <Button Classes="acao" Content="▶ Ouvir" Command="{Binding OuvirCommand}" />
+        <Button Classes="acao" Content="{Binding RotuloOuvirConsole}" Command="{Binding OuvirPs1Command}" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" />
+        <ComboBox ItemsSource="{Binding Taxas}" SelectedItem="{Binding TaxaPs1}" Width="100" Margin="0,0,4,4" ToolTip.Tip="A taxa do som no console (menos Hz = menos Sound RAM, mais abafado)" />
+        <Button Classes="acao" Content="💡 Taxa sugerida" Command="{Binding UsarTaxaSugeridaCommand}" ToolTip.Tip="A menor taxa que guarda 99% da energia do som" />
+        <Button Classes="acao" Content="↻ Laço no trecho" Command="{Binding LoopNoTrechoCommand}" ToolTip.Tip="O ponto de laço do ADPCM (blocos de 28 amostras); sem trecho, tira o laço" />
+        <Button Classes="acao" Content="⏹ Parar" Command="{Binding PararCommand}" Margin="0,0,16,4" />
+        <Button Classes="acao" Content="↶ Desfazer" Command="{Binding DesfazerCommand}" />
+        <Button Classes="acao" Content="↷ Refazer" Command="{Binding RefazerCommand}" />
+        <Button Classes="acao" Content="⬚ Tudo / nada (Ctrl+A)" Command="{Binding TudoOuNadaCommand}" />
+        <CheckBox IsChecked="{Binding Espectrograma}" Content="Espectrograma" Margin="8,0,8,4" />
+        <Button Classes="acao" Content="📚 Cadeia em lote..." Click="OnLoteClick" ToolTip.Tip="Os passos feitos no som inteiro em todos os WAV de uma pasta (os originais não mudam)" />
+      </WrapPanel>
+      <WrapPanel>
+        <Button Classes="acao" Content="✂ Ficar só com o trecho" Command="{Binding CortarCommand}" />
+        <Button Classes="acao" Content="🗑 Apagar o trecho" Command="{Binding ApagarCommand}" />
+        <Button Classes="acao" Content="🔇 Silêncio" Command="{Binding SilenciarCommand}" />
+        <Button Classes="acao" Content="📈 Normalizar" Command="{Binding NormalizarCommand}" />
+        <Button Classes="acao" Content="◢ Entrar suave" Command="{Binding EntradaCommand}" />
+        <Button Classes="acao" Content="◣ Sair suave" Command="{Binding SaidaCommand}" />
+        <Button Classes="acao" Content="⇄ Ao contrário" Command="{Binding InverterCommand}" />
+        <TextBlock Text="volume ×" Margin="8,0,4,4" />
+        <NumericUpDown Value="{Binding Ganho}" Minimum="0" Maximum="8" Increment="0.25" FormatString="0.##" Width="110" Margin="0,0,4,4" />
+        <Button Classes="acao" Content="🔊 Volume" Command="{Binding MudarVolumeCommand}" />
+        <TextBlock Text="tom" Margin="8,0,4,4" />
+        <NumericUpDown Value="{Binding Semitons}" Minimum="-12" Maximum="12" FormatString="0" Width="100" Margin="0,0,4,4" />
+        <Button Classes="acao" Content="🎚 Mudar o tom" Command="{Binding MudarTomCommand}" ToolTip.Tip="Semitons, no som inteiro: mais agudo fica mais curto (como uma fita mais rápida)" />
+      </WrapPanel>
+      <Border Background="{tm:C 181825}" CornerRadius="4" Padding="6,4" Margin="0,2,0,4">
+        <StackPanel Spacing="4">
+          <WrapPanel>
+            <TextBlock Text="🎭 Dublagem &amp; Efeitos de Voz:" FontWeight="Bold" Foreground="{tm:C 89B4FA}" Margin="0,0,8,4" />
+            <ComboBox ItemsSource="{Binding PresetsVoz}" SelectedItem="{Binding PresetVozSelecionado}" Width="240" Margin="0,0,6,4">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Rotulo}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Classes="acao" Content="🎭 Aplicar efeito na voz" Command="{Binding AplicarPresetVozCommand}" Background="{tm:C CBA6F7}" Foreground="{tm:C 11111B}" FontWeight="Bold" />
+            <Button Classes="acao" Content="🧹 Limpar ruído + silêncio" Command="{Binding LimparRuidoVozCommand}" ToolTip.Tip="Remove sopro, ruído de fundo e silêncio extra, comprime e normaliza" />
+            <TextBlock Text="{Binding PresetVozDescricao}" Classes="dica" VerticalAlignment="Center" Margin="6,0,0,4" />
+          </WrapPanel>
+          <WrapPanel>
+            <TextBlock Text="Tom WSOLA (st)" Margin="0,0,4,4" />
+            <NumericUpDown Value="{Binding VozSemitons}" Minimum="-12" Maximum="12" Increment="0.5" FormatString="0.#" Width="92" Margin="0,0,8,4" ToolTip.Tip="Muda altura sem acelerar nem atrasar a fala" />
+            <TextBlock Text="Formante" Margin="0,0,4,4" />
+            <NumericUpDown Value="{Binding VozFormante}" Minimum="-100" Maximum="100" Increment="10" FormatString="0" Width="92" Margin="0,0,8,4" ToolTip.Tip="+ para timbre feminino/criança, - para grave/cavernoso" />
+            <TextBlock Text="Máscara (%)" Margin="0,0,4,4" />
+            <NumericUpDown Value="{Binding VozMascara}" Minimum="0" Maximum="100" Increment="10" FormatString="0" Width="88" Margin="0,0,8,4" />
+            <TextBlock Text="Sala/Eco (%)" Margin="0,0,4,4" />
+            <NumericUpDown Value="{Binding VozReverb}" Minimum="0" Maximum="100" Increment="10" FormatString="0" Width="88" Margin="0,0,8,4" />
+            <TextBlock Text="Robô/Dist (%)" Margin="0,0,4,4" />
+            <NumericUpDown Value="{Binding VozRobo}" Minimum="0" Maximum="100" Increment="10" FormatString="0" Width="88" Margin="0,0,8,4" />
+            <CheckBox IsChecked="{Binding VozLimparAntes}" Content="Limpar antes" Margin="0,0,8,4" />
+            <Button Classes="acao" Content="🎛 Aplicar manual" Command="{Binding AplicarVozManualCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
+      <TextBlock x:Name="InfoText" Text="{Binding Info}" Classes="dica" />
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" Classes="dica" />
+      <TextBlock Text="Arraste na onda para escolher um trecho (as linhas são os segundos). Sem trecho, as ferramentas valem para o som inteiro." Classes="dica" />
+    </StackPanel>
+    <Border CornerRadius="4" BorderBrush="{tm:C 313244}" BorderThickness="1">
+      <views:OndaSom x:Name="Onda" />
+    </Border>
+  </DockPanel>
+</Window>

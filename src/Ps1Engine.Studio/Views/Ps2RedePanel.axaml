@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.Ps2RedePanel"
+             x:DataType="vm:Ps2RedeViewModel"
+             x:CompileBindings="True">
+  <!-- A aba 🌐 Rede & Jogo Online do PS2 (item 50e). A regra está no Ps2RedeViewModel e no Core (Ps2/Rede). -->
+  <!-- DS7 (20/11/2026): o texto, a seção e a dica vêm da janela do PS2 e do App.axaml (antes a dica daqui não tinha o
+       tamanho e saía maior que as outras) -->
+  <ScrollViewer>
+    <StackPanel Spacing="6" Margin="6">
+      <TextBlock Classes="dica"
+                 Text="O jogo online do PS2: o servidor fica neste PC, na rede de casa (não há servidor público). Para jogar de fora de casa, o roteador precisa aceitar o UPnP e a internet não pode estar atrás de CGNAT. O passo a passo está em docs/ps2/COMO_CRIAR_JOGOS_PS2.md, seção 61." />
+
+      <TextBlock Classes="secao" Text="🎮 O jogo" />
+      <CheckBox x:Name="OnlineBox" Content="Jogo online neste projeto (o JOGAR ONLINE no menu e o Select na pausa; a placa de rede vai no jogo, ~142 KB)"
+                IsChecked="{Binding Projeto.Online}" />
+      <CheckBox x:Name="HttpsBox" Content="HTTPS no jogo (TLS 1.3: ps2.https_pedir no Lua; o curl e o wolfSSL vão no jogo: 2,1 MB a mais com a placa de rede, medido; liga a placa de rede junto)"
+                IsChecked="{Binding Projeto.Https}" />
+      <TextBlock Classes="dica" Text="O wolfSSL é GPLv3: um jogo distribuído com o HTTPS sai sob a GPL. Para uso pessoal, sem problema." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Música do lobby (em laço; troca com o fade para a da sala):" VerticalAlignment="Center" />
+        <ComboBox x:Name="MusicaLobbyBox" ItemsSource="{Binding Faixas}" SelectedItem="{Binding Projeto.MusicaLobby}" Width="180" PlaceholderText="(a do jogo)" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="Salve em ⚙ Projeto (💾 Salvar) e compile de novo. Os outros jogadores aparecem com o ator escolhido no Lua: ps2.online_ator(&quot;nome&quot;)." />
+      <TextBlock x:Name="OrcamentoIopText" Classes="dica" Text="{Binding OrcamentoIop}" />
+
+      <TextBlock x:Name="FalasIaTitulo" Classes="secao" Text="🗣 A sala de espera: as falas da roda e o item do cartão" />
+      <TextBlock x:Name="FalasIaAviso" Classes="dica" Text="A roda de frases (L2 na sala de espera) tem 8 frases. Grave e importe as falas como arquivos VAG (disco/VOZ/RODA1.VAG a RODA8.VAG; o Lua pode trocar ou desligar: ps2.online_falas). Cada jogador mostra o item do cartão dele: o 1º item do save, ou o que o Lua escolher (ps2.online_item(n), com os nomes em ps2.online_itens)." />
+      <StackPanel x:Name="FalasIaForm" Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Voz:" VerticalAlignment="Center" />
+        <ComboBox x:Name="VozFalasBox" ItemsSource="{Binding VozesFalas}" SelectedIndex="{Binding VozFalasIndex}" Width="200" />
+        <Button x:Name="GravarFalasBotao" Classes="acao" Content="🗣 Gravar as falas da roda" Command="{Binding GravarFalasCommand}" IsEnabled="{Binding !GravandoFalas}" />
+      </StackPanel>
+      <TextBlock x:Name="FalasStatusText" Text="{Binding FalasStatus}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="O item do cartão na sala de espera:" VerticalAlignment="Center" />
+        <ComboBox x:Name="ItemSalaEsperaBox" ItemsSource="{Binding Projeto.ModosItemSalaEspera}" SelectedIndex="{Binding Projeto.ItemSalaEsperaIndex}" Width="300" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="Em 3D, o jogo diz o modelo de cada item no Lua: ps2.online_item_modelo(n, &quot;modelo&quot;, &quot;osso da mão&quot;, escala); sem o osso, o item flutua girando ao lado do personagem. Salve em ⚙ Projeto." />
+
+      <TextBlock Classes="secao" Text="🖥 O servidor (neste PC)" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Porta UDP:" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="PortaBox" Value="{Binding Porta}" Minimum="0" Maximum="65535" Increment="1" FormatString="0" Width="130" IsEnabled="{Binding !Ligado}" />
+        <CheckBox x:Name="UpnpBox" Content="Abrir a porta no roteador (UPnP)" IsChecked="{Binding Upnp}" IsEnabled="{Binding !Ligado}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="LigarServidorBotao" Classes="acao" Content="▶ Ligar o servidor" Command="{Binding LigarCommand}" IsEnabled="{Binding !Ligado}" />
+        <Button x:Name="PararServidorBotao" Classes="acao" Content="⏹ Parar" Command="{Binding PararCommand}" IsEnabled="{Binding Ligado}" />
+        <TextBlock x:Name="JogadoresText" Text="{Binding Jogadores}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock x:Name="StatusRedeText" Text="{Binding Status}" TextWrapping="Wrap" />
+      <TextBlock Classes="dica" Text="{Binding Enderecos, StringFormat='Os endereços deste PC na rede: {0}'}" />
+      <TextBlock Classes="dica" Text="Se o Firewall do Windows perguntar, permita a rede privada (a de casa). Pela linha de comando: ps1cli ps2 servidor [--porta N] [--upnp]." />
+      <ItemsControl x:Name="SalasLista" ItemsSource="{Binding Salas}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:Ps2RedeSalaLinha">
+            <TextBlock Text="{Binding Texto}" FontFamily="{StaticResource FonteMono}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBox x:Name="RegistroRedeBox" Text="{Binding Registro}" IsReadOnly="True" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap" MinHeight="90" MaxHeight="200" />
+
+      <TextBlock Classes="secao" Text="💾 O REDE.CFG no cartão do PCSX2" />
+      <TextBlock Classes="dica" Text="O jogo pede o servidor no teclado da tela; para testar no PCSX2 sem digitar, grave aqui o REDE.CFG no cartão do PCSX2 da engine." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Servidor:" VerticalAlignment="Center" />
+        <TextBox x:Name="ServidorCartaoBox" Text="{Binding ServidorCartao}" Width="150" Watermark="192.168.0.10" />
+        <TextBlock Text="Nome:" VerticalAlignment="Center" />
+        <TextBox x:Name="NomeCartaoBox" Text="{Binding NomeCartao}" Width="140" MaxLength="12" />
+        <Button x:Name="GravarRedeCfgBotao" Classes="acao" Content="💾 Gravar no cartão do PCSX2" Command="{Binding GravarCartaoCommand}" />
+      </StackPanel>
+
+      <TextBlock Classes="secao" Text="🧪 A rede do PCSX2 (o DEV9)" />
+      <TextBlock x:Name="RedePcsx2Text" Text="{Binding RedePcsx2}" TextWrapping="Wrap" />
+      <Button Classes="acao" Content="🔄 Conferir de novo" Command="{Binding AtualizarPcsx2Command}" HorizontalAlignment="Left" />
+      <TextBlock Classes="dica" Text="O Play! não tem a placa de rede: o online de verdade só se testa no PCSX2 com a rede ligada ou num PS2 de verdade (docs/ps2/TESTE_NO_CONSOLE.md)." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.VitrinePanel"
+             x:DataType="vm:VitrineViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 📣 Vitrine (item 9, 23/10). Só a tela: a regra está no VitrineViewModel e no Core (Vitrine). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*, 360" Margin="10">
+    <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
+      <TextBlock Text="📣 Vídeo vitrine do jogo" FontWeight="Bold" FontSize="15" Foreground="{tm:C 89B4FA}" />
+      <TextBlock Text="Os trechos na ordem do vídeo. Cada um: o arquivo (na pasta vitrine do projeto), o corte em segundos e o título que aparece no começo dele."
+                 TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="11" />
+      <ListBox x:Name="TrechoList" ItemsSource="{Binding Trechos}" SelectedItem="{Binding Escolhido}" MinHeight="220" MaxHeight="380">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:VitrineTrechoRow">
+            <Grid ColumnDefinitions="180, 90, 90, *">
+              <TextBlock Grid.Column="0" Text="{Binding Arquivo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <NumericUpDown Grid.Column="1" Margin="6,0,0,0" Value="{Binding Inicio}" Minimum="0" Increment="0.5" FormatString="0.##" FontSize="11" ToolTip.Tip="Começo do corte (s)" />
+              <NumericUpDown Grid.Column="2" Margin="6,0,0,0" Value="{Binding Fim}" Minimum="0" Increment="0.5" FormatString="0.##" FontSize="11" ToolTip.Tip="Fim do corte (s)" />
+              <TextBox Grid.Column="3" Margin="6,0,0,0" Text="{Binding Titulo}" Watermark="título (opcional)" FontSize="11" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <WrapPanel>
+        <Button x:Name="BtnGravar" Content="🎥 Gravar o jogo" Click="OnGravarClick" IsEnabled="{Binding !Ocupado}"
+                ToolTip.Tip="Grava a janela (ou a tela inteira) pelo FFmpeg do projeto e põe a gravação como trecho (sem o som do jogo)" />
+        <Button Content="➕ Adicionar vídeo..." Click="OnAdicionarClick" />
+        <Button Content="⬆" Command="{Binding SubirCommand}" ToolTip.Tip="Sobe o trecho escolhido" />
+        <Button Content="⬇" Command="{Binding DescerCommand}" ToolTip.Tip="Desce o trecho escolhido" />
+        <Button Content="🗑 Tirar" Command="{Binding RemoverCommand}" />
+      </WrapPanel>
+      <Grid ColumnDefinitions="Auto, *, Auto, 80">
+        <TextBlock Grid.Column="0" Text="janela:" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Margin="6,0" Text="{Binding Janela}" FontSize="11" Watermark="{Binding DicaJanela}" ToolTip.Tip="O título da janela do emulador (como aparece na barra dela). 'tela' grava a tela inteira, com tudo o que estiver aberto" />
+        <TextBlock Grid.Column="2" Text="segundos:" VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="3" Margin="6,0,0,0" Value="{Binding Segundos}" Minimum="2" Maximum="120" Increment="5" FormatString="0" FontSize="11" />
+      </Grid>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="{tm:C F9E2AF}" />
+      <ItemsControl ItemsSource="{Binding Problemas}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" Foreground="{tm:C F38BA8}" TextWrapping="Wrap" FontSize="11" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="6">
+      <TextBlock Text="Música (o som do vídeo)" FontWeight="Bold" Foreground="{tm:C A6E3A1}" />
+      <Grid ColumnDefinitions="*, Auto">
+        <TextBox Grid.Column="0" Text="{Binding Musica}" Watermark="sem música" FontSize="11" IsReadOnly="True" />
+        <Button Grid.Column="1" Content="🎵 Escolher..." Click="OnMusicaClick" Margin="4,0,0,0" />
+      </Grid>
+      <TextBlock Text="Créditos (os 3 últimos segundos)" FontWeight="Bold" Foreground="{tm:C A6E3A1}" />
+      <TextBox Text="{Binding Creditos}" AcceptsReturn="True" MinHeight="70" FontSize="11" TextWrapping="Wrap" />
+      <TextBlock Text="Marca (o texto pequeno no canto)" FontWeight="Bold" Foreground="{tm:C A6E3A1}" />
+      <TextBox Text="{Binding Marca}" FontSize="11" />
+      <Grid ColumnDefinitions="*, 90">
+        <TextBlock Text="Fusão entre os trechos (s)" VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1" Value="{Binding Transicao}" Minimum="0" Maximum="2" Increment="0.25" FormatString="0.##" FontSize="11" />
+      </Grid>
+      <WrapPanel Margin="0,8,0,0">
+        <Button Content="✔ Conferir" Command="{Binding ConferirTelaCommand}" />
+        <Button x:Name="BtnMontar" Content="🎬 Montar o MP4" Click="OnMontarClick" IsEnabled="{Binding !Ocupado}" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" />
+        <Button Content="▶ Abrir o vídeo" Click="OnAbrirClick" IsVisible="{Binding Saida, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </WrapPanel>
+      <TextBlock Text="O vídeo sai em vitrine/vitrine.mp4, no tamanho 1280x720, com os títulos, as fusões, a música, os créditos e a marca."
+                 TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" />
+      <TextBlock Text="Gravar o CD pelo Studio não existe: o gravador do Windows (IMAPI2) não monta a faixa de dados do PS1 (DT-419). Grave o game.cue com o ImgBurn (docs/TESTE_NO_CONSOLE_PS1.md)."
+                 TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0" IsVisible="{Binding !Ps2}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

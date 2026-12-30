@@ -1,0 +1,206 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             xmlns:core="using:Ps1Engine.Core.Producao"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.IaProducaoPanel"
+             x:DataType="vm:IaProducaoViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 🤖 Produção IA: a esteira (Ideação → Imagens → Modelagem → Áudio → Montagem). A regra está no IaProducaoViewModel. -->
+  <UserControl.Resources>
+    <views:PathToBitmapConverter x:Key="Img" />
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.cmd">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+    <Style Selector="TextBlock.lbl">
+      <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,320" Margin="6">
+    <!-- pedido e esteira -->
+    <Border Grid.ColumnSpan="2" Background="{tm:C 1E2A2E}" BorderBrush="{tm:C 94E2D5}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Classes="lbl" Text="Tipo:" Margin="0,0,6,0" />
+        <ComboBox x:Name="TipoCombo" Grid.Column="1" ItemsSource="{Binding Tipos}" SelectedIndex="{Binding TipoIndex}" MinWidth="200" FontSize="11" Margin="0,0,6,0"
+                  ToolTip.Tip="O tipo decide o tamanho, o limite de faces, a textura e o jeito de modelar (ver a regra embaixo)" />
+        <TextBox x:Name="PedidoBox" Grid.Column="2" Text="{Binding Pedido}" Watermark="ex.: uma lanterna antiga enferrujada" FontSize="12" />
+        <TextBlock Grid.Column="3" Classes="lbl" Text="semente" Margin="8,0,4,0" />
+        <TextBox Grid.Column="4" Text="{Binding Semente}" Width="60" FontSize="11" ToolTip.Tip="Mesma semente + mesmo pedido = mesmo resultado; mude para outra versão" />
+        <Button x:Name="EsteiraButton" Grid.Column="5" Classes="cmd" Content="▶ Rodar a esteira" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" Margin="8,0,4,0"
+                Command="{Binding EsteiraCommand}" ToolTip.Tip="Ideação → Imagens → Modelagem → Áudio de uma vez (a Montagem você faz na última aba)" />
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" Margin="0,0,4,0">
+          <Button x:Name="FotoPara3DButton" Classes="cmd" Content="📸 Foto → 3D" Command="{Binding FotoPara3DCommand}" HotKey="Ctrl+G"
+                  ToolTip.Tip="Item 60f (Ctrl+G): escolha uma foto e ela vira um objeto na cena aberta, no tipo escolhido. A malha é a da IA de modelagem (o motor da aba Modelagem); sem ela, o rascunho pela silhueta. O registro mostra os triângulos e a VRAM" />
+          <Button Classes="cmd" Content="⏹ Cancelar" Command="{Binding CancelarCommand}" />
+        </StackPanel>
+        <ComboBox Grid.Column="7" ItemsSource="{Binding Objetos}" SelectedItem="{Binding Atual}" MinWidth="180" FontSize="11"
+                  PlaceholderText="objetos já criados" ToolTip.Tip="Abrir um objeto já produzido (para refazer uma etapa ou montar)">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="core:IaObjeto">
+              <TextBlock Text="{Binding Nome}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="2,0,0,6" Spacing="2">
+      <TextBlock Text="{Binding RegraTexto}" Foreground="{tm:C 94E2D5}" FontSize="11" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Status}" Foreground="{tm:C F9E2AF}" FontSize="12" TextWrapping="Wrap" />
+      <TextBlock x:Name="CronometroText" Text="{Binding Cronometro}" Foreground="{tm:C FAB387}" FontSize="13" FontWeight="Bold" IsVisible="{Binding Busy}" />
+    </StackPanel>
+
+    <!-- a esteira: uma aba por etapa -->
+    <TabControl x:Name="EtapasTabs" Grid.Row="2" FontSize="12">
+      <TabItem Header="1 · Ideação">
+        <ScrollViewer>
+          <StackPanel Spacing="4" Margin="4">
+            <TextBlock Text="Nome, descrição e falas (IA de texto local: Qwen2.5-1.5B, Apache-2.0). Pode editar antes das próximas etapas." Classes="lbl" TextWrapping="Wrap" />
+            <Button x:Name="IdearButton" Classes="cmd" Content="✍ Criar a ficha" Command="{Binding IdearCommand}" HorizontalAlignment="Left" />
+            <TextBlock Classes="lbl" Text="Nome" />
+            <TextBox x:Name="NomeBox" Text="{Binding Nome}" />
+            <TextBlock Classes="lbl" Text="Descrição" />
+            <TextBox Text="{Binding Descricao}" AcceptsReturn="True" TextWrapping="Wrap" Height="60" />
+            <TextBlock Classes="lbl" Text="Pedido de imagem (em inglês, para a IA de imagem)" />
+            <TextBox Text="{Binding PromptImagem}" />
+            <TextBlock Classes="lbl" Text="Material (a textura)" />
+            <TextBox Text="{Binding Material}" />
+            <TextBlock Classes="lbl" Text="Falas (uma por linha, até 3)" />
+            <TextBox Text="{Binding FalasTexto}" AcceptsReturn="True" TextWrapping="Wrap" Height="70" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="2 · Imagens">
+        <StackPanel Spacing="6" Margin="4">
+          <TextBlock Text="A imagem do objeto (fundo branco) e a da textura (IA de imagem local: FLUX.1-schnell, Apache-2.0, na placa de vídeo). Viram o ícone 32×32 e a textura 64×64 pixelada (ou 128×128, com a caixa), com 16 cores." Classes="lbl" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button x:Name="ImagensButton" Classes="cmd" Content="🎨 Gerar as imagens" Command="{Binding ImagensCommand}" />
+            <Button x:Name="MinhaFotoButton" Classes="cmd" Content="📷 Usar a minha foto..." Command="{Binding MinhaFotoCommand}"
+                    ToolTip.Tip="Item 60b: escolha uma foto (PNG, JPG ou BMP) no lugar da imagem gerada. O objeto inteiro, de frente, sobre um fundo liso (ou um PNG com o fundo transparente). Sem objeto escolhido, a foto vira um objeto novo, sem a IA de texto" />
+            <CheckBox IsChecked="{Binding Pontilhado}" Content="pontilhado (mais tons com 16 cores)" FontSize="11"
+                      ToolTip.Tip="Pontilhado ordenado (Bayer 4×4), como muitos jogos de PS1: imita degradês com a paleta de 16 cores" />
+            <CheckBox x:Name="Textura128Check" IsChecked="{Binding Textura128}" Content="textura de 128 px" FontSize="11" IsVisible="{Binding !EhPs2}"
+                      ToolTip.Tip="PS1: a textura com 128×128 no lugar do lado do tipo (64 ou 32). Mais detalhe para paredes, portas e móveis grandes; continua com 16 cores e ocupa 4 vezes a memória de vídeo de uma de 64. Vale na próxima geração das imagens" />
+          </StackPanel>
+          <WrapPanel>
+            <StackPanel Margin="0,0,10,0">
+              <TextBlock Classes="lbl" Text="Objeto (512×512)" />
+              <Border Background="{tm:C 11111B}" Width="256" Height="256"><Image Source="{Binding ImagemPath, Converter={StaticResource Img}}" /></Border>
+            </StackPanel>
+            <StackPanel Margin="0,0,10,0">
+              <TextBlock Classes="lbl" Text="Ícone 32×32" />
+              <Border Background="{tm:C 11111B}" Width="128" Height="128"><Image Classes="px" Source="{Binding IconePath, Converter={StaticResource Img}}" /></Border>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="lbl" Text="Textura (16 cores, lado pelo tipo)" />
+              <Border Background="{tm:C 11111B}" Width="192" Height="192"><Image Classes="px" Source="{Binding TexturaPath, Converter={StaticResource Img}}" /></Border>
+            </StackPanel>
+          </WrapPanel>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="3 · Modelagem">
+        <StackPanel Spacing="6" Margin="4">
+          <TextBlock Text="A imagem vira malha 3D (TripoSR, MIT, no processador) reduzida ao limite de faces do tipo, na medida do tipo; a porta é a porta pronta com a textura da IA; personagem e monstro usam o corpo de um personagem pronto (com todas as animações) na altura pedida, pintado pela imagem." Classes="lbl" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="lbl" Text="medida (m)" />
+            <TextBox x:Name="MedidaBox" Text="{Binding Medida}" Width="60" FontSize="11" ToolTip.Tip="A altura (objeto, porta, personagem) ou o maior lado (chave, item, arma), em metros" />
+            <TextBlock Classes="lbl" Text="corpo" IsVisible="{Binding EhPersonagem}" />
+            <ComboBox ItemsSource="{Binding Esqueletos}" SelectedIndex="{Binding EsqueletoIndex}" FontSize="11" MinWidth="150" IsVisible="{Binding EhPersonagem}"
+                      ToolTip.Tip="O personagem pronto que dá o corpo e as animações" />
+            <TextBlock Classes="lbl" Text="motor" IsVisible="{Binding MostraMotor}" />
+            <ComboBox x:Name="MotorModelagemCombo" ItemsSource="{Binding MotoresModelagem}" SelectedIndex="{Binding MotorModelagemIndex}" FontSize="11" MinWidth="170"
+                      IsVisible="{Binding MostraMotor}"
+                      ToolTip.Tip="TripoSR: cor por face. Stable Fast 3D (na placa AMD): a malha com o UV aberto e a textura assada, encaixada no modelo. Hunyuan3D-2mini (na placa AMD, ~2 a 3 min): a forma mais detalhada, a cor tirada da imagem; a licença dele não vale na União Europeia, no Reino Unido e na Coreia do Sul. Automático: o Stable Fast 3D se ele está instalado" />
+            <Button x:Name="ModelarButton" Classes="cmd" Content="🧊 Gerar a malha" Command="{Binding ModelarCommand}" />
+            <Button x:Name="ModelarSemIaButton" Classes="cmd" Content="✂ Sem IA (rascunho)" Command="{Binding ModelarSemIaCommand}" IsVisible="{Binding MostraMotor}"
+                    ToolTip.Tip="Item 60b: sem IA de modelagem. A silhueta da imagem é inflada (alta no meio, fina na borda), frente e verso, e a foto vai como textura. É um rascunho: não adivinha a profundidade de verdade" />
+          </StackPanel>
+          <TextBlock x:Name="ModelagemText" Text="{Binding ModelagemTexto}" Foreground="{tm:C CDD6F4}" FontSize="12" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding EhPersonagemIa}">
+            <Button x:Name="UsarJogadorButton" Classes="cmd" Content="🎮 Usar como jogador" Command="{Binding UsarComoJogadorCommand}"
+                    ToolTip.Tip="O personagem.glb vira o jogador do projeto (assets/personagem/personagem.glb; o jogo usa um só)" />
+            <TextBlock Classes="lbl" Text="nome do ator" />
+            <TextBox x:Name="AtorNomeBox" Text="{Binding NomeAtor}" Width="110" FontSize="11" Watermark="ex.: cao"
+                     ToolTip.Tip="O nome do ator no atores.json e no Lua (ps2.entidade_ator). Um ator com esse nome é trocado" />
+            <Button x:Name="UsarAtorButton" Classes="cmd" Content="👾 Usar como ator" Command="{Binding UsarComoAtorCommand}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Height="320">
+            <Border Background="{tm:C 11111B}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4">
+              <studio:Viewport3DControl x:Name="PreviewViewport" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="6,0,0,0" Spacing="4" Width="170">
+              <TextBlock Classes="lbl" Text="Prévia: arraste para girar, roda para aproximar" TextWrapping="Wrap" />
+              <TextBlock Classes="lbl" Text="Animação" IsVisible="{Binding EhPersonagemPronto}" />
+              <ComboBox x:Name="AnimacaoCombo" ItemsSource="{Binding Animacoes}" SelectedIndex="{Binding AnimacaoIndex}" FontSize="11" HorizontalAlignment="Stretch"
+                        IsVisible="{Binding EhPersonagemPronto}" ToolTip.Tip="Toca a animação na prévia" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="4 · Áudio">
+        <StackPanel Spacing="6" Margin="4">
+          <TextBlock Text="A voz de cada fala (Kokoro-82M, Apache-2.0, no processador), convertida para mono, 11025 Hz e VAG do PS1." Classes="lbl" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="lbl" Text="Voz" />
+            <ComboBox ItemsSource="{Binding Vozes}" SelectedIndex="{Binding VozIndex}" FontSize="11" MinWidth="200" />
+            <Button x:Name="AudioButton" Classes="cmd" Content="🔊 Gerar as vozes" Command="{Binding AudioCommand}" />
+          </StackPanel>
+          <TextBlock x:Name="AudioText" Text="{Binding AudioTexto}" Foreground="{tm:C CDD6F4}" FontSize="12" TextWrapping="Wrap" />
+          <ItemsControl x:Name="FalasList" ItemsSource="{Binding Falas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IaFalaItem">
+                <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                  <Button Classes="cmd" Content="▶" Padding="8,2" IsEnabled="{Binding Wav, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          Command="{Binding $parent[UserControl].((vm:IaProducaoViewModel)DataContext).TocarCommand}" CommandParameter="{Binding}" ToolTip.Tip="Ouvir a voz (como vai para o PS1: mono, 11025 Hz)" />
+                  <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                    <TextBlock Text="{Binding Texto}" Foreground="{tm:C CDD6F4}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Info}" Foreground="{tm:C A6ADC8}" FontSize="10" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="5 · Montagem">
+        <StackPanel Spacing="6" Margin="4">
+          <TextBlock Text="A textura entra na biblioteca do projeto (TIM de 4 bits) e o objeto (malha + textura) vai para a cena aberta no Viewport. Personagem e monstro entram inteiros (com as animações). Arma: ✋ põe na mão do personagem selecionado. Os arquivos ficam em assets/ia/&lt;objeto&gt;/." Classes="lbl" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="MontarButton" Classes="cmd" Content="📦 Pôr na cena" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" Command="{Binding MontarCommand}" />
+            <Button x:Name="MaoButton" Classes="cmd" Content="✋ Pôr na mão do personagem" Command="{Binding PorNaMaoCommand}" IsVisible="{Binding EhArma}"
+                    ToolTip.Tip="Selecione um personagem no Viewport: a arma vai para a mão direita dele (troca a arma do Soldado)" />
+            <Button Classes="cmd" Content="📂 Abrir a pasta" Command="{Binding AbrirPastaCommand}" />
+          </StackPanel>
+          <TextBlock x:Name="MontagemText" Text="{Binding MontagemTexto}" Foreground="{tm:C CDD6F4}" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+
+    <!-- as IAs deste computador e o registro -->
+    <Border Grid.Row="2" Grid.Column="1" Margin="6,0,0,0" Background="{tm:C 181825}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4" Padding="6">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="IAs neste computador" FontWeight="Bold" Foreground="{tm:C 94E2D5}" FontSize="12" />
+          <Button Classes="cmd" Content="↻" Padding="6,0" Command="{Binding AtualizarStatusCommand}" ToolTip.Tip="Conferir de novo (depois de instalar)" />
+        </StackPanel>
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Etapas}" Margin="0,4,0,4">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" Foreground="{tm:C CDD6F4}" FontSize="11" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Grid.Row="2" Foreground="{tm:C A6ADC8}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,6"
+                   Text="Instalar: tools/ia_workers/instalar.sh (baixa as IAs para tools/ia, fora do git). Todas as IAs usadas permitem uso comercial: FLUX.1-schnell e Qwen2.5 (Apache-2.0), TripoSR (MIT), Kokoro (Apache-2.0). Ver docs/PRODUCAO_IA.md." />
+        <ListBox Grid.Row="3" ItemsSource="{Binding Log}" FontSize="11" Background="{tm:C 11111B}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

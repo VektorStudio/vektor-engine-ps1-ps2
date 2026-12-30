@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             x:Class="Ps1Engine.Studio.Views.Ps2RwSalaPanel"
+             x:DataType="vm:Ps2RwSalaViewModel"
+             x:CompileBindings="True">
+  <!-- HE16 (22/11/2026): o modo de sala do RenderWare. A conta toda fica no Ps2RwSala do Core; a tela só mostra e chama.
+       As seções seguem as da 🏠 Cena (abrem e fecham). -->
+  <UserControl.Styles>
+    <Style Selector="NumericUpDown">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="Width" Value="62" />
+      <Setter Property="FormatString" Value="0.##" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="360,8,*" Margin="6">
+    <ScrollViewer Grid.Column="0">
+      <StackPanel Spacing="6" Margin="0,0,8,0">
+
+        <!-- 🏠 A sala -->
+        <StackPanel Classes="secao">
+          <ToggleButton x:Name="RwSecaoSalaAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🏠 A sala" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #RwSecaoSalaAbre.IsChecked}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ComboBox x:Name="RwSalasCombo" ItemsSource="{Binding Salas}" SelectedItem="{Binding SalaEscolhida}" MinWidth="130" PlaceholderText="(as salas)"
+                        ToolTip.Tip="As salas do projeto (as do rw_salas/ e as do cena.json): escolher abre a sala" />
+              <Button x:Name="RwNovaBotao" Classes="acao" Content="➕ Nova" Command="{Binding NovaCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Nome" VerticalAlignment="Center" />
+              <TextBox x:Name="RwSalaBox" Text="{Binding Sala}" Width="180" Watermark="cozinha"
+                       ToolTip.Tip="O nome da sala do entrar_sala(nome): o Lua gerado monta estes modelos quando o jogo entra nela" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🎨 As texturas -->
+        <StackPanel Classes="secao">
+          <ToggleButton x:Name="RwSecaoTexAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🎨 As texturas (.txd)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #RwSecaoTexAbre.IsChecked}">
+            <ListBox x:Name="RwTexturasList" ItemsSource="{Binding Texturas}" SelectedIndex="{Binding TexturaIndex}" MaxHeight="90" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="RwTxdBotao" Classes="acao" Content="➕ Adicionar .txd..." Click="OnAdicionarTxdClick" />
+              <Button Classes="acao" Content="🗑 Tirar" Command="{Binding TirarTexturaCommand}" />
+            </StackPanel>
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Os .txd sobem antes dos modelos (ps2.rw_texturas), na ordem da lista. Cada material acha a textura pelo nome; até 128 px sobem em 32 bits e de 129 a 256 px em PSMT8 + paleta CLUT." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 📦 Os modelos -->
+        <StackPanel Classes="secao">
+          <ToggleButton x:Name="RwSecaoModAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="📦 Os modelos (.dff ou .bsp)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #RwSecaoModAbre.IsChecked}">
+            <ListBox x:Name="RwModelosList" ItemsSource="{Binding Modelos}" SelectedIndex="{Binding ModeloIndex}" MaxHeight="110" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="RwModeloBotao" Classes="acao" Content="➕ Adicionar .dff ou .bsp..." Click="OnAdicionarModeloClick" />
+              <Button Classes="acao" Content="🗑 Tirar" Command="{Binding TirarModeloCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Posição" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="RwModeloX" Value="{Binding ModeloX}" Increment="0.1" />
+              <NumericUpDown Value="{Binding ModeloY}" Increment="0.1" />
+              <NumericUpDown Value="{Binding ModeloZ}" Increment="0.1" />
+            </StackPanel>
+            <CheckBox x:Name="RwSombraBox" Content="Sombra no chão (ps2.rw_sombra)" IsChecked="{Binding Sombra}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="UVAnim U/V" Width="74" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding UvVelU}" Increment="0.1" Minimum="-10" Maximum="10" />
+              <NumericUpDown Value="{Binding UvVelV}" Increment="0.1" Minimum="-10" Maximum="10" />
+              <TextBlock Text="MatFX" VerticalAlignment="Center" Margin="6,0,0,0" />
+              <NumericUpDown Value="{Binding MatFxBrilho}" Increment="0.1" Minimum="0" Maximum="2" />
+            </StackPanel>
+            <TextBlock Classes="rotulo" Text="CÓPIAS (x; y; z · giro)" Margin="0,4,0,0" />
+            <ListBox x:Name="RwCopiasList" ItemsSource="{Binding Copias}" SelectedIndex="{Binding CopiaIndex}" MaxHeight="120" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Cópia" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding CopiaX}" Increment="0.1" />
+              <NumericUpDown Value="{Binding CopiaY}" Increment="0.1" />
+              <NumericUpDown Value="{Binding CopiaZ}" Increment="0.1" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Giro °" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding CopiaGiro}" Increment="15" />
+              <Button Classes="acao" Content="➕ Cópia" Command="{Binding NovaCopiaCommand}" />
+              <Button Classes="acao" Content="🗑" Command="{Binding TirarCopiaCommand}" ToolTip.Tip="Tira a cópia escolhida" />
+            </StackPanel>
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="As cópias usam os mesmos vértices na RAM (ps2.rw_instancias, até 64). Com cópias, o modelo é desenhado só nelas: a posição fica sem uso. O giro é em graus (o Lua leva em radianos)." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 📊 O orçamento -->
+        <StackPanel Classes="secao">
+          <ToggleButton x:Name="RwSecaoOrcAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="📊 A memória da sala" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #RwSecaoOrcAbre.IsChecked}">
+            <TextBlock x:Name="RwOrcamentoText" Text="{Binding Orcamento}" Classes="dica" TextWrapping="Wrap" FontFamily="{StaticResource FonteMono}" />
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="A conta da engine (rw.c): 96 bytes por vértice, 3 vértices por triângulo, na arena de 4 MB; cada textura no lado da VRAM (o buffer com 64 de largura no mínimo) nos 512 KB da sala. A engine zera os dois a cada troca de sala." />
+          </StackPanel>
+        </StackPanel>
+
+        <Button x:Name="RwSalvarBotao" Classes="acao" Content="💾 Salvar a sala (json, disco/RW e Lua)" Command="{Binding SalvarCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" />
+        <TextBlock Classes="dica" TextWrapping="Wrap" Text="Grava rw_salas/SALA.json, copia os arquivos para disco/RW/ (vão para a ISO) e refaz o scripts/rw_gerado.lua. No jogo.lua: local rw = require(&quot;rw_gerado&quot;) e, no entrar_sala(nome), rw.montar(nome)." />
+        <TextBlock x:Name="RwStatusText" Text="{Binding Status}" Classes="dica" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Column="2" Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+      <views:Ps2RwVistaCima x:Name="Vista" />
+    </Border>
+  </Grid>
+</UserControl>

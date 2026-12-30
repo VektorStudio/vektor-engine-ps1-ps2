@@ -1,0 +1,16 @@
+# Perfil pronto (CP3): o NPC que segue. Acompanha o jogador a uma distância, para quando chega e olha para ele.
+personagem "Companheiro"
+var perto = 1.5m                    # para a 1,5 m do jogador
+var longe = 6m                      # corre quando passa de 6 m
+
+estado seguir
+  se distancia > longe
+    andar_para_jogador correndo
+  senao
+    se distancia > perto
+      andar_para_jogador
+    senao
+      parar
+      olhar_para_jogador
+    fim
+  fim

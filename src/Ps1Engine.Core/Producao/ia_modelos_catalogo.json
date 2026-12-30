@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "texto.qwen25-1.5b",
+      "name": "Ideação — Qwen2.5 1.5B Q4",
+      "category": "Texto",
+      "moduleGroup": "texto",
+      "hardware": "CPU ou GPU Vulkan (~1,04 GiB)",
+      "estimatedBytes": 1116691496,
+      "license": "Apache-2.0",
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf", "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e" }
+      ]
+    },
+    {
+      "id": "texto.qwen25-coder-3b",
+      "name": "Código Leve — Qwen2.5 Coder 3B Q4 (Notebook / Viagem)",
+      "category": "Código",
+      "moduleGroup": "codigo",
+      "hardware": "CPU x64 ou GPU Vulkan 4+ GiB VRAM (~1,93 GiB)",
+      "estimatedBytes": 2070000000,
+      "license": "Apache-2.0",
+      "repository": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "isSnapshot": true,
+      "targetDir": "modelos",
+      "entrypoint": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+      "includePatterns": [ "*q4_k_m.gguf" ],
+      "files": []
+    },
+    {
+      "id": "texto.qwen25-coder-14b",
+      "name": "Código — Qwen2.5 Coder 14B Q4",
+      "category": "Código",
+      "moduleGroup": "codigo",
+      "hardware": "GPU Vulkan 10+ GiB VRAM (~8,37 GiB)",
+      "estimatedBytes": 8987219066,
+      "license": "Apache-2.0",
+      "repository": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "qwen2.5-coder-14b-instruct-q4_k_m.gguf", "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF/resolve/main/qwen2.5-coder-14b-instruct-q4_k_m.gguf", "sha256": "c1e659736d89ac1065fb495330fb824d94001974a4bfa78e7270e43476a8d940" }
+      ]
+    },
+    {
+      "id": "texto.qwen3-coder-30b",
+      "name": "Código — Qwen3 Coder 30B A3B Q4 (MoE)",
+      "category": "Código",
+      "moduleGroup": "codigo",
+      "hardware": "GPU Vulkan 16+ GiB VRAM + RAM (~18,6 GiB)",
+      "estimatedBytes": 19971597926,
+      "license": "Apache-2.0",
+      "repository": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "qwen3-coder-30b-a3b-instruct-q4_k_m.gguf", "url": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/resolve/main/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf", "sha256": "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad" }
+      ]
+    },
+    {
+      "id": "imagem.flux1-schnell-q4",
+      "name": "Imagem — FLUX.1 schnell Q4",
+      "category": "Imagem e textura",
+      "moduleGroup": "imagem",
+      "hardware": "GPU Vulkan 12+ GiB VRAM (~9,56 GiB)",
+      "estimatedBytes": 10264971509,
+      "license": "Apache-2.0",
+      "repository": "city96/FLUX.1-schnell-gguf",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "flux1-schnell-Q4_K_S.gguf", "url": "https://huggingface.co/city96/FLUX.1-schnell-gguf/resolve/main/flux1-schnell-Q4_K_S.gguf", "sha256": "4fd16477b3a5296d0cf722c4b92a9fd7f30d09ac7495826e4465d8de9c9fd973" },
+        { "path": "t5-v1_1-xxl-encoder-Q4_K_M.gguf", "url": "https://huggingface.co/city96/t5-v1_1-xxl-encoder-gguf/resolve/main/t5-v1_1-xxl-encoder-Q4_K_M.gguf", "sha256": "6be2b0b7e2de7cf2919340c88cb802a103a997ce46c53131cec91958c1db1af4" },
+        { "path": "clip_l.safetensors", "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors", "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd" },
+        { "path": "ae.safetensors", "url": "https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/main/split_files/vae/ae.safetensors", "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38" }
+      ]
+    },
+    {
+      "id": "imagem.sd15-lcm-q8",
+      "name": "Imagem — Stable Diffusion 1.5 Q8 + LCM",
+      "category": "Imagem e textura",
+      "moduleGroup": "imagem",
+      "hardware": "GPU Vulkan 4+ GiB VRAM (~1,90 GiB)",
+      "estimatedBytes": 2040109465,
+      "license": "CreativeML OpenRAIL-M + OpenRAIL++",
+      "repository": "second-state/stable-diffusion-v1-5-GGUF; latent-consistency/lcm-lora-sdv1-5",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "sd15-q8_0.gguf", "url": "https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF/resolve/main/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf", "sha256": "d0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94" },
+        { "path": "lora/lcm-lora-sdv1-5.safetensors", "url": "https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors", "sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4" }
+      ]
+    },
+    {
+      "id": "voz.kokoro-82m",
+      "name": "Voz — Kokoro 82M",
+      "category": "Áudio e voz",
+      "moduleGroup": "voz",
+      "hardware": "CPU x64 (~0,33 GiB; requer env.python-cpu-311)",
+      "estimatedBytes": 354334801,
+      "license": "Apache-2.0 (pesos); MIT (runtime)",
+      "repository": "thewh1teagle/kokoro-onnx (GitHub Releases)",
+      "revision": "model-files-v1.1",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "kokoro/kokoro-v1.0.onnx", "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx", "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a" },
+        { "path": "kokoro/voices-v1.0.bin", "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin", "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d" }
+      ]
+    },
+    {
+      "id": "audio.acestep-1.5",
+      "name": "Música — ACE-Step 1.5 (snapshot completo)",
+      "category": "Música instrumental",
+      "moduleGroup": "musica",
+      "hardware": "CPU x64 ou GPU (~9,40 GiB; requer repo.acestep-1.5 e env.python-acestep-311)",
+      "estimatedBytes": 10093173145,
+      "license": "MIT",
+      "repository": "ACE-Step/Ace-Step1.5",
+      "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "requiresAcceptance": false,
+      "isSnapshot": true,
+      "targetDir": "acestep/codigo/checkpoints",
+      "entrypoint": "acestep-v15-turbo/model.safetensors",
+      "files": []
+    },
+    {
+      "id": "audio.stable-audio-open-1.0",
+      "name": "Efeitos sonoros — Stable Audio Open 1.0 (snapshot gated)",
+      "category": "Efeitos sonoros",
+      "moduleGroup": "efeitos",
+      "hardware": "GPU AMD ROCm 7.2.1 (~9,50 GiB; exige aceite + HF_TOKEN)",
+      "estimatedBytes": 10200547328,
+      "license": "Stability AI Community License (< US$ 1M/ano)",
+      "repository": "stabilityai/stable-audio-open-1.0",
+      "revision": "main",
+      "requiresAcceptance": true,
+      "isSnapshot": true,
+      "targetDir": "modelos/stable-audio-open-1.0",
+      "entrypoint": "model_index.json",
+      "excludePatterns": [ "*.ckpt", "model.safetensors" ],
+      "files": []
+    },
+    {
+      "id": "imagem.depth-anything-v2-small",
+      "name": "Profundidade — Depth Anything V2 Small",
+      "category": "Imagem e textura",
+      "moduleGroup": "imagem",
+      "hardware": "CPU x64 (~0,09 GiB)",
+      "estimatedBytes": 99614720,
+      "license": "Apache-2.0",
+      "repository": "onnx-community/depth-anything-v2-small",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "depth_anything_v2_small.onnx", "url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx", "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c" }
+      ]
+    },
+    {
+      "id": "imagem.lama-inpaint",
+      "name": "Preenchimento — LaMa ONNX",
+      "category": "Imagem e textura",
+      "moduleGroup": "imagem",
+      "hardware": "CPU x64 (~0,19 GiB)",
+      "estimatedBytes": 204010946,
+      "license": "Apache-2.0",
+      "repository": "Carve/LaMa-ONNX",
+      "revision": "c3c0c9e468934d62e79c329e35d82dd09ff8c444",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "lama/lama_fp32.onnx", "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/c3c0c9e468934d62e79c329e35d82dd09ff8c444/lama_fp32.onnx", "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6" }
+      ]
+    },
+    {
+      "id": "modelagem.triposr",
+      "name": "Malha 3D — TripoSR",
+      "category": "Modelos 3D",
+      "moduleGroup": "modelagem3d",
+      "hardware": "CPU x64 (~1,56 GiB; requer env.python-cpu-311 e repo.triposr)",
+      "estimatedBytes": 1675037245,
+      "license": "MIT",
+      "repository": "stabilityai/TripoSR",
+      "revision": "main",
+      "requiresAcceptance": false,
+      "files": [
+        { "path": "triposr/model.ckpt", "url": "https://huggingface.co/stabilityai/TripoSR/resolve/main/model.ckpt", "sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee" }
+      ]
+    },
+    {
+      "id": "modelagem.sf3d",
+      "name": "Malha 3D com UV — Stable Fast 3D (gated)",
+      "category": "Modelos 3D",
+      "moduleGroup": "modelagem3d",
+      "hardware": "GPU AMD ROCm 7.2.1 (~2,8 GiB; exige aceite + HF_TOKEN)",
+      "estimatedBytes": 3006477107,
+      "license": "Stability AI Community License (< US$ 1M/ano)",
+      "repository": "stabilityai/stable-fast-3d",
+      "revision": "main",
+      "requiresAcceptance": true,
+      "isSnapshot": true,
+      "targetDir": "modelos/stable-fast-3d",
+      "entrypoint": "model.safetensors",
+      "includePatterns": [ "model.safetensors", "config.yaml" ],
+      "files": []
+    },
+    {
+      "id": "modelagem.hunyuan3d-2mini",
+      "name": "Malha 3D — Hunyuan3D-2mini (forma)",
+      "category": "Modelos 3D",
+      "moduleGroup": "modelagem3d",
+      "hardware": "GPU AMD ROCm 7.2.1 (~4,2 GiB; fora UE/UK/Coreia do Sul)",
+      "estimatedBytes": 4509715660,
+      "license": "Tencent Hunyuan 3D 2.0 Community License (fora UE, UK e Coreia do Sul; leva NOTICE)",
+      "repository": "tencent/Hunyuan3D-2mini",
+      "revision": "f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6",
+      "requiresAcceptance": true,
+      "files": [
+        { "path": "hunyuan3d-2mini/hunyuan3d-dit-v2-mini-turbo/model.fp16.safetensors", "url": "https://huggingface.co/tencent/Hunyuan3D-2mini/resolve/f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6/hunyuan3d-dit-v2-mini-turbo/model.fp16.safetensors", "sha256": "bdbcef30dd0149a281e17d5b5b1fdad1122c904e098a42f3100e04e03c247bc4" },
+        { "path": "hunyuan3d-2mini/hunyuan3d-vae-v2-mini-turbo/model.fp16.safetensors", "url": "https://huggingface.co/tencent/Hunyuan3D-2mini/resolve/f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6/hunyuan3d-vae-v2-mini-turbo/model.fp16.safetensors", "sha256": "5dcaca67a8da9e7079fb7b55714a572d0651ac95983bb43099913feaf6738f94" }
+      ]
+    }
+  ]
+}

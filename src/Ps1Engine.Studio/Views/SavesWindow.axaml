@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        x:Class="Ps1Engine.Studio.Views.SavesWindow"
+        x:DataType="vm:SavesViewModel"
+        x:CompileBindings="True"
+        Width="900" Height="600" Background="{tm:C 1E1E2E}"
+        Title="Saves do cartão de memória">
+  <!-- O gerenciador de saves (itens 40e e 40f). A regra está no SavesViewModel. -->
+  <Window.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="AbrirCartaoBotao" Classes="acao" Content="📂 Abrir o cartão..." Click="OnAbrirClick" />
+        <TextBlock Text="{Binding Arquivo}" VerticalAlignment="Center" Classes="dica" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="O cartão do DuckStation (.mcr, PS1) ou do PCSX2 (.ps2, PS2). Feche o emulador antes de gravar: ele guarda o cartão na memória e gravaria o dele por cima. Antes de mudar, o Studio guarda uma cópia (.bak) ao lado." />
+    </StackPanel>
+    <Border DockPanel.Dock="Bottom" Background="{tm:C 11111B}" CornerRadius="6" Padding="8" Margin="0,8,0,0">
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" />
+    </Border>
+    <Grid ColumnDefinitions="320,*">
+      <ListBox x:Name="SavesLista" ItemsSource="{Binding Saves}" SelectedIndex="{Binding SaveIndex}" Background="{tm:C 181825}" Margin="0,0,8,0" />
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Background="{tm:C 11111B}" CornerRadius="4" Padding="4">
+              <Image Source="{Binding Icone}" Width="96" Height="96" RenderOptions.BitmapInterpolationMode="None" />
+            </Border>
+            <TextBlock Text="{Binding Detalhe}" Classes="dica" Width="360" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding EhPs1}">
+            <TextBlock Text="Save do PS1" FontWeight="Bold" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Sala" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Sala}" Minimum="0" Increment="1" FormatString="0" Width="110" />
+              <TextBlock Text="Vida" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Vida}" Increment="1" FormatString="0" Width="110" />
+              <TextBlock Text="Tempo (s)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Segundos}" Minimum="0" Increment="60" FormatString="0" Width="120" />
+            </StackPanel>
+            <TextBlock Text="Itens do jogador (os números de 1 a 16, separados por espaço)" />
+            <TextBox Text="{Binding Itens}" />
+            <TextBlock Text="Quantidades (bloco INVT): item:quantidade, separados por espaço (ex.: 1:30 3:1)" IsVisible="{Binding InventarioPs1}" />
+            <TextBox x:Name="InventarioPs1Box" Text="{Binding Inventario}" IsVisible="{Binding InventarioPs1}" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding EhPs2}">
+            <TextBlock Text="Save do PS2 (a engine)" FontWeight="Bold" />
+            <TextBlock Text="O texto do ps2.salvar (SAVE.BIN)" />
+            <TextBox Text="{Binding Texto}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" FontFamily="{StaticResource FonteMono}" />
+            <TextBlock Text="Inventário (INVENT.BIN): número:quantidade, separados por espaço (ex.: 1:3 7:1)" />
+            <TextBox Text="{Binding Inventario}" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Classes="acao" Content="📤 Exportar .psu..." Click="OnExportarPsuClick" />
+              <Button Classes="acao" Content="📥 Importar .psu..." Click="OnImportarPsuClick" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="GravarSaveBotao" Classes="acao" Content="💾 Gravar (refaz a soma)" Command="{Binding GravarCommand}" />
+            <Button x:Name="ApagarSaveBotao" Classes="acao" Content="🗑 Apagar o save" Command="{Binding ApagarCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

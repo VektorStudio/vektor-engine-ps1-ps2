@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.Ps2SonsPanel"
+             x:DataType="vm:Ps2SonsViewModel"
+             x:CompileBindings="True">
+  <!-- Os efeitos de assets/sons do jogo de PS2: a lista, a RAM de som usada, ouvir, importar, apagar e a chamada do Lua. -->
+  <!-- DS7 (20/11/2026): o texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="6">
+      <TextBlock Text="Os sons do jogo (assets/sons)" FontWeight="Bold" />
+      <TextBlock Classes="dica" Text="Só os .vag desta pasta entram no jogo, cada um como &quot;sons/nome&quot;. Os bytes são os blocos ADPCM do SPU2 (16 bytes para 28 amostras), a mesma conta do build." />
+      <ProgressBar x:Name="UsoSonsBarra" Minimum="0" Maximum="{x:Static vm:Ps2SonsViewModel.BarraMaximo}" Value="{Binding BytesTotal}" Height="14" />
+      <TextBlock x:Name="UsoSonsText" Text="{Binding BarraTexto}" Classes="dica" />
+      <ListBox x:Name="SonsLista" ItemsSource="{Binding Sons}" SelectedIndex="{Binding SomIndex}" MaxHeight="260">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:Ps2SomLinha">
+            <TextBlock Text="{Binding Texto}" FontFamily="{StaticResource FonteMono}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <WrapPanel>
+        <Button x:Name="OuvirSomBotao" Classes="acao" Content="▶ Ouvir" Command="{Binding OuvirCommand}" Margin="0,0,6,4" />
+        <Button x:Name="PararSomBotao" Classes="acao" Content="■ Parar" Command="{Binding PararCommand}" Margin="0,0,6,4" />
+        <Button x:Name="ApagarSomBotao" Classes="acao" Content="🗑 Apagar o escolhido" Command="{Binding ApagarCommand}" Margin="0,0,6,4" />
+        <Button x:Name="RelerSonsBotao" Classes="acao" Content="🔄 Reler a pasta" Command="{Binding LerCommand}" Margin="0,0,6,4" />
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBox x:Name="CaminhoImportarBox" Text="{Binding CaminhoImportar}" MinWidth="420" Watermark="Caminho de um .wav (PCM de 16 bits) ou .vag" />
+        <Button x:Name="ImportarSomBotao" Classes="acao" Content="📥 Importar" Command="{Binding ImportarCaminhoCommand}" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="O .wav vira assets/sons/nome.vag em mono (acima de 22050 Hz desce para 22050, como os efeitos do Studio)." />
+
+      <Border Background="{tm:C 11111B}" CornerRadius="6" Padding="8" Margin="0,6,0,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="🎙 Estúdio de Dublagem &amp; Transformador de Voz DSP" FontWeight="Bold" />
+          <TextBlock Classes="dica" TextWrapping="Wrap" Text="Grave sua fala em .wav (ou use um som selecionado) e transforme em voz feminina doce, criança, máscara de gás, monstro, robô, rádio ou idoso direto em .vag para ps2.voz." />
+          <WrapPanel>
+            <TextBlock Text="Preset:" VerticalAlignment="Center" Margin="0,0,6,4" />
+            <ComboBox ItemsSource="{x:Static vm:Ps2SonsViewModel.PresetsVoz}" SelectedIndex="{Binding PresetVozIndex}" MinWidth="260" Margin="0,0,8,4" />
+            <TextBlock Text="Saída:" VerticalAlignment="Center" Margin="0,0,6,4" />
+            <TextBox Text="{Binding VozSaidaNome}" Width="140" Margin="0,0,8,4" Watermark="fala_01" />
+          </WrapPanel>
+          <TextBox Text="{Binding VozOrigemCaminho}" Watermark="Caminho de um .wav de fala (vazio = usa o som selecionado acima)" />
+          <WrapPanel>
+            <TextBlock Text="Tom (st):" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Value="{Binding VozSemitons}" Increment="0.5" Minimum="-12" Maximum="12" Width="90" Margin="0,0,8,0" />
+            <TextBlock Text="Formante:" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Value="{Binding VozFormante}" Increment="5" Minimum="-100" Maximum="100" Width="90" Margin="0,0,8,0" />
+            <TextBlock Text="Máscara:" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Value="{Binding VozMascara}" Increment="0.1" Minimum="0" Maximum="1" Width="85" Margin="0,0,8,0" />
+            <TextBlock Text="Reverb:" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Value="{Binding VozReverb}" Increment="0.1" Minimum="0" Maximum="1" Width="85" Margin="0,0,8,0" />
+            <Button Classes="acao" Content="🎙 Aplicar e gerar .vag" Command="{Binding GerarVozDspCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="SonsStatusText" Text="{Binding Status}" FontWeight="SemiBold" Foreground="{tm:C A6E3A1}" TextWrapping="Wrap" />
+      <TextBlock Text="No script (Lua)" FontWeight="Bold" />
+      <SelectableTextBlock x:Name="ExemploLuaSomText" Text="{Binding ExemploLua}" FontFamily="{StaticResource FonteMono}" TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

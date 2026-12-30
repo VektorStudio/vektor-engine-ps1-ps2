@@ -1,0 +1,116 @@
+--- a/include/globals.h
++++ b/include/globals.h
+@@ -25,9 +25,17 @@
+ // DEFAULT IPCONFIG IF FILE CONFIG CAN NOT BE READ
+ ////////////////////////////////////////////////////////////////////////
+ 
++/* PRDS (18/11/2026): aberto pela aba Apps do OPL, o ps2link não enxerga o pendrive (não carrega o USB) e não acha o
++ * IPCONFIG.DAT; o IP da rede do usuário entra na compilação (make PRDS_IP=... PRDS_MASCARA=... PRDS_GW=...) */
++#ifdef PRDS_IP
++#define DEFAULT_IP      PRDS_IP
++#define DEFAULT_NETMASK PRDS_MASCARA
++#define DEFAULT_GW      PRDS_GW
++#else
+ #define DEFAULT_IP      "192.168.1.10"
+ #define DEFAULT_NETMASK "255.255.255.0"
+ #define DEFAULT_GW      "192.168.1.0"
++#endif
+ ////////////////////////////////////////////////////////////////////////
+ 
+ // Globals
+--- a/ee/ps2link.c
++++ b/ee/ps2link.c
+@@ -27,6 +27,7 @@
+ #include "excepHandler.h"
+ #include "cmdHandler.h"
+ #include "globals.h"
++#include "prds_tela.h"
+ 
+ ////////////////////////////////////////////////////////////////////////
+ 
+@@ -237,10 +238,16 @@
+     scr_printf("Using cached config\n");
+     printIpConfig();
+ 
++    /* PRDS: o controle 1 antes do initCmdRpc (o tratador do SIF0 dele come respostas de RPC pedidas depois) */
++    Prds_ControlePreparar();
++
+     dbgscr_printf("init cmdrpc\n");
+     initCmdRpc();
+     scr_printf("Ready with %i memory bytes\n", GetMemorySize());
+ 
++    /* PRDS: a tela viva e o menu no controle 1 (engines/ps2/prds/ps2link/prds_tela.c); só volta se não puder ligar */
++    Prds_TelaRodar();
++
+     ExitDeleteThread();
+     return 0;
+ }
+--- a/ee/cmdHandler.c
++++ b/ee/cmdHandler.c
+@@ -20,6 +20,7 @@
+ #include <ee_regs.h>
+ 
+ #include "excepHandler.h"
++#include "prds_tela.h"
+ #include "byteorder.h"
+ #include "ps2regs.h"
+ #include "hostlink.h"
+@@ -154,6 +155,9 @@
+     dbgprintf("EE: Executing file %s...\n", cmd->argv);
+     memcpy(path, cmd->argv, PKO_MAX_PATH);
+ 
++    /* PRDS: a tela para e devolve o controle e o GS antes do programa do PC */
++    Prds_TelaParar();
++
+     scr_printf("Executing file %s...\n", path);
+ 
+     pid = pkoLoadElf(path);
+@@ -240,6 +244,7 @@
+     int ret = 0;
+     size = ntohl(cmd->size);
+     offset = ntohl(cmd->offset);
++    if (!Prds_TelaAtiva()) /* PRDS: com a tela viva, o texto do libdebug brigaria pelo GS */
+     scr_printf("dump mem from 0x%x, size %d\n",
+                ntohl(cmd->offset), ntohl(cmd->size));
+     memcpy(path, cmd->argv, PKO_MAX_PATH);
+@@ -279,6 +284,7 @@
+     int ret = 0;
+     size = ntohl(cmd->size);
+     offset = ntohl(cmd->offset);
++    if (!Prds_TelaAtiva()) /* PRDS: com a tela viva, o texto do libdebug brigaria pelo GS */
+     scr_printf("write mem to 0x%x, size %d\n",
+                ntohl(cmd->offset), ntohl(cmd->size));
+     memcpy(path, cmd->argv, PKO_MAX_PATH);
+@@ -617,6 +623,7 @@
+     if (fd > 0) {
+         if ((ret = write(fd, regs, size)) > 0) {
+         } else {
++            if (!Prds_TelaAtiva()) /* PRDS */
+             scr_printf("EE: pkoDumpReg() write failed\n");
+             return fd;
+         }
+@@ -818,6 +825,8 @@
+ void pkoReset(void)
+ {
+     char *argv[1];
++    /* PRDS: a tela para antes do reset (pedido pelo PC ou pelo menu) */
++    Prds_TelaParar();
+     // Check if user thread is running, if so kill it
+     if (userThreadID) {
+         TerminateThread(userThreadID);
+--- a/ee/Makefile
++++ b/ee/Makefile
+@@ -2,6 +2,13 @@
+ EE_OBJS = ps2link.o cmdHandler.o excepHandler.o exceptions.o
+ EE_INCS += -I../include
+ 
++# PRDS (18/11/2026): a tela viva e o menu (prds_tela.c, copiado de engines/ps2/prds/ps2link pelo ps2link.sh)
++EE_OBJS += prds_tela.o
++EE_LIBS += -lpad -lgraph -ldraw -lpacket -ldma -lelf-loader
++ifneq ($(PRDS_IP),)
++EE_CFLAGS += -DPRDS_IP=\"$(PRDS_IP)\" -DPRDS_MASCARA=\"$(PRDS_MASCARA)\" -DPRDS_GW=\"$(PRDS_GW)\"
++endif
++
+ # This is for the sbv patch
+ EE_LIBS += -lpatches -ldebug
+ 

@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        xmlns:tm="using:Ps1Engine.Studio.Temas"
+        x:Class="Ps1Engine.Studio.Views.PixelArtWindow"
+        x:DataType="vm:PixelArtViewModel"
+        x:CompileBindings="True"
+        Width="1180" Height="760" Background="{tm:C 1E1E2E}"
+        Title="Pixel art (textura do PS1)">
+  <!-- O editor de pixel art das texturas (22/10). A regra está no PixelArtViewModel e no PixelArt (Core). -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding DesfazerCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RefazerCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SalvarTexturaCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="RadioButton">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="10">
+    <!-- arquivo: nome, salvar, nova, importar -->
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBlock Text="Nome" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <TextBox x:Name="NomeBox" Text="{Binding Nome}" Width="70" MaxLength="4" Margin="0,0,6,0"
+               ToolTip.Tip="Até 4 letras minúsculas, números ou _. Vira assets/textures/tex_NOME.tim" />
+      <Button x:Name="SalvarBotao" Classes="acao" Content="💾 Salvar (Ctrl+S)" Command="{Binding SalvarTexturaCommand}" Margin="0,0,16,0" />
+      <TextBlock Text="Nova:" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <NumericUpDown Value="{Binding Largura}" Minimum="8" Maximum="256" Increment="8" Width="110" FormatString="0" ToolTip.Tip="Largura (múltipla de 4)" />
+      <TextBlock Text="×" VerticalAlignment="Center" Margin="4,0" />
+      <NumericUpDown Value="{Binding Altura}" Minimum="8" Maximum="256" Increment="8" Width="110" FormatString="0" ToolTip.Tip="Altura" />
+      <CheckBox IsChecked="{Binding OitoBits}" Content="256 cores" Margin="6,0" ToolTip.Tip="8 bits por pixel: mais cores, o dobro de VRAM" />
+      <Button Classes="acao" Content="➕ Nova" Command="{Binding NovaCommand}" Margin="0,0,6,0" />
+      <Button Classes="acao" Content="🖼 Importar imagem..." Click="OnImportarClick"
+              ToolTip.Tip="Uma imagem do PC reduzida às cores do PS1 (16 ou 256), para retocar aqui" />
+    </WrapPanel>
+    <!-- edição -->
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button Classes="acao" Content="↶ Desfazer (Ctrl+Z)" Command="{Binding DesfazerCommand}" Margin="0,0,6,0" />
+      <Button Classes="acao" Content="↷ Refazer (Ctrl+Y)" Command="{Binding RefazerCommand}" Margin="0,0,16,0" />
+      <Button Classes="acao" Content="⇆ Espelhar" Command="{Binding EspelharHorizontalCommand}" Margin="0,0,6,0" />
+      <Button Classes="acao" Content="⇅ Espelhar" Command="{Binding EspelharVerticalCommand}" Margin="0,0,6,0" />
+      <Button Classes="acao" Content="✛ Emenda no meio" Command="{Binding MostrarEmendaCommand}" Margin="0,0,6,0"
+              ToolTip.Tip="Anda meia textura dando a volta: a emenda de quando a textura repete fica no meio da tela, para retocar" />
+      <Button Classes="acao" Content="🔁 Trocar a cor do conta-gotas pela escolhida" Click="OnTrocarCorClick"
+              ToolTip.Tip="Troca na imagem inteira a cor que você pegou por último com o conta-gotas (botão direito) pela cor escolhida agora" />
+    </WrapPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="2">
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" Classes="dica" />
+      <TextBlock x:Name="InfoText" Text="{Binding Info}" Classes="dica" />
+    </StackPanel>
+    <!-- esquerda: ferramentas e cor -->
+    <ScrollViewer DockPanel.Dock="Left" Width="250" Margin="0,0,10,0">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Ferramenta" FontWeight="Bold" />
+        <RadioButton GroupName="ferr" Tag="Lapis" Content="✏ Lápis" IsChecked="True" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="Borracha" Content="🧽 Borracha (cor 0, transparente)" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="Balde" Content="🪣 Balde" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="ContaGotas" Content="💧 Conta-gotas" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="Linha" Content="╱ Linha" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="Retangulo" Content="▭ Retângulo" IsCheckedChanged="OnFerramenta" />
+        <RadioButton GroupName="ferr" Tag="RetanguloCheio" Content="■ Retângulo cheio" IsCheckedChanged="OnFerramenta" />
+        <TextBlock Text="Botão direito: pega a cor (conta-gotas)." Classes="dica" />
+        <TextBlock Text="Cor escolhida" FontWeight="Bold" Margin="0,8,0,0" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Border x:Name="CorAtual" Width="40" Height="40" BorderBrush="{tm:C CDD6F4}" BorderThickness="1" />
+          <TextBlock x:Name="CorTexto" VerticalAlignment="Center" Classes="dica" />
+        </StackPanel>
+        <TextBlock Text="Vermelho (0 a 31)" Classes="dica" />
+        <Slider x:Name="SliderR" Minimum="0" Maximum="31" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Vermelho}" />
+        <TextBlock Text="Verde (0 a 31)" Classes="dica" />
+        <Slider x:Name="SliderG" Minimum="0" Maximum="31" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Verde}" />
+        <TextBlock Text="Azul (0 a 31)" Classes="dica" />
+        <Slider x:Name="SliderB" Minimum="0" Maximum="31" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Azul}" />
+        <CheckBox IsChecked="{Binding CorTransparente}" Content="Transparente (o PS1 não pinta)" />
+        <TextBlock Text="O PS1 guarda 32 tons por canal (5 bits): é o que se vê aqui. Mudar uma cor da paleta muda todos os pixels dela." Classes="dica" />
+        <TextBlock Text="Paleta" FontWeight="Bold" Margin="0,8,0,0" />
+        <ItemsControl x:Name="PaletaLista" ItemsSource="{Binding Paleta}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PaletteSlot">
+              <Button Width="26" Height="26" Margin="1" Padding="0" Background="{Binding Brush}" ToolTip.Tip="{Binding Tip}" Click="OnPaletaClick">
+                <TextBlock Text="×" IsVisible="{Binding Transparent}" Foreground="{tm:C F38BA8}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- direita: a prévia repetida, do tamanho que o jogo mostra -->
+    <StackPanel DockPanel.Dock="Right" Width="270" Margin="10,0,0,0" Spacing="6">
+      <TextBlock Text="Prévia" FontWeight="Bold" />
+      <CheckBox IsChecked="{Binding Repetir}" Content="Repetida 3 × 3 (a emenda)" Click="OnRepetirClick" />
+      <Image x:Name="Previa" Width="256" Height="256" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+      <TextBlock Text="Quadriculado = transparente." Classes="dica" />
+    </StackPanel>
+    <!-- meio: a tela de desenho (cada pixel ampliado). cor fixa de propósito: a arte é vista sobre o mesmo fundo escuro em todo tema (designed.md) -->
+    <Border Background="#11111B" CornerRadius="4">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Image x:Name="Tela" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None" HorizontalAlignment="Center" VerticalAlignment="Center"
+               PointerPressed="OnTelaApertou" PointerMoved="OnTelaMoveu" PointerReleased="OnTelaSoltou" Cursor="Cross" />
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>

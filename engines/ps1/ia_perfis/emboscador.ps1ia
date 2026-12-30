@@ -1,0 +1,26 @@
+# Perfil pronto (CP3): o emboscador. Parado e escondido até o jogador chegar perto; avança de surpresa e volta a se esconder.
+personagem "Emboscador"
+var perto = 3m                      # a distância do bote
+var bote_s = 4s                     # o tempo de ataque antes de voltar
+
+estado esperar
+  parar
+  se distancia < perto
+    ir bote
+  fim
+
+estado bote
+  se distancia <= alcance
+    atacar
+  senao
+    andar_para_jogador correndo
+  fim
+  se tempo > bote_s e distancia > visao
+    ir voltar
+  fim
+
+estado voltar
+  ir_para_cobertura correndo
+  se tempo > 3s
+    ir esperar
+  fim

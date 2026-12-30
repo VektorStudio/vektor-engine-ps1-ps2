@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.Ps2SpawnsPanel"
+             x:DataType="vm:Ps2SpawnsViewModel"
+             x:CompileBindings="True">
+  <!-- A aba 👾 Spawns do PS2 (item 41a). A regra está no Ps2SpawnsViewModel e no Ps2Spawns do Core. -->
+  <!-- DS7 (20/11/2026): o texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+  <DockPanel Margin="6">
+    <StackPanel DockPanel.Dock="Top" Spacing="6">
+      <TextBlock Classes="dica" Text="Onde os inimigos, os NPCs e os chefes aparecem em cada sala, e quando: ao entrar, pela proximidade do jogador ou depois da onda anterior (o spawn com o nome dado acabou: criou o total e todos morreram). O renascer &quot;sempre&quot; traz um novo depois da recarga (60 quadros = 1 s; total 0 = sem fim); o &quot;uma vez&quot; liga uma marca do mundo quando o último morre e não volta mais, nem depois de salvar e carregar. Grava o spawns.json; na compilação ele vira a function spawns_sala(nome) no fim do script (no Lua também dá para usar o ps2.spawn direto)." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="NovoSpawnBotao" Classes="acao" Content="➕ Novo ponto" Command="{Binding NovoCommand}" />
+        <Button Classes="acao" Content="🗑 Apagar o escolhido" Command="{Binding ApagarCommand}" />
+        <Button x:Name="SalvarSpawnsBotao" Classes="acao" Content="💾 Salvar o spawns.json" Command="{Binding SalvarCommand}" />
+        <Button Classes="acao" Content="🔄 Recarregar" Command="{Binding RecarregarCommand}" />
+        <TextBlock Text="Sala na vista:" VerticalAlignment="Center" Margin="12,0,0,0" />
+        <ComboBox ItemsSource="{Binding Salas}" SelectedItem="{Binding SalaVista}" MinWidth="140" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ToggleButton x:Name="PorNoCliqueBotao" Classes="acao" Content="📍 Pôr no clique do mapa" IsChecked="{Binding PorNoClique}" ToolTip.Tip="Ligue e clique no chão do mapa 3D: o spawn escolhido vai para lá (sem nenhum escolhido, nasce um novo ali)" />
+        <TextBlock Text="🎯 Ir para:" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <ComboBox x:Name="IrParaCombo" ItemsSource="{Binding Destinos}" SelectedItem="{Binding Destino}" MinWidth="260" PlaceholderText="a sala, o começo, uma porta, um spawn..." />
+        <Button x:Name="LerMapaBotao" Classes="acao" Content="🔄 Ler o mapa do jogo" Command="{Binding LerMapaCommand}" ToolTip.Tip="Roda o scripts/jogo.lua no Lua do PC (sem o emulador) e mostra o que cada sala põe: os objetos, as criaturas, as portas e o começo do jogador" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="🧠 Simular a IA do escolhido: o jogador parado em X" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="SimXBox" ShowButtonSpinner="False" Value="{Binding SimJogadorX}" Increment="0.5" FormatString="0.##" Width="60" />
+        <TextBlock Text="Z" VerticalAlignment="Center" />
+        <NumericUpDown ShowButtonSpinner="False" Value="{Binding SimJogadorZ}" Increment="0.5" FormatString="0.##" Width="60" />
+        <TextBlock Text="por" VerticalAlignment="Center" />
+        <NumericUpDown ShowButtonSpinner="False" Value="{Binding SimSegundos}" Minimum="0.1" Maximum="120" Increment="1" FormatString="0.#" Width="56" />
+        <TextBlock Text="s" VerticalAlignment="Center" />
+        <Button x:Name="SimularBotao" Classes="acao" Content="▶ Simular" Command="{Binding SimularCommand}" ToolTip.Tip="A mesma conta da IA da engine (entidade.c), quadro a quadro, sem as paredes" />
+      </StackPanel>
+      <TextBlock x:Name="SimResultadoText" Classes="dica" Text="{Binding SimResultado}" TextWrapping="Wrap" />
+      <TextBlock x:Name="MapaInfoText" Text="{Binding MapaInfo}" Classes="dica" />
+      <TextBlock x:Name="SpawnsStatus" Text="{Binding Status}" Classes="dica" />
+      <TextBlock x:Name="SpawnsValidacao" Text="{Binding Validacao}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,6,1.3*">
+      <ListBox Grid.Column="0" x:Name="SpawnsList" ItemsSource="{Binding Pontos}" SelectedItem="{Binding Selecionado}" Background="{tm:C 181825}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SpawnLinha">
+            <StackPanel Spacing="3">
+              <WrapPanel>
+                <TextBlock Text="Nome" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Text="{Binding Nome}" Width="110" Margin="0,0,8,0" />
+                <TextBlock Text="Sala" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Text="{Binding Sala}" Width="110" Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{x:Static vm:SpawnLinha.Tipos}" SelectedItem="{Binding Tipo}" Width="90" Margin="0,0,8,0" />
+                <TextBlock Text="X Y Z" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding X}" Increment="0.5" FormatString="0.##" Width="64" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Y}" Increment="0.5" FormatString="0.##" Width="64" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Z}" Increment="0.5" FormatString="0.##" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Giro °" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding YawGraus}" Increment="15" FormatString="0" Width="64" />
+              </WrapPanel>
+              <WrapPanel>
+                <TextBlock Text="Ao mesmo tempo" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Maximo}" Minimum="1" Maximum="8" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Total (0 = sem fim)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Total}" Minimum="0" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Gatilho" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox ItemsSource="{x:Static vm:SpawnLinha.Gatilhos}" SelectedItem="{Binding Gatilho}" Width="90" Margin="0,0,8,0" />
+                <TextBlock Text="Distância (perto)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Distancia}" Minimum="0" Increment="0.5" FormatString="0.#" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Depois de (onda)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Text="{Binding Depois}" Width="100" />
+              </WrapPanel>
+              <WrapPanel>
+                <TextBlock Text="Renascer" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox ItemsSource="{x:Static vm:SpawnLinha.Renasceres}" SelectedItem="{Binding Renascer}" Width="100" Margin="0,0,8,0" />
+                <TextBlock Text="Recarga (quadros)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Recarga}" Minimum="0" Increment="30" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Marca (0 = automática)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Marca}" Minimum="0" Maximum="32767" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Modelo (ps2.rw_modelo, 0 = nenhum)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Modelo}" Minimum="0" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="Ator animado (do atores.json)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Text="{Binding Ator}" Width="110" />
+              </WrapPanel>
+              <WrapPanel>
+                <TextBlock Text="🧠 IA (0 = a de fábrica): visão m" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Visao}" Minimum="0" Maximum="100" Increment="1" FormatString="0.#" Width="56" Margin="0,0,8,0" />
+                <TextBlock Text="alcance m" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Alcance}" Minimum="0" Maximum="20" Increment="0.5" FormatString="0.#" Width="56" Margin="0,0,8,0" />
+                <TextBlock Text="velocidade m/s" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding VelocidadeMs}" Minimum="0" Maximum="30" Increment="0.5" FormatString="0.#" Width="56" Margin="0,0,8,0" />
+                <TextBlock Text="vida" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Hp}" Minimum="0" Maximum="30000" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="ataque a cada (quadros)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <NumericUpDown ShowButtonSpinner="False" Value="{Binding Ataque}" Minimum="0" Maximum="6000" Increment="10" FormatString="0" Width="64" Margin="0,0,8,0" />
+                <TextBlock Text="patrulha (x, z; x, z)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Text="{Binding Patrulha}" Width="160" />
+              </WrapPanel>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TabControl Grid.Column="2" x:Name="VistasSpawns">
+        <TabItem x:Name="AbaMapa3d" Header="🌍 Mapa 3D" FontSize="14">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="dica" Text="A sala como o jogo monta: o terreno, os objetos, as portas (amarelo), o começo do jogador (azul), as criaturas do script (🧍) e os seus spawns (👾: vermelho = mob, verde = NPC, roxo = chefe; branco = o escolhido). Clique numa marca 👾 para escolher o spawn; com o 📍 ligado, o clique no chão põe ele ali. Botão do meio (ou arrastar o esquerdo no vazio) gira a vista; a roda aproxima." />
+            <Border Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+              <studio:Viewport3DControl x:Name="Mapa" Focusable="True" />
+            </Border>
+          </DockPanel>
+        </TabItem>
+        <TabItem x:Name="AbaVistaCima" Header="🗺 Vista de cima" FontSize="14">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="dica" Text="Vista de cima da sala (X para a direita, Z para cima; a grade é de 1 m; em cinza, a planta dos objetos da sala). Arraste um ponto para mover; a roda do mouse sobre o ponto gira 15°; fora dele, aproxima. O círculo tracejado é a distância do gatilho &quot;perto&quot;." />
+            <Border Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+              <views:VistaSpawns x:Name="Vista" />
+            </Border>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</UserControl>

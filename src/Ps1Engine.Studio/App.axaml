@@ -1,0 +1,222 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tm="using:Ps1Engine.Studio.Temas"
+             x:Class="Ps1Engine.Studio.App"
+             RequestedThemeVariant="Dark">
+    <!-- DS3 I7 (18/11/2026): a fonte de máquina (registros, código, números) num recurso só; antes, 12 jeitos de escrever -->
+    <Application.Resources>
+        <FontFamily x:Key="FonteMono">Consolas, Cascadia Mono, Courier New, monospace</FontFamily>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <!-- o editor de código (AvaloniaEdit, MIT; DT-415, 22/10) -->
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+
+        <!-- A interface viva (07/11/2026): todo botão responde ao passar o mouse e ao clicar, em qualquer tema. Antes, ao
+             passar o mouse, um botão colorido perdia a cor e virava cinza. -->
+        <Style Selector="Button">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.10" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.10" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+            <Setter Property="BorderBrush" Value="{tm:C 89B4FA}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.025)" />
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.95)" />
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+            <Setter Property="BorderBrush" Value="{tm:C 89B4FA}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <!-- as abas de lado: uma coluna só, que rola, em vez de várias colunas tomando a tela -->
+        <Style Selector="TabControl.lateral">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <DockPanel>
+                            <!-- DS7 (20/11/2026, o usuário: a coluna "está feia, mal colocada, minúscula em comparação com a tela
+                                 maximizada"): um painel próprio, mais largo, com fundo, a linha que separa do conteúdo, o nome
+                                 da coluna e as etapas grandes; vale para a janela do PS1 e a do PS2 -->
+                            <Border Name="ColunaEtapas" DockPanel.Dock="Left" Width="248" Background="{tm:C 181825}" BorderBrush="{tm:C 313244}" BorderThickness="0,0,1,0" CornerRadius="8,0,0,8" Padding="10,14,10,10">
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="ETAPAS DO JOGO" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{tm:C A6ADC8}" Margin="12,0,0,6" />
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                            <ContentPresenter Name="PART_SelectedContentHost" Margin="14,0,0,0" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <!-- cada etapa: grande para ler na tela cheia, a largura toda da coluna, a escolhida com fundo e a barra do destaque -->
+        <Style Selector="TabControl.lateral > TabItem">
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{tm:C BAC2DE}" />
+        </Style>
+        <!-- DS10 (20/11/2026): o sinal da etapa (✔ ⚠ ✖) ao lado do nome, pelo Tag da aba; o nome (Header) fica o mesmo -->
+        <Style Selector="TabControl.lateral > TabItem">
+            <Setter Property="HeaderTemplate">
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                        <TextBlock Classes="sinal" Text="{Binding $parent[TabItem].Tag}" FontSize="14" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem.sinal-feito TextBlock.sinal">
+            <Setter Property="Foreground" Value="{tm:C A6E3A1}" />
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem.sinal-falta TextBlock.sinal">
+            <Setter Property="Foreground" Value="{tm:C F9E2AF}" />
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem.sinal-erro TextBlock.sinal">
+            <Setter Property="Foreground" Value="{tm:C F38BA8}" />
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem /template/ Border#PART_LayoutRoot">
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem:pointerover /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{tm:C 1E1E2E}" />
+        </Style>
+        <Style Selector="TabControl.lateral > TabItem:selected /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{tm:C 313244}" />
+        </Style>
+        <!-- DS7 (20/11/2026, o I4 do DS1): o texto de apoio, o título de seção e o botão comum num lugar só, como manda o
+             designed.md (seção 5). A janela do PS2 e os painéis dela usam estes; as telas que ainda têm a sua cópia ganham
+             dela (o estilo mais perto vale) até serem migradas. -->
+        <Style Selector="TextBlock.dica">
+            <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.secao">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{tm:C 89B4FA}" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+        <Style Selector="Button.acao">
+            <Setter Property="Background" Value="{tm:C 313244}" />
+            <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+            <Setter Property="Padding" Value="10,5" />
+        </Style>
+        <!-- DS7 P8 (28/11/2026): os papéis do botão (o I5 do DS1): o que grava ou faz a ação principal da tela, e o que
+             apaga ou não volta. Vêm depois do acao, então "acao primario" fica verde -->
+        <Style Selector="Button.primario">
+            <Setter Property="Background" Value="{tm:C A6E3A1}" />
+            <Setter Property="Foreground" Value="{tm:C 11111B}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.perigo">
+            <Setter Property="Background" Value="{tm:C F38BA8}" />
+            <Setter Property="Foreground" Value="{tm:C 11111B}" />
+        </Style>
+        <!-- DSU8 (16/11/2026): as sub-abas dentro de cada etapa da janela do PS1, um pouco menores que as etapas -->
+        <Style Selector="TabControl.sub > TabItem">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <!-- DSU8 parte c (16/11/2026): os grupos da barra da Cena, o nome pequeno de cada grupo e os itens dos menus ▾ -->
+        <Style Selector="Border.grupo">
+            <Setter Property="Background" Value="{tm:C 181825}" />
+            <Setter Property="BorderBrush" Value="{tm:C 313244}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="5,3" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+        </Style>
+        <Style Selector="TextBlock.rotulo">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="2,0,4,0" />
+        </Style>
+        <Style Selector="StackPanel.menu > Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <!-- a revisão de 17/11: as abas largas (Fontes, Editor de vídeo, Editor de personagem, Músicas) rolam de lado na
+             janela estreita, com a barra sempre à vista para mostrar que tem mais à direita -->
+        <Style Selector="ScrollViewer.larga">
+            <Setter Property="AllowAutoHide" Value="False" />
+        </Style>
+        <!-- a revisão de 17/11: as páginas das janelas à parte (Configurações, Pixel art, Laboratório...) num cartão -->
+        <Style Selector="Border.cartao">
+            <Setter Property="Background" Value="{tm:C 181825}" />
+            <Setter Property="BorderBrush" Value="{tm:C 313244}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="22,18" />
+            <Setter Property="Margin" Value="16" />
+            <Setter Property="MaxWidth" Value="720" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <!-- DSU8 parte c: as seções do painel do objeto, que abrem e fecham (o título é um botão; sem animação: o
+             Expander do Avalonia segurava o redesenho do Viewport no primeiro quadro) -->
+        <Style Selector="StackPanel.secao">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="ToggleButton.secao">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="{tm:C 181825}" />
+            <Setter Property="Foreground" Value="{tm:C 89B4FA}" />
+            <Setter Property="BorderBrush" Value="{tm:C 313244}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.secao:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{tm:C 181825}" />
+            <Setter Property="Foreground" Value="{tm:C 89B4FA}" />
+        </Style>
+        <Style Selector="ToggleButton.secao:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{tm:C 1E1E2E}" />
+            <Setter Property="Foreground" Value="{tm:C 89B4FA}" />
+            <Setter Property="BorderBrush" Value="{tm:C 89B4FA}" />
+        </Style>
+        <!-- a aba escolhida fica marcada com o destaque do tema -->
+        <Style Selector="TabItem:selected">
+            <Setter Property="Foreground" Value="{tm:C 89B4FA}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TabItem:pointerover">
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+    </Application.Styles>
+</Application>

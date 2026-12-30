@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- o manifesto com as versões do Windows: sem ele o ▶ Jogar fechava o Studio (a janela-filha em camadas) -->
+    <ApplicationManifest Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))">app.manifest</ApplicationManifest>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- LibraryImport (API do Windows para encaixar o DuckStation na aba Jogar): o código gerado usa ponteiros -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.0.10" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.0.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.0.10" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.0.10" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- a janela web do Studio (17/11/2026): o WebView2 do Windows encaixado pelo NativeControlHost, sem subir o Avalonia -->
+    <!-- PrivateAssets: o pacote não passa para os projetos de teste que referenciam o Studio -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" PrivateAssets="all" />
+    <PackageReference Include="System.Windows.Extensions" Version="10.0.12" />
+  </ItemGroup>
+
+  <!-- o pacote do WebView2 também referencia as DLLs do WPF e do WinForms, que o Studio não usa e que brigam pelo WindowsBase
+       (MSB3277 vira erro no gate): fica só o Microsoft.Web.WebView2.Core -->
+  <Target Name="TirarWebView2WpfWinForms" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- o ícone do aplicativo (item 47): existe depois do "ps1cli icone <imagem>"; sem ele, o ícone padrão -->
+  <PropertyGroup Condition="Exists('Assets/app.ico')">
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('Assets/app.ico')">
+    <None Include="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- os dicionários dentro do Studio: os .exe de arquivo único da raiz não levam pastas ao lado (sempre, mesmo sem o app.ico) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Idiomas/*.json" LogicalName="Idiomas.%(Filename).json" />
+  </ItemGroup>
+
+  <!-- a prévia da barra de vida na 🗺️ Estrutura do jogo: as fotos do HUDSHOT do gate (cada estilo desenhado no PS1) -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\hud\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ps1Engine.Core\Ps1Engine.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- testes de interface (Avalonia.Headless) acessam os métodos internos do viewport -->
+    <InternalsVisibleTo Include="Ps1Engine.Tests" />
+  </ItemGroup>
+
+</Project>

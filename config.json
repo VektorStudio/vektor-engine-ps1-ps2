@@ -1,0 +1,23 @@
+{
+  "duckstation_path": "",
+  "bios_path": "bios/SCPH1001.BIN",
+  "toolchain_path": "tools/toolchain",
+  "fast_boot": true,
+  "launch_args": "-batch \"%s\"",
+  "default_project_path": "projects/MeuJogoPS1",
+  "last_project_path": "",
+  "last_ps2_project_path": "",
+  "last_platform": "PS1",
+  "last_cue_path": "output/game.cue",
+  "auto_run_after_build": true,
+  "sound_library_path": "",
+  "ia_motor_modelagem": "",
+  "ia_perfil_hardware": "auto",
+  "ia_modelo_texto": "",
+  "ia_modelo_codigo": "",
+  "ia_modelo_imagem": "",
+  "tema_visual": "classico",
+  "abas_laterais": false,
+  "avisos_flutuantes": true,
+  "idioma": "pt-BR"
+}

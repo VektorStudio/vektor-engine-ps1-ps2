@@ -1,0 +1,904 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ps1Engine.Studio.Views.LaboratorioWindow"
+        Title="🧪 Laboratório do PS1 — contas no PC, conferidas por testes"
+        Width="1240" Height="800" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner">
+    <!-- O Laboratório (decisão D4, 2026-10-16): as calculadoras de estudo que estavam na janela principal (F7 a F10).
+         Nada daqui vai para o jogo; cada número que a tela mostra tem um teste que o confere contra uma fonte
+         independente (a aba 📜 Provas e docs/LABORATORIO.md). -->
+    <Grid RowDefinitions="Auto, *, Auto" Background="{tm:C 11111B}">
+        <Border Grid.Row="0" Background="{tm:C 1E1E2E}" Padding="12,8" BorderBrush="{tm:C 313244}" BorderThickness="0,0,0,1">
+            <TextBlock x:Name="LabAviso" TextWrapping="Wrap" Foreground="{tm:C F9E2AF}" FontSize="12"
+                       Text="🧪 Laboratório: estas contas rodam no PC (o Core em C#), não no console. Cada número mostrado é conferido por um teste contra uma fonte independente (a conta em ponto flutuante, o psx-spx ou a nota técnica citada); o que não tem fonte diz isso. A lista está na aba 📜 Provas." />
+        </Border>
+        <TabControl Grid.Row="1" x:Name="LabTabs" Background="{tm:C 11111B}">
+            <!-- ABA 8: FÍSICA, MANIFOLDS, CCD TUNNELING, QUATÉRNIOS E REGISTRADORES (BLOCO 1/4) -->
+            <TabItem x:Name="TabPhysicsManifolds" Header="⚛️ Física &amp; Manifolds (F7)" FontSize="13">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Cabeçalho Informativo -->
+                    <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="⚛️ Inspetor de Manifolds de Física, Prevenção de Tunneling CCD, Quatérnios Q12 e Registradores de Silício PS1" FontWeight="Bold" Foreground="{tm:C CBA6F7}" FontSize="14"/>
+                                <TextBlock Text="Contas em ponto fixo Q12 (4096 = 1,0) no PC, conferidas por testes contra a geometria em ponto flutuante; os endereços de hardware vêm do psx-spx." Foreground="{tm:C A6ADC8}" FontSize="11"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="🔄 Recalcular Todos os Manifolds" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,5" CornerRadius="4" Click="OnRecalculateAllManifoldsClick"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Abas Internas de Simulação e Telemetria -->
+                    <TabControl Grid.Row="1" Background="{tm:C 11111B}">
+                        <!-- SUB-ABA 1: ESFERA VS ESFERA -->
+                        <TabItem Header="🔴 Esfera vs Esfera" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Colisão entre esferas em ponto fixo: há contato quando a distância² ≤ (r1 + r2)², sem raiz quadrada (cara no R3000A, que não tem FPU). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <!-- Parâmetros de Entrada -->
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Parâmetros das Esferas (Escala Q12: 4096 = 1.0):" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                
+                                                <TextBlock Text="Esfera 1 (Centro X, Y, Z e Raio):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="Sp1XBox" Text="0" Margin="2" Watermark="X"/>
+                                                    <TextBox Grid.Column="1" x:Name="Sp1YBox" Text="0" Margin="2" Watermark="Y"/>
+                                                    <TextBox Grid.Column="2" x:Name="Sp1ZBox" Text="0" Margin="2" Watermark="Z"/>
+                                                    <TextBox Grid.Column="3" x:Name="Sp1RBox" Text="2000" Margin="2" Watermark="Raio"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Esfera 2 (Centro X, Y, Z e Raio):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Grid ColumnDefinitions="*,*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="Sp2XBox" Text="3000" Margin="2" Watermark="X"/>
+                                                    <TextBox Grid.Column="1" x:Name="Sp2YBox" Text="0" Margin="2" Watermark="Y"/>
+                                                    <TextBox Grid.Column="2" x:Name="Sp2ZBox" Text="0" Margin="2" Watermark="Z"/>
+                                                    <TextBox Grid.Column="3" x:Name="Sp2RBox" Text="2000" Margin="2" Watermark="Raio"/>
+                                                </Grid>
+
+                                                <Button Content="⚡ Calcular Colisão Esfera-Esfera" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcSphereSphereClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Resultados e Manifold -->
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Manifold de Contato Analítico:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtSphereSphereStatus" Text="Status: Aguardando Cálculo" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtSphereSphereDistance" Text="Distância entre Centros: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSphereSpherePenetration" Text="Profundidade de Penetração: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSphereSphereNormal" Text="Vetor Normal de Separação: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSphereSphereContactA" Text="Ponto Tangencial na Esfera 1: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSphereSphereContactB" Text="Ponto Tangencial na Esfera 2: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 2: AABB VS AABB (MIN-AXIS) -->
+                        <TabItem Header="📦 AABB vs AABB (Min-Axis)" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Caixas alinhadas aos eixos: colidem se se sobrepõem nos 3 eixos; o eixo de menor sobreposição dá a direção para separar os objetos. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Caixas Delimitadoras (AABB):" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                <TextBlock Text="Caixa A (Min e Max X, Y, Z):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="AabbAMinX" Text="0" Margin="2" Watermark="MinX"/>
+                                                    <TextBox Grid.Column="1" x:Name="AabbAMinY" Text="0" Margin="2" Watermark="MinY"/>
+                                                    <TextBox Grid.Column="2" x:Name="AabbAMinZ" Text="0" Margin="2" Watermark="MinZ"/>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="AabbAMaxX" Text="100" Margin="2" Watermark="MaxX"/>
+                                                    <TextBox Grid.Column="1" x:Name="AabbAMaxY" Text="100" Margin="2" Watermark="MaxY"/>
+                                                    <TextBox Grid.Column="2" x:Name="AabbAMaxZ" Text="100" Margin="2" Watermark="MaxZ"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Caixa B (Min e Max X, Y, Z):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="AabbBMinX" Text="90" Margin="2" Watermark="MinX"/>
+                                                    <TextBox Grid.Column="1" x:Name="AabbBMinY" Text="10" Margin="2" Watermark="MinY"/>
+                                                    <TextBox Grid.Column="2" x:Name="AabbBMinZ" Text="10" Margin="2" Watermark="MinZ"/>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="AabbBMaxX" Text="190" Margin="2" Watermark="MaxX"/>
+                                                    <TextBox Grid.Column="1" x:Name="AabbBMaxY" Text="90" Margin="2" Watermark="MaxY"/>
+                                                    <TextBox Grid.Column="2" x:Name="AabbBMaxZ" Text="90" Margin="2" Watermark="MaxZ"/>
+                                                </Grid>
+
+                                                <Button Content="⚡ Calcular Eixo Mínimo de Penetração" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcAabbAabbClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Isolamento de Eixo Mínimo (Prevenção de Colapso de Cantos):" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtAabbStatus" Text="Status: Aguardando Cálculo" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtAabbMinAxis" Text="Eixo Mínimo de Separação (min_axis): -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtAabbPenetration" Text="Penetração no Eixo Mínimo: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtAabbNormal" Text="Normal Verdadeira de Separação: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtAabbResolution" Text="Vetor de Resolução Posicional: -" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 3: CAIXA VS ESFERA -->
+                        <TabItem Header="📦🔴 Caixa vs Esfera" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Caixa contra esfera: acha o ponto da caixa mais próximo do centro (limitando cada eixo) e compara a distância com o raio. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Parâmetros da Caixa e Esfera:" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                <TextBlock Text="Caixa Delimitadora (Min e Max):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="BoxSpMinX" Text="-50" Margin="2" Watermark="MinX"/>
+                                                    <TextBox Grid.Column="1" x:Name="BoxSpMinY" Text="-50" Margin="2" Watermark="MinY"/>
+                                                    <TextBox Grid.Column="2" x:Name="BoxSpMinZ" Text="-50" Margin="2" Watermark="MinZ"/>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="BoxSpMaxX" Text="50" Margin="2" Watermark="MaxX"/>
+                                                    <TextBox Grid.Column="1" x:Name="BoxSpMaxY" Text="50" Margin="2" Watermark="MaxY"/>
+                                                    <TextBox Grid.Column="2" x:Name="BoxSpMaxZ" Text="50" Margin="2" Watermark="MaxZ"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Esfera (Centro e Raio):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Grid ColumnDefinitions="*,*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="BoxSpPosX" Text="60" Margin="2" Watermark="X"/>
+                                                    <TextBox Grid.Column="1" x:Name="BoxSpPosY" Text="0" Margin="2" Watermark="Y"/>
+                                                    <TextBox Grid.Column="2" x:Name="BoxSpPosZ" Text="0" Margin="2" Watermark="Z"/>
+                                                    <TextBox Grid.Column="3" x:Name="BoxSpRad" Text="25" Margin="2" Watermark="Raio"/>
+                                                </Grid>
+
+                                                <Button Content="⚡ Calcular Ponto Mais Próximo (Clamp)" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcBoxSphereClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Fixação Analítica (Clamp Point):" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtBoxSphereStatus" Text="Status: Aguardando Cálculo" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtBoxSphereClamp" Text="Ponto Mais Próximo (Clamp): -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtBoxSphereDist" Text="Distância Centro-Clamp: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtBoxSpherePen" Text="Penetração: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtBoxSphereNormal" Text="Normal de Impacto: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 4: CCD SWEPT SPHERE (ANTI-TUNNELING) -->
+                        <TabItem Header="⚡ CCD Swept Sphere (Anti-Tunneling)" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Colisão contínua: em vez de testar só a posição final, calcula em que instante t (0..1) do passo a esfera encosta na parede, para objetos rápidos não atravessarem paredes finas. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. Conferido contra a solução analítica em ReferenceMathTests."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Detecção Contínua de Colisão (CCD - Swept Sphere):" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                <TextBlock Text="Esfera em Alta Velocidade (Posição Inicial, Vetor Velocidade e Raio):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="CcdPosX" Text="-200" Margin="2" Watermark="Pos X"/>
+                                                    <TextBox Grid.Column="1" x:Name="CcdPosY" Text="0" Margin="2" Watermark="Pos Y"/>
+                                                    <TextBox Grid.Column="2" x:Name="CcdPosZ" Text="0" Margin="2" Watermark="Pos Z"/>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="CcdVelX" Text="500" Margin="2" Watermark="Vel X"/>
+                                                    <TextBox Grid.Column="1" x:Name="CcdVelY" Text="0" Margin="2" Watermark="Vel Y"/>
+                                                    <TextBox Grid.Column="2" x:Name="CcdVelZ" Text="0" Margin="2" Watermark="Vel Z"/>
+                                                    <TextBox Grid.Column="3" x:Name="CcdRadius" Text="20" Margin="2" Watermark="Raio"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Parede Fina / Obstáculo (Min e Max X, Y, Z - Espessura: 10 un):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="CcdWallMinX" Text="100" Margin="2" Watermark="MinX"/>
+                                                    <TextBox Grid.Column="1" x:Name="CcdWallMinY" Text="-50" Margin="2" Watermark="MinY"/>
+                                                    <TextBox Grid.Column="2" x:Name="CcdWallMinZ" Text="-50" Margin="2" Watermark="MinZ"/>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="CcdWallMaxX" Text="110" Margin="2" Watermark="MaxX"/>
+                                                    <TextBox Grid.Column="1" x:Name="CcdWallMaxY" Text="50" Margin="2" Watermark="MaxY"/>
+                                                    <TextBox Grid.Column="2" x:Name="CcdWallMaxZ" Text="50" Margin="2" Watermark="MaxZ"/>
+                                                </Grid>
+
+                                                <Button Content="▶ Simular Disparo com Swept Sphere CCD" Background="{tm:C F9E2AF}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcCcdSweptSphereClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Prevenção de Efeito Fantasma (Anti-Tunneling):" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtCcdStatus" Text="Status: Aguardando Disparo" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtCcdHitTime" Text="Tempo do Impacto (t contínuo): -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtCcdHitPoint" Text="Ponto Exato do Impacto: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtCcdMinkowski" Text="Caixa Expandida de Minkowski: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtCcdComparison" Text="Diagnóstico: Sem CCD, o projétil pularia de X=-200 para X=+300 atravessando a parede fina sem colidir." Foreground="{tm:C BAC2DE}" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 5: QUATÉRNIOS Q12 & GTE 3X3 -->
+                        <TabItem Header="🔄 Quatérnios Q12 &amp; GTE 3x3" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Rotação por quatérnio em Q12 (4096 = 1,0) convertida para a matriz 3x3 que a GTE usa (formato 1.3.12). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. Conferido contra a matriz de Rodrigues em double (ReferenceMathTests)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Orientação 3D por Quatérnios em Ponto Fixo Q12:" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                <TextBlock Text="Ângulo (graus 0-360) e Eixo de Rotação Unitário (X, Y, Z em Q12):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="QuatAngleDegBox" Text="45" Margin="2" Watermark="Graus"/>
+                                                    <TextBox Grid.Column="1" x:Name="QuatAxisXBox" Text="0" Margin="2" Watermark="Eixo X"/>
+                                                    <TextBox Grid.Column="2" x:Name="QuatAxisYBox" Text="4096" Margin="2" Watermark="Eixo Y"/>
+                                                    <TextBox Grid.Column="3" x:Name="QuatAxisZBox" Text="0" Margin="2" Watermark="Eixo Z"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Vetor de Teste para Rotação v' = q v q*:" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,4,0,0"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="QuatVecXBox" Text="1000" Margin="2" Watermark="Vx"/>
+                                                    <TextBox Grid.Column="1" x:Name="QuatVecYBox" Text="0" Margin="2" Watermark="Vy"/>
+                                                    <TextBox Grid.Column="2" x:Name="QuatVecZBox" Text="0" Margin="2" Watermark="Vz"/>
+                                                </Grid>
+
+                                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                                                    <Button Content="⚡ Calcular Quatérnio" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="8,5" CornerRadius="4" Click="OnCalcQuaternionClick"/>
+                                                    <Button Content="🔄 +15° Yaw" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="8,5" CornerRadius="4" Click="OnQuatRotY15Click"/>
+                                                    <Button Content="🔄 +15° Pitch" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="8,5" CornerRadius="4" Click="OnQuatRotX15Click"/>
+                                                    <Button Content="↺ Reset" Background="{tm:C 313244}" Foreground="{tm:C CDD6F4}" Padding="8,5" CornerRadius="4" Click="OnQuatResetClick"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Resultados e Matriz GTE 3x3:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtQuatValues" Text="Quatérnio Q12: W=3784, X=0, Y=1567, Z=0 (|q|=4096)" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtQuatRotatedVec" Text="Vetor Rotacionado: (707, 0, -707)" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock Text="Matriz de Rotação 3x3 para os Registradores GTE (Coprocessador 2):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,4,0,0"/>
+                                                <Border Background="{tm:C 11111B}" CornerRadius="4" Padding="8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                                    <TextBlock x:Name="TxtQuatGteMatrix" Text="[ 2896,     0, -2896 ]&#x0a;[    0,  4096,     0 ]&#x0a;[ 2896,     0,  2896 ]" FontFamily="{StaticResource FonteMono}" Foreground="{tm:C F9E2AF}" FontSize="12"/>
+                                                </Border>
+                                                <TextBlock Text="Quatérnios evitam gimbal lock; a matriz acima é o resultado do cálculo educativo (não é carregada em nenhum jogo)." Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 6: REGISTRADORES DE SILÍCIO PS1 -->
+                        <TabItem Header="📟 Registradores de Silício PS1" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Tabela de consulta dos registradores de hardware (endereços de E/S em 1F801000h..1F802FFFh). Os valores mostrados vêm da documentação; o Studio não lê o console."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid RowDefinitions="Auto, *" Margin="10">
+                                        <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,0,8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <StackPanel Grid.Column="0" Spacing="4">
+                                                    <TextBlock Text="Mapeamento Físico de Memória e Registradores de Silício (SCPH-7501/9001):" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                    <TextBlock Text="KUSEG (0x00000000, 2MB), KSEG0 (0x80000000), KSEG1 (0xA0000000), Fast Scratchpad SRAM (0x1F800000, 1KB), I_STAT/I_MASK (0x1F801070), 7 Canais DMA, Root Timers 0..2, GP0/GP1 e SPU." Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="📟 Mostrar a tabela (psx-spx)" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Click="OnSimulateHardwareRegistersClick"/>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="320">
+                                                <TextBox x:Name="TxtRegistersLog" IsReadOnly="True" AcceptsReturn="True" Background="Transparent" Foreground="{tm:C CDD6F4}" FontFamily="{StaticResource FonteMono}" FontSize="11" BorderThickness="0"/>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </TabItem>
+
+            <!-- ABA 9: GTE FOG, VAB SPU SOUND BANK, ARBITRO DMA E MEMORY CARD (BLOCO 2/4) -->
+            <TabItem x:Name="TabBlock2Silicon" Header="🌫️ Fog &amp; VAB SPU (F8)" FontSize="13">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Cabeçalho Informativo -->
+                    <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="🌫️ Inspetor de Neblina GTE (Depth Queuing), Banco de Som VAB (.VH/.VB), Árbitro DMA e Memory Card (SC)" FontWeight="Bold" Foreground="{tm:C 89DCEB}" FontSize="14"/>
+                                <TextBlock Text="Fontes: psx-spx (GTE, SPU, DMA, cartão) e o formato VAB do psx-spx (tamanhos em unidades de 8 bytes)." Foreground="{tm:C A6ADC8}" FontSize="11"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Abas Internas de Simulação e Telemetria -->
+                    <TabControl Grid.Row="1" Background="{tm:C 11111B}">
+                        <!-- SUB-ABA 1: GTE FOG & DEPTH QUEUING -->
+                        <TabItem Header="🌫️ GTE Fog &amp; Depth Queuing" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Neblina da GTE: DQA (1.7.8) e DQB (24 bits de fração) definem o fator IR0 (0..4096) por profundidade; a instrução DPCS mistura a cor com a cor distante. Mantenha near ≥ H/2 (a divisão da GTE satura). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. No jogo isso roda de verdade em atmosphere.c (autoteste ATMOTEST no emulador) e cada sala escolhe um preset no Grafo de Salas."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <!-- Entradas -->
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Parâmetros de Câmera e Neblina (GTE Silicon Formula):" FontWeight="Bold" Foreground="{tm:C 89DCEB}" FontSize="12"/>
+                                                <TextBlock Text="Fórmula: p = DQB + DQA * (h / sz), com 0 &lt;= p &lt;= 4095 (Q12)" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <StackPanel Grid.Column="0" Margin="2">
+                                                        <TextBlock Text="Near Z (p = 0):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="FogNearZ" Text="200"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="2">
+                                                        <TextBlock Text="Far Z (p = 4095):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="FogFarZ" Text="500"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <StackPanel Grid.Column="0" Margin="2">
+                                                        <TextBlock Text="Distância Focal h (FOV):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="FogScreenH" Text="240"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="2">
+                                                        <TextBlock Text="Profundidade do Vértice SZ:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="FogVertexSz" Text="250"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <TextBlock Text="Cor Original do Vértice (R, G, B):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="FogVertR" Text="255" Margin="2"/>
+                                                    <TextBox Grid.Column="1" x:Name="FogVertG" Text="200" Margin="2"/>
+                                                    <TextBox Grid.Column="2" x:Name="FogVertB" Text="50" Margin="2"/>
+                                                </Grid>
+
+                                                <TextBlock Text="Cor Distante de Neblina / Far Color (RFC, GFC, BFC):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*,*">
+                                                    <TextBox Grid.Column="0" x:Name="FogFarR" Text="20" Margin="2"/>
+                                                    <TextBox Grid.Column="1" x:Name="FogFarG" Text="20" Margin="2"/>
+                                                    <TextBox Grid.Column="2" x:Name="FogFarB" Text="35" Margin="2"/>
+                                                </Grid>
+
+                                                <Button Content="⚡ Calcular Fator GTE p e Interpolar Cor" Background="{tm:C 89DCEB}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcFogClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Saídas -->
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Resultado dos Registradores GTE e Interpolação:" FontWeight="Bold" Foreground="{tm:C 89DCEB}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtFogCoefficients" Text="Registradores: DQA = - | DQB = -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtFogFactorP" Text="Fator p: - (0.0% névoa)" Foreground="{tm:C A6E3A1}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtFogColorResult" Text="Cor Final: R=- G=- B=-" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <TextBlock Text="Prévia Visual da Cor com Neblina:" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Border x:Name="BorderFogColorPreview" Height="60" CornerRadius="6" Background="{tm:C 11111B}" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                                    <TextBlock x:Name="TxtFogColorHex" Text="#11111B" Foreground="{tm:C CDD6F4}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+                                                </Border>
+
+                                                <TextBlock Text="O fator segue H/SZ, ou seja, 1/z: a neblina cresce rápido perto e devagar longe (psx-spx, GTE: IR0 = DQB + DQA × H/SZ, limitado a 0..1000h)." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 2: VAB SOUND BANK & SPU RAM ALLOCATOR -->
+                        <TabItem Header="🎵 Banco VAB &amp; SPU RAM" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Mapa da Sound RAM (512 KB): sons em blocos de 64 bytes e a área de reverb no topo. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. No jogo os sons são carregados do CD de verdade (spu_audio.c; autotestes SPUTEST, SFXLOAD e SFXTEST)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Estrutura do Banco VAB (.VH / .VB) e Sound RAM:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="12"/>
+                                                <TextBlock Text="Tamanho total da Sound RAM: 524.288 Bytes (512 KB)" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+
+                                                <TextBlock Text="Tamanho das Formas de Onda .VB (Bytes):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <TextBox x:Name="VabWaveformSizeBox" Text="245760"/>
+
+                                                <TextBlock Text="Modo de Reverberação da SPU:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <ComboBox x:Name="VabReverbModeCombo" SelectedIndex="5" HorizontalAlignment="Stretch">
+                                                    <ComboBoxItem Content="0 - Off"/>
+                                                    <ComboBoxItem Content="1 - Room (9.920 B)"/>
+                                                    <ComboBoxItem Content="2 - Studio Small (8.000 B)"/>
+                                                    <ComboBoxItem Content="3 - Studio Medium (18.496 B)"/>
+                                                    <ComboBoxItem Content="4 - Studio Large (28.640 B)"/>
+                                                    <ComboBoxItem Content="5 - Hall (44.512 B)"/>
+                                                    <ComboBoxItem Content="6 - Space Echo (63.168 B)"/>
+                                                    <ComboBoxItem Content="7 - Echo (98.368 B)"/>
+                                                    <ComboBoxItem Content="8 - Delay (98.368 B)"/>
+                                                    <ComboBoxItem Content="9 - Pipe (15.360 B)"/>
+                                                </ComboBox>
+
+                                                <Button Content="🎼 Planejar Orçamento de SPU RAM" Background="{tm:C FAB387}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcVabMemoryClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Orçamento Físico de Memória SPU:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtVabSpuStatus" Text="Status: Aguardando Cálculo" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtVabBaseAddr" Text="Endereço Base: 0x1000 (após 4 KB reservados)" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtVabReverbSize" Text="Work Area de Reverb: - KB" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtVabFreeRam" Text="Sound RAM Livre: - KB" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock Text="Regra Oficial da Sony: Na tabela de tamanhos do .VH, cada valor de 16-bit é deslocado 3 bits à esquerda (size &lt;&lt; 3) para obter o tamanho real do bloco VAG ADPCM." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 4: MEMORY CARD SAVE ('SC') -->
+                        <TabItem Header="💾 Memory Card Save ('SC')" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Formato do save: bloco de 8 KB com cabeçalho 'SC', ícone 16x16 e título em Shift-JIS (só os caracteres permitidos pelo TRC). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. No jogo o save é gravado e relido pela BIOS (memcard.c; autotestes MCTEST e MCDIR, e o .mcd do emulador é validado)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Cabeçalho Canônico Sony Card ('SC') de 512 Bytes:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock Text="Título do Save (Shift-JIS / ASCII, max 64 caracteres):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <TextBox x:Name="TxtSaveGameTitle" Text="MEU_JOGO_PS1_SAVE_01"/>
+
+
+                                                <Button Content="💾 Gerar e Validar Bloco de Save" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnGenerateSaveBlockClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Diagnóstico do Bloco Gerado:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtSaveStatus" Text="Status: Aguardando Geração" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtSaveMagic" Text="Magic ID: - ('SC' 0x4353)" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSaveDimensions" Text="Estrutura: 512B Header + 7680B Payload = 8192 Bytes" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSaveChecksum" Text="Checksum XOR do Diretório: -" Foreground="{tm:C 89B4FA}" FontSize="11"/>
+                                                <TextBlock Text="O ícone é de 16x16 com 16 cores (paleta de 32 bytes, BGR555) no psx-spx. O save gerado aqui passa pelo validador do Core; no jogo, o save gravado pela BIOS é conferido pelo MCTEST e pelo validador independente tools/verify/memcard_check.py." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </TabItem>
+
+            <!-- ABA 10: CD-XA STREAMING, CDLFILTER, STR CINEMA & I-CACHE (BLOCO 3/4) -->
+            <TabItem x:Name="TabBlock3Silicon" Header="💿 CD-XA &amp; STR (F9)" FontSize="13">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Cabeçalho Informativo -->
+                    <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="💿 Inspetor de Streaming CD-XA, Filtro CdlFILTER, Cinema STR MDEC e I-Cache R3000A" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="14"/>
+                                <TextBlock Text="Fontes: psx-spx (CD-ROM, intercalação XA, i-Cache) e o formato de arquivo STR (Filefrmt)." Foreground="{tm:C A6ADC8}" FontSize="11"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Abas Internas de Simulação e Telemetria -->
+                    <TabControl Grid.Row="1" Background="{tm:C 11111B}">
+                        <!-- SUB-ABA 1: CD-XA MULTI-CHANNEL INTERLEAVING & CDLFILTER -->
+                        <TabItem Header="💿 CD-XA &amp; CdlFILTER" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Áudio XA intercalado: quantos setores pular entre os de um mesmo canal (depende da velocidade, da taxa e de mono/estéreo) e o filtro de arquivo/canal do leitor. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. A reprodução XA no jogo ainda não tem autoteste no emulador."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <!-- Entradas -->
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Parâmetros de Transmissão CD-XA e Hardware Filter:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="12"/>
+                                                <TextBlock Text="CdlMode: CdlModeSpeed | CdlModeRT | CdlModeSF | CdlModeSize1" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <StackPanel Grid.Column="0" Margin="2">
+                                                        <TextBlock Text="Velocidade do Drive:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <ComboBox x:Name="CdXaSpeedCombo" SelectedIndex="0" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Double Speed (2x - 300 KB/s)"/>
+                                                            <ComboBoxItem Content="Standard Speed (1x - 150 KB/s)"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="2">
+                                                        <TextBlock Text="Frequência / Taxa:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <ComboBox x:Name="CdXaSampleRateCombo" SelectedIndex="0" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="37.8 kHz (Alta Fidelidade)"/>
+                                                            <ComboBoxItem Content="18.9 kHz (Alta Compactação)"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <StackPanel Grid.Column="0" Margin="2">
+                                                        <TextBlock Text="Canais de Áudio:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <ComboBox x:Name="CdXaStereoCombo" SelectedIndex="0" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Estéreo (2 Canais)"/>
+                                                            <ComboBoxItem Content="Monaural (1 Canal)"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="2">
+                                                        <TextBlock Text="Canal Ativo no Subheader (0..7):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="CdXaActiveChannelBox" Text="0"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <TextBlock Text="Volume Mixer SPU (0 .. 32767):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <TextBox Grid.Column="0" x:Name="CdMixVolLeft" Text="32767" Margin="2"/>
+                                                    <TextBox Grid.Column="1" x:Name="CdMixVolRight" Text="32767" Margin="2"/>
+                                                </Grid>
+
+                                                <Button Content="⚡ Aplicar Filtro CdlFILTER e Calcular Interleaving" Background="{tm:C FAB387}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCalcCdXaInterleaveClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Saídas -->
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Telemetria de Silício e Filtro do Leitor:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtCdXaGapRatio" Text="Razão de Setores: 1 setor de áudio a cada 7 de gap (1:8)" Foreground="{tm:C A6E3A1}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtCdXaChannelsMax" Text="Capacidade do Disco: 8 Canais de Áudio Simultâneos" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtCdXaFilterConfig" Text="Filtro de Hardware: CdlFILTER(file=1, chan=0)" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtCdXaVolumeStatus" Text="Volume SPU Master: Left=32767 | Right=32767 (0x7FFF)" Foreground="{tm:C 89B4FA}" FontSize="11"/>
+
+                                                <TextBlock Text="Estrutura de Setor Subheader Validada:" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,6,0,0"/>
+                                                <Border Background="{tm:C 11111B}" CornerRadius="6" Padding="8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                                    <TextBlock x:Name="TxtCdXaSubheaderDump" Text="Subheader: File=0x01 | Chan=0x00 | Submode=0x64 (Audio|RealTime|Form2) | Coding=0x01" Foreground="{tm:C A6E3A1}" FontFamily="{StaticResource FonteMono}" FontSize="10"/>
+                                                </Border>
+
+                                                <TextBlock Text="Com o filtro ligado (Setmode bit 3, XA-Filter), o leitor só processa os setores XA-ADPCM do arquivo e do canal escolhidos no Setfilter (psx-spx, CD-ROM)." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 2: STR CINEMA MDEC & RING BUFFER -->
+                        <TabItem Header="🎬 Cinema STR &amp; MDEC" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="🔎 Analisador de .STR real — lê os setores de um vídeo do projeto (aba Vídeos, convertido pelo psxavenc) com o mesmo leitor de cabeçalho do Core: quadros, pedaços por quadro, intercalação de vídeo e som XA, e o cabeçalho de 32 bytes de um quadro escolhido. O jogo toca com o fmv.c (ver docs/VIDEO_FMV.md)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Vídeo do projeto e quadro para ver:" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="12"/>
+                                                <TextBlock Text="Cabeçalho de 32 bytes em cada setor de vídeo (StSTATUS 0x0160, StTYPE 0x8001), Filefrmt cap. 1" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <StackPanel Grid.Column="0" Margin="2">
+                                                        <TextBlock Text="Vídeo:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <ComboBox x:Name="StrVideoCombo" HorizontalAlignment="Stretch"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Margin="2">
+                                                        <TextBlock Text="Número do quadro:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                        <TextBox x:Name="StrFrameNumberBox" Text="1"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Button Content="🔎 Analisar o .STR" Background="{tm:C F9E2AF}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Click="OnAnalyzeStrClick"/>
+                                                <TextBlock x:Name="TxtStrLayout" Text="" Foreground="{tm:C CDD6F4}" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Status do Descompressor MDEC e Buffer de Vídeo:" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtStrStatus" Text="Escolha um vídeo e clique em Analisar" Foreground="{tm:C F9E2AF}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtStrMagic" Text="StSTATUS / StTYPE: clique em Analisar" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtStrDecodedChannel" Text="Canal do stream: clique em Analisar" Foreground="{tm:C A6E3A1}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtStrRingBufferState" Text="" Foreground="{tm:C 89B4FA}" FontSize="11" TextWrapping="Wrap"/>
+
+                                                <TextBlock x:Name="TxtStrSetoresPorQuadro" Text="" TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 3: I-CACHE E SCRATCHPAD D-CACHE -->
+                        <TabItem Header="⚡ I-Cache &amp; Scratchpad" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Cache de instruções (4 KB) e scratchpad (1 KB de RAM rápida em 1F800000h): o que cabe neles e por que o código crítico deve ser pequeno. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="10">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Auditor de Colisões de I-Cache e Alocação no Scratchpad:" FontWeight="Bold" Foreground="{tm:C CBA6F7}" FontSize="12"/>
+                                                <TextBlock Text="I-Cache R3000A: 4 KB Mapeamento Direto (bits 0..11 de endereço)" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+
+                                                <StackPanel Margin="2">
+                                                    <TextBlock Text="Endereço Função A (Hex 0x800...):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                    <TextBox x:Name="TxtICacheFuncA" Text="0x80010040"/>
+                                                </StackPanel>
+
+                                                <StackPanel Margin="2">
+                                                    <TextBlock Text="Endereço Função B (Hex 0x800...):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                    <TextBox x:Name="TxtICacheFuncB" Text="0x80021040"/>
+                                                </StackPanel>
+
+                                                <Button Content="⚡ Testar Conflito de I-Cache e Thrashing" Background="{tm:C CBA6F7}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnCheckICacheConflictClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Diagnóstico de Pipeline da CPU R3000A:" FontWeight="Bold" Foreground="{tm:C CBA6F7}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtICacheResult" Text="Diagnóstico: Aguardando Verificação" Foreground="{tm:C BAC2DE}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtICacheSlotA" Text="Slot I-Cache A: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtICacheSlotB" Text="Slot I-Cache B: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <TextBlock Text="Diretriz de Scratchpad D-Cache (1 KB em 0x1F800000):" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="O scratchpad é o cache de dados usado como RAM rápida: 1 KB de 1F800000h a 1F8003FFh (psx-spx). Quanto ele acelera depende do código: meça no jogo (PERFTEST) antes e depois." TextWrapping="Wrap" Foreground="{tm:C A6E3A1}" FontSize="10"/>
+
+                                                <TextBlock Text="Diretriz de Global Pointer ($gp):" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="Variáveis pequenas em .sdata/.sbss com flag -mgpopt -G8 são acessadas diretamente com 1 instrução lw/sw $gp offset em vez de montar o endereço em 2 instruções (lui + ori)." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </TabItem>
+
+            <!-- ABA 11: BLOCO 4/4 - CONTROLES (DUALSHOCK/NEGCON), CD GUARD, PAL/NTSC E SPU RAM -->
+            <TabItem x:Name="TabBlock4Silicon" Header="🎮 Controles &amp; PAL/CD (F10)" FontSize="13">
+                <Grid RowDefinitions="Auto, *" Margin="8">
+                    <!-- Barra de Ações Rápidas do Bloco 4 -->
+                    <Border Grid.Row="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                        <Grid ColumnDefinitions="*, Auto, Auto">
+                            <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="4">
+                                <TextBlock Text="🎮 Subsistemas do Bloco 4/4: DualShock, NeGcon, troca de velocidade do CD, PAL/NTSC e reverb da SPU" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock Text="Fontes: psx-spx (controles e CD-ROM) e as notas técnicas NeGcon (nota 30, 1996), CDSWITCH (1996), palguide (1995) e SPURAM (1998)." Foreground="{tm:C F9E2AF}" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                                <Button Content="🎮 Alternar Atuadores DualShock" Background="{tm:C CBA6F7}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,5" CornerRadius="4" Click="OnToggleDualShockMotorsClick"/>
+                                <Button Content="🛡️ Testar Guard Troca Velocidade CD" Background="{tm:C FAB387}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,5" CornerRadius="4" Click="OnTestCdSpeedGuardClick"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- TabControl de 4 Sub-Abas -->
+                    <TabControl Grid.Row="1" Background="{tm:C 11111B}">
+                        <!-- SUB-ABA 1: DUALSHOCK & NEGCON -->
+                        <TabItem Header="🕹️ DualShock &amp; NeGcon" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Protocolo dos controles (IDs, botões, eixos analógicos). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. O jogo lê o controle pelo driver da BIOS (InitPAD/StartPAD)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="8">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="DualShock analógico (ID 5A73h) - os 2 motores:" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12"/>
+                                                <TextBlock Text="Motor Pequeno (On/Off - Alta Frequência):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <CheckBox x:Name="ChkSmallMotor" Content="Motor Pequeno Ativado (0x01)" IsChecked="False" Foreground="{tm:C CDD6F4}" Click="OnDualshockMotorChanged"/>
+
+                                                <TextBlock Text="Motor Grande (0..255 - Baixa Frequência / Peso):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,4,0,0"/>
+                                                <Slider x:Name="SliderLargeMotor" Minimum="0" Maximum="255" Value="0" ValueChanged="OnDualshockMotorChanged"/>
+                                                <TextBlock x:Name="TxtLargeMotorVal" Text="Intensidade: 0 / 255" Foreground="{tm:C A6E3A1}" FontSize="11"/>
+
+                                                <TextBlock Text="O watchdog do controle (psx-spx):" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="O psx-spx descreve um watchdog só no modo de configuração (comando 43h): sem comunicação por cerca de 1 segundo, o controle reinicia. Fora dele, os motores seguem o último valor enviado (o grande de 00h a FFh, que só começa a girar por volta de 50h-60h; o pequeno liga ou desliga)." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                                <Button Content="⏹ Parar os motores (enviar 00h e 0)" Background="{tm:C 313244}" Foreground="{tm:C CDD6F4}" Padding="10,5" CornerRadius="4" Click="OnSimulateWatchdogTimeoutClick"/>
+                                                <TextBlock x:Name="TxtDualShockWatchdogStatus" Text="Motores parados (xx = 0, yy = 00h)" Foreground="{tm:C A6ADC8}" FontSize="11" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Namco NeGcon (ID 0x23) - Calibração de Torção e Botões:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock Text="Raw Twist (64..192, Centro 128, Deadzone 8):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <Slider x:Name="SliderNegconTwist" Minimum="64" Maximum="192" Value="128" ValueChanged="OnNegconTwistChanged"/>
+                                                <TextBlock x:Name="TxtNegconTwistOut" Text="Twist Raw: 128 | Q12 Calibrado: 0 (Centro)" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+
+                                                <TextBlock Text="Botão Analógico I (16..192):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,4,0,0"/>
+                                                <Slider x:Name="SliderNegconBtnI" Minimum="16" Maximum="192" Value="16" ValueChanged="OnNegconBtnChanged"/>
+                                                <TextBlock x:Name="TxtNegconBtnIOut" Text="Botão I Raw: 16 | Q12: 0" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <TextBlock Text="Botão Analógico II (16..192):" Foreground="{tm:C BAC2DE}" FontSize="11" Margin="0,4,0,0"/>
+                                                <Slider x:Name="SliderNegconBtnII" Minimum="16" Maximum="192" Value="16" ValueChanged="OnNegconBtnChanged"/>
+                                                <TextBlock x:Name="TxtNegconBtnIIOut" Text="Botão II Raw: 16 | Q12: 0" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <TextBlock Text="Diretriz de Compatibilidade NeGcon:" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="Proibido misturar libetc (PadInit) com libapi. A leitura serial de 6 bytes do NeGcon exige libapi unificada para absorção de desvios mecânicos." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 2: CD SPEED SWITCH GUARD -->
+                        <TabItem Header="💿 CD Speed Switch Guard" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Troca de velocidade do leitor (1x/2x): o drive precisa de tempo para estabilizar antes de ler de novo. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="8">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Prevenção de Colisão Mecânica do Cabeçote (CDSWITCH.PDF):" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="12"/>
+                                                <TextBlock Text="A nota CDSWITCH (SCEI, 1996): um comando que move a cabeça (CdlSeekL/P, CdlReadS/N, CdRead, CdPlay...) logo depois de trocar a velocidade pode descontrolar a cabeça, que bate no batente (o drive se recupera, mas faz um barulho estranho). Remédio: esperar mais de 3 vsyncs." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="11"/>
+
+                                                <StackPanel Margin="0,6,0,0" Spacing="4">
+                                                    <TextBlock Text="Velocidade Atual do Drive:" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                    <TextBlock x:Name="TxtCdCurrentSpeed" Text="Velocidade: 2x (Double Speed - 300 KB/s)" Foreground="{tm:C A6E3A1}" FontWeight="Bold" FontSize="12"/>
+                                                </StackPanel>
+
+                                                <Grid ColumnDefinitions="*, *" Margin="0,8,0,0">
+                                                    <Button Grid.Column="0" Content="Alternar para 1x (150 KB/s)" Background="{tm:C 313244}" Foreground="{tm:C CDD6F4}" Padding="10,6" CornerRadius="4" Margin="0,0,4,0" Click="OnSwitchCdTo1xClick"/>
+                                                    <Button Grid.Column="1" Content="Alternar para 2x (300 KB/s)" Background="{tm:C 313244}" Foreground="{tm:C CDD6F4}" Padding="10,6" CornerRadius="4" Margin="4,0,0,0" Click="OnSwitchCdTo2xClick"/>
+                                                </Grid>
+
+                                                <Button Content="⏭️ Simular V-Sync (Avançar 1 Frame)" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnAdvanceVsyncCdGuardClick"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Estado da Sentinela de Cabeçote:" FontWeight="Bold" Foreground="{tm:C CBA6F7}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtCdGuardStatus" Text="Proteção: INATIVA (Cabeçote Livre para Seek/Read)" Foreground="{tm:C A6E3A1}" FontSize="12" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtCdGuardCountdown" Text="Contador de Segurança: 0 V-Syncs restantes" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <Button Content="🔍 Tentar Executar CdlSeekL / CdRead" Background="{tm:C F38BA8}" Foreground="{tm:C 11111B}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,8,0,0" Click="OnTryCdHeadMoveClick"/>
+                                                <TextBlock x:Name="TxtCdHeadMoveResult" Text="Resultado do Comando: Pronto" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+
+                                                <TextBlock Text="Regra de Ouro Oficial da Sony:" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="11" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Aguardar OBRIGATORIAMENTE mais de 3 intervalos de V-Sync antes de emitir qualquer comando de movimentação de cabeça após chavear a rotação." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 3: PAL VS NTSC -->
+                        <TabItem Header="📺 PAL vs NTSC &amp; Delta" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — PAL (50 Hz, 314 linhas) x NTSC (60 Hz, 263 linhas): como corrigir a velocidade do jogo pelo delta de tempo (60/50 = 1,2). A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. No jogo o autoteste RASTERTEST mede 263 linhas por quadro (NTSC)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="8">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Configuração de Região de Vídeo (palguide.pdf):" FontWeight="Bold" Foreground="{tm:C 89DCEB}" FontSize="12"/>
+                                                
+                                                <Grid ColumnDefinitions="*, *">
+                                                    <Button Grid.Column="0" x:Name="BtnSelectNtsc" Content="🇺🇸 NTSC (60 Hz)" Background="{tm:C 45475A}" Foreground="{tm:C CDD6F4}" FontWeight="Bold" Padding="10,6" CornerRadius="4" Margin="0,0,4,0" Click="OnSelectNtscClick"/>
+                                                    <Button Grid.Column="1" x:Name="BtnSelectPal" Content="🇪🇺 PAL (50 Hz)" Background="{tm:C 1E1E2E}" Foreground="{tm:C CDD6F4}" Padding="10,6" CornerRadius="4" Margin="4,0,0,0" Click="OnSelectPalClick"/>
+                                                </Grid>
+
+                                                <TextBlock x:Name="TxtVideoRegionInfo" Text="Região Ativa: NTSC (60 Hz) | 320x240 | 525 Linhas Raster" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtDeltaTimeScaleInfo" Text="Fator de Escala Física Q16.16: 0x00010000 (1.000x)" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+
+                                                <TextBlock Text="Compensação Física PAL:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="Em televisores PAL (50 Hz), o frametime é de 20.0ms (vs 16.6ms NTSC). Para que a física, gravidade e velocidade não fiquem 16.6% mais lentas, aplica-se o multiplicador Q16.16 0x13333 (1.2x) nas forças e velocidades." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Áreas de Segurança de Vídeo (Action &amp; Title Safe):" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock x:Name="TxtActionSafeArea" Text="Área segura: -" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtVramOffsetInfo" Text="VRAM Display Offset: SetDefDispEnv(&amp;disp, 0, 0, 320, 240)" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+
+                                                <TextBlock Text="Diretriz de DR_ENV Background Stalls (note520.pdf):" FontWeight="Bold" Foreground="{tm:C F38BA8}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="Nunca inserir DR_ENV com DRAWENV.isbg = 1 diretamente na OT, pois gera travamentos de rasterização na GPU em bibliotecas pré-3.7. A engine sempre insere isbg = 0 e limpa o frame via primitivas TILE explícitas com AddPrim." TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- SUB-ABA 4: SPU RAM & REVERB WORK AREA -->
+                        <TabItem Header="🎵 SPU RAM &amp; Reverb" FontSize="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Background="{tm:C 1E2A3A}" BorderBrush="{tm:C 89B4FA}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10,10,10,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="11" Text="📘 Material didático — Tamanho oficial da área de reverb por modo (tabela da Sony) e onde ela fica na Sound RAM. A conta roda no PC (Core em C#), não no console: serve para aprender e conferir valores. No jogo o reverb é configurado de verdade por sala (autoteste REVERBTEST)."/>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <Grid ColumnDefinitions="*, *" Margin="8">
+                                        <Border Grid.Column="0" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="0,0,6,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Alocação de Reverb Work Area (SPURAM.PDF):" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="12"/>
+                                                <TextBlock Text="Selecione o Modo de Reverb SPU (0..9):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+
+                                                <ComboBox x:Name="CmbReverbMode" SelectedIndex="1" SelectionChanged="OnReverbModeSelectionChanged">
+                                                    <ComboBoxItem Content="Modo 0: Off (0 KB)"/>
+                                                    <ComboBoxItem Content="Modo 1: Room (9.9 KB - 0x26C0)"/>
+                                                    <ComboBoxItem Content="Modo 2: Studio Small (8.0 KB - 0x1F40)"/>
+                                                    <ComboBoxItem Content="Modo 3: Studio Medium (16.2 KB - 0x3F40)"/>
+                                                    <ComboBoxItem Content="Modo 4: Studio Large (24.4 KB - 0x5F40)"/>
+                                                    <ComboBoxItem Content="Modo 5: Hall (24.4 KB - 0x5F40)"/>
+                                                    <ComboBoxItem Content="Modo 6: Space Echo (45.2 KB - 0xB0C0)"/>
+                                                    <ComboBoxItem Content="Modo 7: Echo (32.3 KB - 0x7E00)"/>
+                                                    <ComboBoxItem Content="Modo 8: Delay (32.3 KB - 0x7E00)"/>
+                                                    <ComboBoxItem Content="Modo 9: Pipe (9.9 KB - 0x26C0)"/>
+                                                </ComboBox>
+
+                                                <TextBlock x:Name="TxtReverbAllocSize" Text="Tamanho da Área de Trabalho: 9,920 bytes (0x26C0)" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock x:Name="TxtReverbStartAddr" Text="Endereço Inicial (Topo da RAM): 0x7D940" Foreground="{tm:C CDD6F4}" FontSize="11"/>
+                                                <TextBlock x:Name="TxtSpuFreeRam" Text="SPU RAM Livre para VAGs: 514,368 bytes / 512 KB" Foreground="{tm:C 89B4FA}" FontSize="11"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="1" Background="{tm:C 181825}" CornerRadius="6" Padding="12" Margin="6,0,0,0" BorderBrush="{tm:C 313244}" BorderThickness="1">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Otimizações de Amostras VAG em Silício:" FontWeight="Bold" Foreground="{tm:C A6E3A1}" FontSize="12"/>
+                                                <TextBlock Text="Remoção do 'SPU IRQ Clear Block' (16 Bytes):" Foreground="{tm:C BAC2DE}" FontSize="11"/>
+                                                <TextBlock Text="Os últimos 16 bytes de cada arquivo VAG sem loop são um bloco de limpeza de IRQ. Em jogos sem SPU IRQs ou SpuSt streaming, remover esses 16 bytes economiza memória preciosa." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+
+                                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                                    <TextBlock Text="Qtd de Amostras VAG no Jogo:" Foreground="{tm:C BAC2DE}" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBox x:Name="TxtVagSampleCount" Text="120" Width="60" TextChanged="OnVagCountTextChanged"/>
+                                                </StackPanel>
+
+                                                <TextBlock x:Name="TxtVagClearSavings" Text="Economia Estimada de SPU RAM: 1,920 bytes (1.87 KB)" Foreground="{tm:C A6E3A1}" FontSize="11" FontWeight="Bold"/>
+
+                                                <TextBlock Text="Alinhamento AIFF para Looping:" FontWeight="Bold" Foreground="{tm:C FAB387}" FontSize="11" Margin="0,6,0,0"/>
+                                                <TextBlock Text="Todo arquivo de áudio com loop DEVE estar estritamente alinhado a limites de 28 amostras (1 bloco VAG ADPCM = 16 bytes para 28 amostras)." TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="TabProvas" Header="📜 Provas" FontSize="13">
+                <ScrollViewer Margin="8">
+                    <StackPanel x:Name="ProvasPanel" Spacing="8" />
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <Border Grid.Row="2" Background="{tm:C 1E1E2E}" Padding="12,4" BorderBrush="{tm:C 313244}" BorderThickness="0,1,0,0">
+            <TextBlock x:Name="LabStatus" Foreground="{tm:C A6ADC8}" FontSize="11" Text="" />
+        </Border>
+    </Grid>
+</Window>

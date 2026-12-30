@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.FlashlightPanel"
+             x:DataType="vm:FlashlightViewModel"
+             x:CompileBindings="True">
+  <!-- Lanterna do jogador (Roteiro do jogo). Só a tela: a regra está no FlashlightViewModel (T11.2, MVVM). -->
+  <StackPanel Spacing="4" Margin="0,10,0,0">
+    <StackPanel.Styles>
+      <Style Selector="TextBlock.rotulo">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{tm:C BAC2DE}" />
+      </Style>
+      <Style Selector="NumericUpDown">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FormatString" Value="0.##" />
+      </Style>
+    </StackPanel.Styles>
+    <TextBlock Text="Lanterna do jogador" FontWeight="Bold" Foreground="{tm:C F9E2AF}" FontSize="12" />
+    <CheckBox Content="O jogo tem lanterna (ação &quot;Lanterna&quot;: L2)" FontSize="11" IsChecked="{Binding Enabled}" />
+    <CheckBox Content="Começa acesa" FontSize="11" IsChecked="{Binding StartOn}" />
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="estilo" />
+      <ComboBox Grid.Column="1" FontSize="11" ItemsSource="{x:Static vm:FlashlightViewModel.Styles}" SelectedIndex="{Binding Style}"
+                ToolTip.Tip="A clássica: na mão, a luz por vértice (ou o funil no chão). Presa ao tronco: nasce no osso do tronco e balança com a animação, aponta com inércia, a luz depende do ângulo da face, rasga a neblina escura e a lente brilha quando a lanterna encara a câmera; a borda de dentro do cone fica na metade da de fora (flashlightStyle no game_flow.json)." />
+    </Grid>
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="alcance (m)" />
+      <NumericUpDown Grid.Column="1" Minimum="1" Maximum="20" Increment="0.5" Value="{Binding Range}" />
+    </Grid>
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="abertura do cone (°)" />
+      <NumericUpDown Grid.Column="1" Minimum="10" Maximum="120" Increment="5" Value="{Binding Angle}" />
+    </Grid>
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="cor: vermelho" />
+      <NumericUpDown Grid.Column="1" Minimum="0" Maximum="255" Increment="5" Value="{Binding Red}" />
+    </Grid>
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="cor: verde" />
+      <NumericUpDown Grid.Column="1" Minimum="0" Maximum="255" Increment="5" Value="{Binding Green}" />
+    </Grid>
+    <Grid ColumnDefinitions="150,*">
+      <TextBlock Classes="rotulo" Text="cor: azul" />
+      <NumericUpDown Grid.Column="1" Minimum="0" Maximum="255" Increment="5" Value="{Binding Blue}" />
+    </Grid>
+    <TextBlock FontSize="10" Foreground="{tm:C A6ADC8}" TextWrapping="Wrap" Text="{Binding Info}" />
+  </StackPanel>
+</UserControl>

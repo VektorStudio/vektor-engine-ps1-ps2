@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.ScriptsPanel"
+             x:DataType="vm:ScriptsViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 📜 Scripts. Só a tela: a regra está no ScriptsViewModel (DT-82, MVVM). -->
+  <Grid RowDefinitions="Auto, Auto, *, Auto" Margin="8">
+    <TextBlock Text="Eventos do jogo (eventos.ps1s): a VM de scripts do PS1 roda cada &quot;quando&quot; que combina com o evento (fila de eventos), até 4 ao mesmo tempo."
+               TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" FontSize="12" />
+    <TextBlock Grid.Row="1" x:Name="AjudaTexto" FontFamily="{StaticResource FonteMono}" FontSize="11" Foreground="{tm:C A6ADC8}" Margin="0,6" />
+    <TextBox Grid.Row="2" x:Name="EditorTexto" AcceptsReturn="True" AcceptsTab="True" FontFamily="{StaticResource FonteMono}" FontSize="12"
+             TextWrapping="NoWrap" Background="{tm:C 181825}" Text="{Binding Texto}" />
+    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+      <Button Content="💾 Salvar e compilar" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontSize="11" Padding="10,5"
+              Command="{Binding SalvarCommand}" />
+      <TextBlock VerticalAlignment="Center" FontSize="11" TextWrapping="Wrap" Text="{Binding Status}" Foreground="{Binding CorStatus}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

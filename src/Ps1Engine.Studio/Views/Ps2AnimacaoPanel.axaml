@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.Ps2AnimacaoPanel"
+             x:DataType="vm:Ps2AnimacaoViewModel"
+             x:CompileBindings="True" Focusable="True">
+  <!-- PA2 (28/11/2026): a linha do tempo do personagem do PS2 (a do PS1 no esqueleto do .glb). I põe a chave, Alt+I tira,
+       Espaço toca, ←/→ quadro a quadro, Shift+←/→ início e fim. A prévia é a conta do jogo. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- o TextBlock.dica e o Button.acao vêm do App.axaml (DS3 I4) -->
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,300" RowDefinitions="Auto,*,Auto,Auto" Margin="4">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+      <ComboBox x:Name="AnimPersonagemCombo" ItemsSource="{Binding Personagens}" SelectedIndex="{Binding PersonagemIndex}" MinWidth="260"
+                ToolTip.Tip="O .glb com esqueleto: o jogador, um ator ou um personagem da Produção IA" />
+      <Button Classes="acao" Content="🔄" Command="{Binding AtualizarCommand}" ToolTip.Tip="Atualizar a lista" />
+      <Button x:Name="AnimAbrirButton" Classes="acao" Content="📂 Abrir" Command="{Binding AbrirCommand}" />
+      <ComboBox x:Name="AnimClipeCombo" ItemsSource="{Binding Clipes}" SelectedIndex="{Binding ClipeIndex}" MinWidth="160" />
+      <CheckBox Content="Repete" IsChecked="{Binding Laco}" Foreground="{tm:C CDD6F4}" />
+      <TextBox Text="{Binding NomeNovo}" Width="110" Watermark="nome do clipe" />
+      <NumericUpDown Value="{Binding QuadrosNovo}" Minimum="1" Maximum="300" Increment="1" FormatString="0" Width="110" ToolTip.Tip="Quadros (30 por segundo)" />
+      <Button x:Name="AnimNovoClipeButton" Classes="acao" Content="➕ Clipe" Command="{Binding NovoClipeCommand}" />
+      <Button x:Name="AnimSalvarButton" Classes="acao" Content="💾 Gravar no .glb" Command="{Binding SalvarCommand}" />
+    </StackPanel>
+    <Border Grid.Row="1" Grid.Column="0" Background="{tm:C 11111B}">
+      <studio:Viewport3DControl x:Name="AnimVista" Focusable="True" />
+    </Border>
+    <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" Spacing="4">
+      <TextBlock Text="Osso" FontWeight="Bold" />
+      <ListBox x:Name="AnimOssosList" ItemsSource="{Binding Ossos}" SelectedIndex="{Binding OssoIndex}" Height="260" />
+      <TextBlock Text="Giro (graus, nos eixos do osso, desde o repouso)" Classes="dica" />
+      <Grid ColumnDefinitions="20,*" RowDefinitions="Auto,Auto,Auto">
+        <TextBlock Grid.Row="0" Text="X" />
+        <NumericUpDown x:Name="AnimGiroX" Grid.Row="0" Grid.Column="1" Value="{Binding GiroX}" Minimum="-180" Maximum="180" Increment="5" FormatString="0.0" />
+        <TextBlock Grid.Row="1" Text="Y" />
+        <NumericUpDown x:Name="AnimGiroY" Grid.Row="1" Grid.Column="1" Value="{Binding GiroY}" Minimum="-180" Maximum="180" Increment="5" FormatString="0.0" />
+        <TextBlock Grid.Row="2" Text="Z" />
+        <NumericUpDown x:Name="AnimGiroZ" Grid.Row="2" Grid.Column="1" Value="{Binding GiroZ}" Minimum="-180" Maximum="180" Increment="5" FormatString="0.0" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="AnimChaveButton" Classes="acao" Content="◆ Chave (I)" Command="{Binding InserirChaveCommand}" />
+        <Button x:Name="AnimTirarChaveButton" Classes="acao" Content="◇ Tirar (Alt+I)" Command="{Binding TirarChaveCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Chaves}" Classes="dica" />
+    </StackPanel>
+    <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,6,0,0">
+      <Button Grid.Column="0" Classes="acao" Content="⏮" Command="{Binding InicioCommand}" ToolTip.Tip="Início (Shift+←)" />
+      <Button Grid.Column="1" Classes="acao" Content="◀" Command="{Binding QuadroAnteriorCommand}" ToolTip.Tip="Quadro anterior (←)" />
+      <Button x:Name="AnimTocarButton" Grid.Column="2" Classes="acao" Content="▶ / ⏸" Command="{Binding TocarCommand}" ToolTip.Tip="Tocar ou parar (Espaço)" />
+      <Button Grid.Column="3" Classes="acao" Content="▶" Command="{Binding QuadroSeguinteCommand}" ToolTip.Tip="Quadro seguinte (→)" />
+      <Button Grid.Column="4" Classes="acao" Content="⏭" Command="{Binding FimCommand}" ToolTip.Tip="Fim (Shift+→)" />
+      <Slider x:Name="AnimQuadroSlider" Grid.Column="5" Minimum="0" Maximum="{Binding UltimoQuadro}" Value="{Binding Quadro}" TickFrequency="1"
+              IsSnapToTickEnabled="True" Margin="8,0" />
+      <TextBlock Grid.Column="6" Text="{Binding Quadro, StringFormat='quadro {0}'}" />
+    </Grid>
+    <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Classes="dica" Text="{Binding Status}" Margin="0,4,0,0" />
+  </Grid>
+</UserControl>

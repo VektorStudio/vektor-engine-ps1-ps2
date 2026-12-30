@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.AiPanel"
+             x:DataType="vm:AiScriptViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 🧠 IA. Só a tela: a regra (compilar, gravar, simular) está no AiScriptViewModel (MVVM). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.rotulo">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{tm:C BAC2DE}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FormatString" Value="0.##" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Foreground" Value="{tm:C 11111B}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,330" Margin="8">
+    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6">
+      <TextBlock Text="Personagem:" VerticalAlignment="Center" Foreground="{tm:C CDD6F4}" FontSize="12" />
+      <ComboBox x:Name="AiCharBox" MinWidth="200" FontSize="12" ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" />
+      <Button x:Name="AiTemplateButton" Classes="acao" Content="📄 Modelo (IA de sempre)" Background="{tm:C 89B4FA}" Command="{Binding UseTemplateCommand}" />
+      <Button x:Name="AiSaveButton" Classes="acao" Content="💾 Salvar e compilar" Background="{tm:C A6E3A1}" Command="{Binding SaveCommand}" />
+      <Button x:Name="AiRemoveButton" Classes="acao" Content="🗑 Sem script" Background="{tm:C F38BA8}" Command="{Binding RemoveCommand}" />
+    </StackPanel>
+    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Static vm:AiScriptViewModel.Help}" FontFamily="{StaticResource FonteMono}" FontSize="11" Foreground="{tm:C A6ADC8}" Margin="0,6" />
+    <TextBox x:Name="AiScriptBox" Grid.Row="2" AcceptsReturn="True" AcceptsTab="True" FontFamily="{StaticResource FonteMono}" FontSize="12"
+             TextWrapping="NoWrap" Background="{tm:C 181825}" Text="{Binding Script}" />
+    <ScrollViewer Grid.Row="2" Grid.Column="1">
+      <StackPanel Spacing="4" Margin="8,0,0,0">
+        <TextBlock Text="Simulador (a mesma VM do PS1)" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12" />
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="distância (m)" /><NumericUpDown Grid.Column="1" Minimum="0" Maximum="60" Increment="0.5" Value="{Binding Dist}" /></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="ângulo (°)" /><NumericUpDown Grid.Column="1" Minimum="-180" Maximum="180" Increment="5" Value="{Binding Angle}" /></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="vida" /><NumericUpDown Grid.Column="1" Minimum="0" Maximum="9999" Increment="5" Value="{Binding Health}" /></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="vida máxima" /><NumericUpDown Grid.Column="1" Minimum="1" Maximum="9999" Increment="5" Value="{Binding HealthMax}" /></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="alcance (m)" /><NumericUpDown Grid.Column="1" Minimum="0" Maximum="20" Increment="0.1" Value="{Binding Range}" /></Grid>
+        <Grid ColumnDefinitions="150,*"><TextBlock Classes="rotulo" Text="visão (m)" /><NumericUpDown Grid.Column="1" Minimum="0" Maximum="60" Increment="0.5" Value="{Binding Sight}" /></Grid>
+        <CheckBox Content="vê o jogador" FontSize="11" IsChecked="{Binding Sees}" />
+        <CheckBox Content="animação acabou" FontSize="11" IsChecked="{Binding AnimDone}" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button x:Name="AiStepButton" Content="▶ 1 quadro (100 ms)" FontSize="11" Command="{Binding StepFrameCommand}" />
+          <Button Content="↺ Recomeçar" FontSize="11" Command="{Binding ResetSimulationCommand}" />
+        </StackPanel>
+        <TextBlock x:Name="AiSimText" Text="{Binding SimOutput}" FontFamily="{StaticResource FonteMono}" FontSize="11" Foreground="{tm:C F9E2AF}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" />
+  </Grid>
+</UserControl>

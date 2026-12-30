@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.Ps2DiretorPanel"
+             x:DataType="vm:Ps2DiretorViewModel"
+             x:CompileBindings="True">
+  <UserControl.Styles>
+    <!-- DS7 (20/11/2026): a cor do texto, a dica, a seção e o botão vêm da janela do PS2 e do App.axaml; aqui fica só o
+         que é do Diretor (o texto de 12 alinhado e o espaço entre os botões que quebram a linha) -->
+    <Style Selector="TextBlock:not(.dica):not(.secao)">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="8">
+    <TextBlock DockPanel.Dock="Bottom" Classes="dica" Text="{Binding Status}" Margin="0,6,0,0" />
+    <!-- DS7 P8 (28/11/2026): as abas Créditos e Menu e pausa, como o Diretor do PS1 (antes, os dois lado a lado) -->
+    <TabControl x:Name="DiretorAbas" Classes="sub">
+      <TabItem x:Name="DiretorAbaCreditos" Header="🎞 Créditos">
+        <ScrollViewer>
+        <StackPanel Spacing="6" Margin="0,6,0,0">
+          <TextBlock Classes="dica" Text="Uma linha por linha da tela. A que começa com # é um título (amarelo); a vazia é um espaço. O PS2 aceita até 96 linhas de até 63 bytes. Elas sobem por cima de um fundo preto e, quando a última some, o jogo chama creditos_fim() do script." />
+          <TextBox x:Name="DiretorLinhas" Text="{Binding LinhasTexto}" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="{StaticResource FonteMono}" FontSize="12" MinHeight="220" MaxHeight="420" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Velocidade (pixels por quadro):" />
+            <NumericUpDown x:Name="DiretorVelocidade" Value="{Binding Velocidade}" Minimum="{x:Static vm:Ps2DiretorViewModel.VelocidadeMin}" Maximum="{x:Static vm:Ps2DiretorViewModel.VelocidadeMax}" Increment="1" FormatString="0" Width="120" ToolTip.Tip="O runtime aceita de 1 a 8. A 60 quadros por segundo, 1 = 60 pixels por segundo." />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Música:" />
+            <ComboBox x:Name="DiretorMusica" ItemsSource="{Binding Musicas}" SelectedIndex="{Binding MusicaIndex}" MinWidth="220" ToolTip.Tip="Uma faixa de assets/musica, tocada pelo ps2.musica quando os créditos começam" />
+          </StackPanel>
+          <CheckBox x:Name="DiretorAvisos" IsChecked="{Binding Avisos}" Content="Pôr no fim os avisos de terceiros e as atribuições dos assets (ps2.creditos_avisos)" Foreground="{tm:C CDD6F4}" FontSize="12" />
+          <TextBlock Classes="dica" Text="{Binding Problemas}" />
+          <WrapPanel>
+            <Button x:Name="DiretorGravar" Classes="acao primario" Content="💾 Gravar os créditos" Command="{Binding GravarCreditosCommand}" ToolTip.Tip="Grava no creditos.json do projeto" />
+            <Button x:Name="DiretorAcrescentar" Classes="acao" Content="📜 Acrescentar no jogo.lua" Command="{Binding AcrescentarNoScriptCommand}" ToolTip.Tip="Põe a function mostrar_creditos() no fim do scripts/jogo.lua, só se ela ainda não existe" />
+            <Button x:Name="DiretorCopiar" Classes="acao" Content="📋 Copiar o trecho" Click="OnCopiarClick" ToolTip.Tip="Copia a function Lua abaixo" />
+          </WrapPanel>
+          <TextBlock Classes="dica" Text="O build não lê o creditos.json: o jogo leva as linhas que estão na function do jogo.lua. Se a function já existe, troque as linhas nela." />
+          <TextBox x:Name="DiretorLua" Text="{Binding ExemploLua}" IsReadOnly="True" AcceptsReturn="True" FontFamily="{StaticResource FonteMono}" FontSize="11" MaxHeight="300" Background="{tm:C 181825}" Foreground="{tm:C BAC2DE}" />
+        </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="DiretorAbaMenu" Header="📋 Menu e pausa">
+        <ScrollViewer>
+        <StackPanel Spacing="6" Margin="0,6,0,0" MaxWidth="760" HorizontalAlignment="Left">
+          <CheckBox x:Name="DiretorMenu" IsChecked="{Binding Menu}" Content="Menu antes do jogo (tela de título, Começar/Continuar e opções)" Foreground="{tm:C CDD6F4}" FontSize="12" ToolTip.Tip="O MENU=sim do build. Com o menu, o Start no jogo também pausa. Desligado: o jogo começa direto." />
+          <TextBlock Text="Nome do jogo (a tela de título):" />
+          <TextBox x:Name="DiretorNome" Text="{Binding NomeDoJogo}" Watermark="vazio = o nome da pasta" />
+          <TextBlock Classes="dica" Text="{Binding TituloNaTela}" />
+          <TextBlock Classes="dica" Text="O nome é o mesmo do ícone e do save no memory card." />
+          <Button x:Name="DiretorGravarMenu" Classes="acao" Content="💾 Gravar o menu" Command="{Binding GravarMenuCommand}" HorizontalAlignment="Left" ToolTip.Tip="Grava no ps2projeto.json" />
+          <TextBlock Classes="secao" Text="Fixos na engine (o Studio não muda)" />
+          <ItemsControl ItemsSource="{x:Static vm:Ps2DiretorViewModel.TextosFixos}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="dica" Text="{Binding}" Margin="0,0,0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

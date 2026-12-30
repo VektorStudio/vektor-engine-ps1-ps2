@@ -1,0 +1,27 @@
+# Perfil pronto (CP3): o que foge. Vaga à toa e corre do jogador quando ele chega perto.
+personagem "Fugitivo"
+var medo = 1                        # foge quando o jogador está a menos de visao * medo
+
+estado vagar
+  andar_frente
+  se tempo > 3s
+    ir olhar
+  fim
+  se distancia < visao * medo
+    ir fugir
+  fim
+
+estado olhar
+  girar 90
+  se tempo > 1s
+    ir vagar
+  fim
+  se distancia < visao * medo
+    ir fugir
+  fim
+
+estado fugir
+  fugir_do_jogador correndo
+  se distancia > visao * medo * 2
+    ir vagar
+  fim

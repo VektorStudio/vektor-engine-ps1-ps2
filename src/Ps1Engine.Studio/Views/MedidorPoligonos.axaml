@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ps1Engine.Studio.Views.MedidorPoligonos">
+  <!-- O medidor de polígonos da sala aberta (bloco 4 das ferramentas, 23/10): no cabeçalho do Viewport e no Game Director -->
+  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" ToolTip.Tip="Polígonos da sala aberta, dos objetos e dos personagens: âmbar a partir de 2500, vermelho a partir de 3000">
+    <TextBlock x:Name="Rotulo" Text="△ —" FontSize="11" FontWeight="Bold" Foreground="{tm:C A6E3A1}" VerticalAlignment="Center" MinWidth="120" />
+    <ProgressBar x:Name="Barra" Minimum="0" Maximum="3000" Width="120" Height="8" VerticalAlignment="Center" Foreground="{tm:C A6E3A1}" Background="{tm:C 313244}" />
+  </StackPanel>
+</UserControl>

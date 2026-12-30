@@ -1,0 +1,88 @@
+{
+  "name": "vektor-engine-blueprint",
+  "description": "Manifesto de dependencias externas, toolchains e repositorios de referencia para montagem manual ou por agentes de IA (Claude, Gemini, Codex, etc.).",
+  "githubLimitsNote": {
+    "gitFileLimitMB": 100,
+    "gitFileWarningMB": 50,
+    "recommendedOver100MB": [
+      "Git LFS (arquivos binarios versionados ate 2 GB por arquivo no plano gratuito)",
+      "GitHub Releases (executaveis, PDFs comerciais ou toolchains compactadas ate 2 GB por anexo, sem inflar git clone)"
+    ]
+  },
+  "prerequisites": [
+    {
+      "id": "dotnet-sdk",
+      "name": ".NET SDK (8.0+)",
+      "checkCommand": "dotnet --version",
+      "requiredFor": "Compilar Ps1EngineStudio.sln (Core + Studio UI Avalonia + testes)"
+    },
+    {
+      "id": "python",
+      "name": "Python 3.10+",
+      "checkCommand": "python --version",
+      "requiredFor": "Executar tools/verify/verify.py e scripts utilitarios"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "checkCommand": "git --version",
+      "requiredFor": "Clonar repositorios de referencia opcionais"
+    }
+  ],
+  "externalToolchains": [
+    {
+      "id": "ps1-toolchain",
+      "target": "PS1 (MIPS R3000A)",
+      "notes": "Compilador mipsel-none-elf-gcc + PSn00bSDK (sdk/ ja contem os arquivos clean-room base; toolchain binaria fica fora do Git em tools/toolchains/)."
+    },
+    {
+      "id": "ps2-toolchain",
+      "target": "PS2 (EE / IOP / VU)",
+      "notes": "ps2dev/ps2sdk (ee-gcc, iop-gcc). Instalar fora do Git (Docker ps2dev ou WSL/toolchain local) para manter o repositorio abaixo de 100 MB."
+    }
+  ],
+  "referenceRepos": [
+    {
+      "name": "AthenaEnv",
+      "localDir": "engines/ps2/terceiros/referencias/AthenaEnv-main",
+      "note": "Referencia PS2 (script/engine Lua/JS)"
+    },
+    {
+      "name": "OpenKh",
+      "localDir": "engines/ps2/terceiros/referencias/OpenKh-master",
+      "note": "Referencia de formatos/docs PS2 (pesado, manter fora do Git)"
+    },
+    {
+      "name": "ps2-tim2-tool",
+      "localDir": "engines/ps2/terceiros/referencias/ps2-tim2-tool-main",
+      "note": "Referencia de conversao TIM2"
+    },
+    {
+      "name": "PS2Docs",
+      "localDir": "engines/ps2/terceiros/referencias/PS2Docs-main",
+      "note": "Documentacao tecnica de hardware PS2"
+    },
+    {
+      "name": "ps2sdk-ports",
+      "localDir": "engines/ps2/terceiros/referencias/ps2sdk-ports-master",
+      "note": "Bibliotecas auxiliares PS2SDK"
+    },
+    {
+      "name": "TM2Toolkit",
+      "localDir": "engines/ps2/terceiros/referencias/TM2Toolkit-main",
+      "note": "Ferramenta/referencia de texturas TM2"
+    },
+    {
+      "name": "tyra",
+      "localDir": "engines/ps2/terceiros/referencias/tyra-master",
+      "note": "Engine PS2 open-source de referencia"
+    }
+  ],
+  "excludedByDesign": [
+    "*.pdf (manuais comerciais vendidos separadamente)",
+    "bios/, *.BIN, SCPH* (BIOS da Sony — restricao legal)",
+    "VektorEngineLite/ (saidas publicadas Avalonia/.exe — usar GitHub Releases se necessario)",
+    "tools/toolchains/, tools/bin/, tools/blender/, tools/ffmpeg/ (decenas de GB)",
+    ".claude/, codigo_fonte_completo_engine.txt, codigo_fonte_partes/ (caches e dumps locais)"
+  ]
+}

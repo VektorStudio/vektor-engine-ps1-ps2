@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- iso_config.xml - Configuração de Masterização de ISO limpa para mkpsxiso (Sem dependência Psy-Q) -->
+<iso_project image_name="game_ps1.bin" cue_sheet="game_ps1.cue">
+  <track type="data">
+    <identifiers system="PLAYSTATION" application="PLAYSTATION" volume="PS1ENGINE" volume_set="PS1ENGINE" publisher="CLEANROOM"/>
+    <directory_tree>
+      <file name="SYSTEM.CNF" type="data" source="build/SYSTEM.CNF"/>
+      <file name="GAME.EXE" type="data" source="build/GAME.EXE"/>
+      <file name="ASSETS.PAK" type="data" source="build/ASSETS.PAK"/>
+    </directory_tree>
+  </track>
+</iso_project>

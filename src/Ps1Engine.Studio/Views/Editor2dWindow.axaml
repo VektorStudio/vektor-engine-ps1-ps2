@@ -1,0 +1,240 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ps1Engine.Studio.Views.Editor2dWindow"
+        Width="1280" Height="800" Background="{tm:C 1E1E2E}"
+        Title="Editor 2D">
+  <!-- O editor do jogo 2D (item 51d/51e, item 46): os mapas (as camadas de blocos com paralaxe e os objetos) e os sprites
+       (as animações e as caixas de cada quadro). A mesma tela para o PS1 e o PS2; o build e o emulador são os de cada um.
+       A regra está no Core (Jogo2dModelo, Mapa2dEditor, Jogo2dPrevia, Jogo2dGerador). -->
+  <Window.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+    <Style Selector="RadioButton, CheckBox">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock x:Name="TituloText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+        <Button x:Name="SalvarBotao" Classes="acao" Content="💾 Salvar" Click="OnSalvarClick" ToolTip.Tip="Grava os mapas, o jogo2d.json e os sprite.json" />
+        <Button x:Name="ConferirBotao" Classes="acao" Content="✔ Conferir" Click="OnConferirClick" ToolTip.Tip="Monta o jogo como o build (texturas, limites) sem compilar" />
+        <Button x:Name="CompilarBotao" Classes="acao" Content="🔨 Compilar" Click="OnCompilarClick" />
+        <Button x:Name="JogarBotao" Classes="acao" Content="▶ Jogar no emulador" Click="OnJogarClick" />
+        <Button x:Name="PastaBotao" Classes="acao" Content="📂 Pasta" Click="OnPastaClick" />
+        <Button x:Name="Motor2dBotao" Classes="acao" Content="🎮 Exportar Motor 2D PS1" Click="OnExportarMotor2dClick" ToolTip.Tip="Converte a fase atual para motor2d.json e src/motor2d_data.c nativo do PS1" />
+        <TextBlock Text="Título:" VerticalAlignment="Center" />
+        <TextBox x:Name="TituloJogoBox" Width="200" />
+      </StackPanel>
+      <TextBlock x:Name="StatusText" Classes="dica" />
+    </StackPanel>
+    <TabControl x:Name="Abas">
+      <TabItem x:Name="AbaMapas" Header="🗺 Mapas">
+        <Grid ColumnDefinitions="230,*,270">
+          <ScrollViewer Grid.Column="0">
+            <StackPanel Spacing="6" Margin="0,0,6,0">
+              <TextBlock Text="As fases (em ordem)" FontWeight="Bold" />
+              <ListBox x:Name="FasesLista" Height="120" SelectionChanged="OnFaseEscolhida" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox x:Name="NovaFaseGenero" Width="120" SelectedIndex="0">
+                  <ComboBoxItem Content="plataforma" />
+                  <ComboBoxItem Content="cima" />
+                  <ComboBoxItem Content="navinha" />
+                  <ComboBoxItem Content="luta" />
+                </ComboBox>
+                <Button x:Name="NovaFaseBotao" Classes="acao" Content="+ Fase" Click="OnNovaFaseClick" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="SubirFaseBotao" Classes="acao" Content="▲" Click="OnSubirFaseClick" />
+                <Button x:Name="DescerFaseBotao" Classes="acao" Content="▼" Click="OnDescerFaseClick" />
+                <Button x:Name="ApagarFaseBotao" Classes="acao" Content="✖ Tirar do jogo" Click="OnApagarFaseClick" />
+              </StackPanel>
+              <TextBlock Text="A fase" FontWeight="Bold" />
+              <TextBlock Text="Nome" Classes="dica" />
+              <TextBox x:Name="NomeFaseBox" LostFocus="OnPropriedadeFase" />
+              <TextBlock Text="Gênero" Classes="dica" />
+              <ComboBox x:Name="GeneroBox" SelectionChanged="OnGeneroMudou" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="plataforma" />
+                <ComboBoxItem Content="cima" />
+                <ComboBoxItem Content="navinha" />
+                <ComboBoxItem Content="luta" />
+              </ComboBox>
+              <TextBlock Text="Tamanho (blocos): largura x altura" Classes="dica" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <NumericUpDown x:Name="LarguraBox" Minimum="1" Maximum="1024" Width="100" FormatString="0" />
+                <NumericUpDown x:Name="AlturaBox" Minimum="1" Maximum="256" Width="100" FormatString="0" />
+              </StackPanel>
+              <Button x:Name="TamanhoBotao" Classes="acao" Content="Mudar o tamanho" Click="OnTamanhoClick" />
+              <TextBlock Text="Tileset (assets/blocos)" Classes="dica" />
+              <ComboBox x:Name="TilesetBox" HorizontalAlignment="Stretch" SelectionChanged="OnTilesetMudou" />
+              <TextBlock Text="Navinha: rolagem (16 = 1 pixel por quadro)" Classes="dica" />
+              <NumericUpDown x:Name="RolagemBox" Minimum="0" Maximum="128" FormatString="0" LostFocus="OnPropriedadeFase" />
+              <TextBlock Text="As camadas (a de cima é desenhada primeiro)" FontWeight="Bold" />
+              <ListBox x:Name="CamadasLista" Height="90" SelectionChanged="OnCamadaEscolhida" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="NovaCamadaBotao" Classes="acao" Content="+ Camada" Click="OnNovaCamadaClick" />
+                <Button x:Name="ApagarCamadaBotao" Classes="acao" Content="✖" Click="OnApagarCamadaClick" />
+              </StackPanel>
+              <TextBlock Text="Paralaxe da camada (% da câmera; 100 = o chão)" Classes="dica" />
+              <NumericUpDown x:Name="ParalaxeBox" Minimum="0" Maximum="400" FormatString="0" LostFocus="OnPropriedadeCamada" />
+              <CheckBox x:Name="ColideBox" Content="Os blocos dela seguram o jogador" Click="OnPropriedadeCamada" />
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{tm:C 11111B}">
+            <Image x:Name="MapaImagem" Stretch="Fill" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   RenderOptions.BitmapInterpolationMode="None"
+                   PointerPressed="OnMapaApertou" PointerMoved="OnMapaMoveu" PointerReleased="OnMapaSoltou" />
+          </ScrollViewer>
+          <ScrollViewer Grid.Column="2">
+            <StackPanel Spacing="6" Margin="6,0,0,0">
+              <TextBlock Text="A ferramenta" FontWeight="Bold" />
+              <RadioButton x:Name="FerrPintar" GroupName="ferr" Content="🖌 Pintar o bloco (botão direito apaga)" IsChecked="True" />
+              <RadioButton x:Name="FerrEncher" GroupName="ferr" Content="▭ Encher um retângulo (arraste)" />
+              <RadioButton x:Name="FerrObjeto" GroupName="ferr" Content="🧍 Pôr objeto (botão direito tira)" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="DesfazerBotao" Classes="acao" Content="↶ Desfazer" Click="OnDesfazerClick" />
+                <CheckBox x:Name="GradeBox" Content="Grade" IsChecked="True" Click="OnGradeClick" />
+                <ComboBox x:Name="ZoomBox" SelectedIndex="1" SelectionChanged="OnZoomMudou">
+                  <ComboBoxItem Content="1x" />
+                  <ComboBoxItem Content="2x" />
+                  <ComboBoxItem Content="3x" />
+                </ComboBox>
+              </StackPanel>
+              <TextBlock Text="O bloco (clique no tileset)" FontWeight="Bold" />
+              <TextBlock x:Name="BlocoText" Classes="dica" />
+              <Image x:Name="TilesetImagem" Stretch="None" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="None" PointerPressed="OnTilesetClick" />
+              <TextBlock Text="O objeto" FontWeight="Bold" />
+              <ComboBox x:Name="TipoObjetoBox" SelectedIndex="1" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="jogador" />
+                <ComboBoxItem Content="inimigo" />
+                <ComboBoxItem Content="item" />
+                <ComboBoxItem Content="saida" />
+                <ComboBoxItem Content="rival" />
+              </ComboBox>
+              <ComboBox x:Name="SpriteObjetoBox" HorizontalAlignment="Stretch" />
+              <TextBlock Text="Navinha: 0 reto, 1 em onda, 2 gerador. Inimigo: a vida (golpes)." Classes="dica" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <NumericUpDown x:Name="ComportBox" Minimum="0" Maximum="2" Value="0" Width="110" FormatString="0" />
+                <NumericUpDown x:Name="VidaBox" Minimum="0" Maximum="255" Value="0" Width="110" FormatString="0" />
+              </StackPanel>
+              <TextBlock x:Name="CursorText" Classes="dica" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="AbaSprites" Header="🧍 Sprites">
+        <Grid ColumnDefinitions="220,*,300">
+          <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,6,0">
+            <TextBlock Text="Os sprites (assets/sprites)" FontWeight="Bold" />
+            <ListBox x:Name="SpritesLista" Height="260" SelectionChanged="OnSpriteEscolhido" />
+            <Button x:Name="ImportarQuadrosBotao" Classes="acao" Content="📥 Quadros (PNG) para um sprite novo..." Click="OnImportarQuadrosClick" />
+            <TextBlock Classes="dica" Text="Os quadros vão em ordem de nome. Para fazer pixel art de uma arte qualquer: ps1cli sprite projeto (a skill sprites-2d)." />
+            <TextBlock x:Name="AtlasText" Classes="dica" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="QuadroAntesBotao" Classes="acao" Content="◀" Click="OnQuadroAntesClick" />
+              <TextBlock x:Name="QuadroText" VerticalAlignment="Center" />
+              <Button x:Name="QuadroDepoisBotao" Classes="acao" Content="▶" Click="OnQuadroDepoisClick" />
+              <TextBlock Classes="dica" VerticalAlignment="Center" Text="verde = corpo (onde apanha), vermelho = golpe (onde bate), amarelo = o pé" />
+            </StackPanel>
+            <Image x:Name="QuadroImagem" Stretch="None" HorizontalAlignment="Left" />
+            <TextBlock Text="A animação tocando" FontWeight="Bold" />
+            <Image x:Name="AnimImagem" Stretch="None" HorizontalAlignment="Left" />
+          </StackPanel>
+          <ScrollViewer Grid.Column="2">
+            <StackPanel Spacing="6" Margin="6,0,0,0">
+              <TextBlock Text="A âncora (o pé), em pixels do quadro; vazio = embaixo no meio" Classes="dica" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBox x:Name="AncoraXBox" Width="70" />
+                <TextBox x:Name="AncoraYBox" Width="70" />
+              </StackPanel>
+              <TextBlock Text="As animações" FontWeight="Bold" />
+              <TextBlock Classes="dica" Text="Nomes que a engine usa: parado, andar, pular, ataque, chute, dano." />
+              <ListBox x:Name="AnimacoesLista" Height="120" SelectionChanged="OnAnimEscolhida" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBox x:Name="AnimNomeBox" Width="90" Watermark="nome" />
+                <NumericUpDown x:Name="AnimIniBox" Minimum="0" Maximum="255" Width="95" FormatString="0" />
+                <NumericUpDown x:Name="AnimNBox" Minimum="1" Maximum="255" Width="95" FormatString="0" Value="1" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <NumericUpDown x:Name="AnimFpsBox" Minimum="1" Maximum="60" Width="95" FormatString="0" Value="8" />
+                <CheckBox x:Name="AnimLacoBox" Content="repete" IsChecked="True" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="AnimGravarBotao" Classes="acao" Content="+ / ✎ Animação" Click="OnAnimGravarClick" />
+                <Button x:Name="AnimApagarBotao" Classes="acao" Content="✖" Click="OnAnimApagarClick" />
+              </StackPanel>
+              <TextBlock Text="As caixas deste quadro (relativas ao pé; y para baixo)" FontWeight="Bold" />
+              <ListBox x:Name="CaixasLista" Height="100" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox x:Name="CaixaTipoBox" SelectedIndex="0" Width="90">
+                  <ComboBoxItem Content="corpo" />
+                  <ComboBoxItem Content="golpe" />
+                </ComboBox>
+                <TextBox x:Name="CaixaBox" Width="150" Watermark="x y largura altura" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="CaixaAdicionarBotao" Classes="acao" Content="+ Caixa" Click="OnCaixaAdicionarClick" />
+                <Button x:Name="CaixaApagarBotao" Classes="acao" Content="✖" Click="OnCaixaApagarClick" />
+                <Button x:Name="CaixaTodosBotao" Classes="acao" Content="Corpo em todos" Click="OnCaixaTodosClick" ToolTip.Tip="A caixa de corpo digitada em todos os quadros" />
+              </StackPanel>
+              <Button x:Name="SalvarSpriteBotao" Classes="acao" Content="💾 Gravar o sprite.json" Click="OnSalvarSpriteClick" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem x:Name="AbaLuta2d" Header="🥊 Luta 2D (PS1)">
+        <ScrollViewer>
+          <StackPanel Spacing="10" Margin="8" MaxWidth="560" HorizontalAlignment="Left">
+            <TextBlock Text="Editor de Frame Data — Motor 2D Nativo PS1 (g_Motor2DMoves[3])" FontSize="15" FontWeight="Bold" />
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Ajuste os quadros (60 Hz), dano, knockback, stun e hitbox de cada um dos 3 golpes do modo Luta 2D ('modo_2d 2')." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Golpe:" VerticalAlignment="Center" />
+              <ComboBox x:Name="LutaGolpeBox" Width="260" SelectedIndex="0" SelectionChanged="OnLutaGolpeMudou">
+                <ComboBoxItem Content="0: Golpe Leve (Quadrado)" />
+                <ComboBoxItem Content="1: Golpe Forte (Triângulo)" />
+                <ComboBoxItem Content="2: Especial / Super (Círculo)" />
+              </ComboBox>
+            </StackPanel>
+            <Grid ColumnDefinitions="150,140,150,140" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+              <TextBlock Text="Startup (quadros):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1" x:Name="LutaStartupBox" Minimum="1" Maximum="60" FormatString="0" Margin="4" />
+              <TextBlock Grid.Column="2" Text="Active (quadros):" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <NumericUpDown Grid.Column="3" x:Name="LutaActiveBox" Minimum="1" Maximum="60" FormatString="0" Margin="4" />
+
+              <TextBlock Grid.Row="1" Text="Recovery (quadros):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="LutaRecoveryBox" Minimum="1" Maximum="90" FormatString="0" Margin="4" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Text="Dano:" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <NumericUpDown Grid.Row="1" Grid.Column="3" x:Name="LutaDamageBox" Minimum="1" Maximum="100" FormatString="0" Margin="4" />
+
+              <TextBlock Grid.Row="2" Text="Chip (na defesa):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="LutaChipBox" Minimum="0" Maximum="50" FormatString="0" Margin="4" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Text="Hitstun (quadros):" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <NumericUpDown Grid.Row="2" Grid.Column="3" x:Name="LutaStunBox" Minimum="1" Maximum="90" FormatString="0" Margin="4" />
+
+              <TextBlock Grid.Row="3" Text="Knockback (px):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="3" Grid.Column="1" x:Name="LutaKnockBox" Minimum="0" Maximum="40" FormatString="0" Margin="4" />
+              <TextBlock Grid.Row="3" Grid.Column="2" Text="Hitbox dX (px):" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <NumericUpDown Grid.Row="3" Grid.Column="3" x:Name="LutaHitDxBox" Minimum="-80" Maximum="120" FormatString="0" Margin="4" />
+
+              <TextBlock Grid.Row="4" Text="Hitbox dY (px):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="4" Grid.Column="1" x:Name="LutaHitDyBox" Minimum="-100" Maximum="40" FormatString="0" Margin="4" />
+              <TextBlock Grid.Row="4" Grid.Column="2" Text="Hitbox Largura:" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <NumericUpDown Grid.Row="4" Grid.Column="3" x:Name="LutaHitWBox" Minimum="4" Maximum="120" FormatString="0" Margin="4" />
+
+              <TextBlock Grid.Row="5" Text="Hitbox Altura:" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="5" Grid.Column="1" x:Name="LutaHitHBox" Minimum="4" Maximum="100" FormatString="0" Margin="4" />
+            </Grid>
+            <TextBlock x:Name="LutaResumoText" Classes="dica" />
+            <Button x:Name="LutaSalvarBotao" Classes="acao" Content="💾 Aplicar Golpe e Exportar Motor 2D PS1" Click="OnLutaSalvarClick" HorizontalAlignment="Left" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="AbaSaida" Header="📜 Build">
+        <TextBox x:Name="SaidaBox" IsReadOnly="True" AcceptsReturn="True" FontFamily="{StaticResource FonteMono}" FontSize="11" TextWrapping="Wrap" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

@@ -1,0 +1,2300 @@
+; Microprograma da VU1 da engine de PS2 (código próprio). Montado pelo dvp-as do ps2dev.
+;
+; Cada lote chega pela VIF1 no buffer atual (TOP, com buffer duplo) assim, em qwords a partir de TOP:
+;   0        cabeçalho: x = n (vértices, múltiplo de 3), y = p (qwords do prefixo GIF)
+;   1..4     a matriz local -> tela (as 4 linhas do MATRIX do libmath3d: saída = x*L0 + y*L1 + z*L2 + w*L3)
+;   5        escala da tela (2048, -2048, 2^26, dS)
+;   6        deslocamento da tela (2048, 2048, 2^26, dT)
+;            dS, dT: a textura que corre (ROLAUV, 30/11), somados ao S, T antes do Q nas entradas Tex, TexLuz e TexCel
+;            (o cenário parado; skin, morph, casco e o recorte da VU1 não somam); 0 = sem mudança
+;   7..      o prefixo GIF (p qwords: um pacote A+D com EOP = 0, por exemplo a textura TEX0); pode ser vazio
+;   7+p      a GIFTAG dos triângulos (EOP = 1, PRE com o PRIM, NLOOP = n, PACKED)
+;   8+p..    n posições (x, y, z, 1 em float)
+;   ..       n cores (R, G, B, A inteiros de 32 bits, como o RGBAQ PACKED quer)
+;   ..       só na entrada com textura: n S, T (float; z e w não usados)
+; A saída vai logo depois das entradas: o prefixo, a GIFTAG e, por vértice, [ST,] RGBAQ e XYZ2; no fim, XGKICK.
+;
+; As contas por vértice: c = M * v; Q = 1 / c.w; tela = c.xyz * Q * escala + deslocamento; FTOI4 (12.4 no X e no Y;
+; no Z, 2^26 * 16 = 2^30 por unidade, o mesmo do recorte do EE). O CLIPW guarda se o vértice saiu do volume; se
+; algum dos 3 últimos saiu, o bit ADC do XYZ2 fica ligado e o GS não desenha o triângulo que esse vértice fecharia
+; (o EE só manda para cá objetos que estão inteiros dentro da tela; isto é a rede de segurança).
+; Com textura: ST = (S * Q, T * Q, Q), antes do RGBAQ (o Q do RGBAQ PACKED vem do ST).
+;
+; VU1Motor_Skin (o personagem com esqueleto; as diretrizes de hardware do projeto: o skin na VU1, até 2 ossos por
+; vértice, a paleta de ossos fixa na memória da VU1):
+;   o mapa da memória de dados (1024 qwords; P10: o mesmo do vu1.h, que confere na compilação, e o gate ps2 confere os
+;   números escritos aqui, porque o dvp-as não tem pré-processador): 0..447 e 448..895 o buffer duplo, 896..1015 a
+;   paleta (VU1_PALETA, 30 ossos), 1016..1019 a matriz de luz e 1020 o teto da cor (VU1_LUZ), 1021 as faixas do
+;   cel-shading (VU1_CEL), 1022..1023 livres;
+;   a paleta: 30 ossos de 4 qwords nos endereços 896..1015 (fora do buffer duplo, que usa 0..447 e 448..895), as 4
+;   colunas de cada osso já com o giro do corpo: osso * v = C0*x + C1*y + C2*z + C3; o EE manda a paleta uma vez por
+;   quadro, antes dos lotes do personagem;
+;   o lote: o mesmo cabeçalho, matriz, escala, deslocamento, prefixo e GIFTAG da entrada com textura; depois n posições,
+;   n cores, n S,T e n qwords de skin: x = o endereço do 1º osso (896 + 4*i), y = o do 2º, z = o peso do 1º, w = o do
+;   2º (z + w = 1; com 1 osso, w = 0 e y = x);
+;   por vértice: p = (osso0 * v) * peso0 + (osso1 * v) * peso1, e depois o mesmo da entrada com textura.
+;   Um vértice custa ~2 x 4 MADD a mais que a entrada com textura; o EE não faz conta nenhuma do skin.
+
+;
+; As entradas com luz (VU1Motor_CorLuz, VU1Motor_TexLuz e VU1Motor_SkinLuz): as mesmas três, com mais uma região de
+; entrada no fim, a normal de cada vértice (x, y, z; w não usado). A luz fica na área fixa do fim da memória, depois da
+; paleta de 30 ossos (896..1015): 1016..1019 = as 4 colunas da matriz de luz (as 3 luzes direcionais e a ambiente já
+; somadas em harmônicos esféricos de 1ª ordem pelo EE, luz.c), 1020 = o teto da cor (255, 255, 255). Por vértice:
+; L = max(0, C0*nx + C1*ny + C2*nz + C3) (4 FMAC, durante o DIV do Q) e cor = min(cor * L, 255). No skin, a normal
+; passa pela rotação dos mesmos 2 ossos com os mesmos pesos.
+; O Half-Lambert (P12, opcional; luz.h): o z do 1º qword do lote diz quantos qwords de luz vêm logo depois do
+; deslocamento (0 = o SH de sempre; 8 = o Half-Lambert em 7..14, e o prefixo começa em 15). Com 8, as mesmas três
+; entradas desviam, depois da GIFTAG, para o laço HL delas (corhl, texhl, skinhl): h = 0,5 * n.d + 0,5 pelas 4 colunas
+; do lote no lugar da matriz SH, h², e L = c0*h0² + c1*h1² + c2*h2² + amb (5 FMAC a mais por vértice). A área fixa da
+; luz não muda; o lote com o Half-Lambert só fica 8 qwords menor.
+
+;
+; VU1Motor_Particula (as partículas, particulas.c): cada partícula entra com 2 qwords (x, y, z, tamanho em metros; a cor
+; R, G, B, A em inteiros) e sai como um SPRITE (2 vértices de UV, RGBAQ e XYZ2: os cantos de cima e de baixo). O
+; cabeçalho tem 2 qwords a mais: 7 = (sx, sy, metade máxima, -1e6), onde a metade do lado na tela = tamanho * (sx, sy) / w
+; (no máximo a metade máxima, para a partícula colada na câmera não estourar a área do GS); 8 = o UV do canto de baixo
+; (inteiros 14.4). O prefixo começa em 9. O centro fora do volume (CLIPW) liga o ADC: a partícula não é desenhada. O
+; CLIPW compara com |w|: para a partícula atrás da câmera (w < 0) falhar também, o x testado é max(|x|, -1e6 * w).
+; (Nunca a metade de cima e a de baixo escrevendo o mesmo VF na mesma instrução: o hardware descarta a de baixo.)
+
+;
+; A blindagem do recorte (item 9 da fila, o teste de números extremos): o CLIPW compara x, y, z com |w|, então um vértice
+; com w = 0, w minúsculo ou atrás da câmera com x, y pequenos passaria como "dentro" e o GS receberia coordenadas
+; infinitas. Em todas as entradas de triângulos o vetor testado é (max(|x|, -1e6 * w), max(|y|, 1e-30), |z|): com w <= 0
+; ou w < 1e-30 ele sempre cai fora e o ADC apaga o triângulo. Para os vértices de verdade (w > 1e-30) dá o mesmo de antes.
+
+;
+; VU1Motor_Agua (a água com ondas, agua.c; item 13 da fila, 8.4b): nenhum vértice vem do EE. O cabeçalho tem 4 qwords a
+; mais: 7 = a grade (x0, z0, dx, dz), 8 = a onda (kx, kz, A/2, hk), 9 = o tempo (t, t2 + pi/2), 10 = a cor base (floats,
+; o w é o alfa); o prefixo começa em 11. Cada lote é uma fileira da grade em faixa (TRISTRIP): n vértices, em pares (z0 e
+; z0 + dz) andando dx em x. A altura y = A/2 * (sen(kx x + t) + sen(kz z + t2 + pi/2)), com o argumento reduzido a
+; [-pi, pi] e o seno pela série de Taylor de 4 termos; a cor = a base + y * hk.
+
+;
+; VU1Motor_Reflexo (o reflexo, reflexo.c; item 15 da fila, 5.3): o mapa de esfera. O cabeçalho tem 5 qwords a mais:
+; 7..9 = as 3 primeiras linhas da world_view (a normal na câmera = nx*L0 + ny*L1 + nz*L2), 10 = a escala do S,T
+; (0,5, -0,5) e 11 = o deslocamento (0,5, 0,5); o prefixo começa em 12. Entram n posições, n cores e n normais; sai, por
+; vértice, ST = (S * Q, T * Q, Q), RGBAQ e XYZ2, com S,T = normal na câmera * escala + deslocamento (o ACC começa com o
+; deslocamento e o MADD soma a normal vezes a escala). O desenho é a 2ª passada por cima do objeto (somada pelo ALPHA).
+
+;
+; VU1Motor_Recorte (o recorte na VU1, item 24 da fila; a opção RECORTE=vu1 do make): para os objetos que cruzam a borda
+; do volume (nesta engine, a faixa inteira do GS, ±2048 em volta do centro; na prática, o que cruza o plano próximo). As
+; entradas vêm intercaladas (STCYCL CL = 4, WL = 1): por vértice, a posição, a cor, o S/T e a normal. O cabeçalho:
+; 7..11 = os 5 planos (d = plano . clip >= 0 do lado de dentro: o próximo e os 4 lados da faixa do GS, x e y a 0,99 de w,
+; para o X de 12.4 não estourar os 16 bits do XYZ2), 12 = (1e20, -1, 0, 0); o prefixo começa em 13. Por triângulo: (1) os
+; 3 vértices transformados e iluminados no polígono A (rascunho S+9); (2) o Sutherland-Hodgman: cada plano corta o
+; polígono A para o B (S+33) e eles trocam de lugar (até 8 vértices; com menos de 3, o triângulo some); em cada aresta, o
+; vértice de dentro entra e, se um lado está dentro e o outro fora, entra o ponto do plano (a posição, a cor e o S/T
+; interpolados por t = dA / (dA - dB)); (3) o leque do polígono para a saída. O sinal de d vira inteiro (x 1e20, entre -1
+; e 1, FTOI0, MTIR) para o IBLTZ. S+57 guarda o TOP. No fim, o NLOOP da GIFTAG recebe os vértices emitidos (com o EOP).
+
+;
+; A tabela de entradas (DT-103, 2026-10-17): o microprograma começa com uma tabela de dados que a VU1 nunca executa:
+; a palavra "VUT1" (0x31545556), o número de entradas e, para cada entrada, o endereço dela em instruções de 64 bits
+; (a ordem é a do enum VU1E_* do vu1.h). O EE lê a tabela ao carregar e ao recarregar um microprograma novo pela rede
+; (Vu1_Recarregar): assim o código pode mudar de lugar sem a engine pular para o meio dele.
+;
+; VU1Motor_Morph (o morph pela VU1, DT-102, 2026-10-17): a entrada com skin e luz com o morph antes do skin: a posição
+; de ligação vira base + peso0 * delta0 + peso1 * delta1 (os 2 alvos de morph ativos) e só depois passa pelos 2 ossos.
+; O cabeçalho: x = n, y = p, z = peso0 e w = peso1 (em float). Entram n posições, n cores, n S,T, n qwords de skin, n
+; normais e 2n deltas intercalados (delta0 e delta1 de cada vértice; zeros num alvo que não existe); sai, por vértice, ST,
+; RGBAQ e XYZ2: 10 + 7n + 3n <= 448 (42 vértices por lote). A normal não muda com o morph (só a posição). No laço, os
+; registradores que a entrada com skin e luz só usa antes dele: o VI04 anda nos deltas, o VF07 guarda os pesos e o VF13 e
+; o VF11 (escritos só no fim do vértice) recebem os deltas.
+;
+;
+; VU1Motor_CorCel, VU1Motor_TexCel e VU1Motor_SkinCel (o cel-shading, item 55 E1): as três entradas com luz, iguais, com
+; a luz em faixas: em 1021 fica (k, 1/k, 0,5, 0) (k = o número de faixas, vu1.c) e, depois do max(0, L), L = int(L * k +
+; 0,5) / k (o FTOI0 trunca: com L >= 0 é o arredondamento). O VF07 (que o laço das entradas com luz não usa) guarda a
+; constante. Geradas a partir das entradas com luz (o mesmo código e mais 6 instruções).
+;
+; VU1Motor_TesteTpc e VU1Motor_Laco (o autoteste VU1TPC, DT-101): a primeira para pelo bit E logo na 2ª instrução (o
+; TPC fica na 4ª: o E, o espaço do atraso e a parada); a segunda roda 16 x 32767 voltas para o EE pará-la no meio pelo
+; Force Break (o FB1 do FBRST) e ler onde ela estava.
+
+		.vu
+		.align 4
+		.global	VU1Motor_Inicio
+		.global	VU1Motor_Cor
+		.global	VU1Motor_Tex
+		.global	VU1Motor_Skin
+		.global	VU1Motor_CorLuz
+		.global	VU1Motor_TexLuz
+		.global	VU1Motor_SkinLuz
+		.global	VU1Motor_Particula
+		.global	VU1Motor_Agua
+		.global	VU1Motor_Reflexo
+		.global	VU1Motor_Recorte
+		.global	VU1Motor_Morph
+		.global	VU1Motor_CorCel
+		.global	VU1Motor_TexCel
+		.global	VU1Motor_SkinCel
+		.global	VU1Motor_SkinCasco
+		.global	VU1Motor_SkinRecorte
+		.global	VU1Motor_Skin4Luz
+		.global	VU1Motor_Folhagem
+		.global	VU1Motor_TesteTpc
+		.global	VU1Motor_Laco
+		.global	VU1Motor_Fim
+
+VU1Motor_Inicio:
+		.word	0x31545556, 20
+		.word	(VU1Motor_Cor - VU1Motor_Inicio) / 8, (VU1Motor_Tex - VU1Motor_Inicio) / 8, (VU1Motor_Skin - VU1Motor_Inicio) / 8, (VU1Motor_CorLuz - VU1Motor_Inicio) / 8
+		.word	(VU1Motor_TexLuz - VU1Motor_Inicio) / 8, (VU1Motor_SkinLuz - VU1Motor_Inicio) / 8, (VU1Motor_Particula - VU1Motor_Inicio) / 8, (VU1Motor_Agua - VU1Motor_Inicio) / 8
+		.word	(VU1Motor_Reflexo - VU1Motor_Inicio) / 8, (VU1Motor_Recorte - VU1Motor_Inicio) / 8, (VU1Motor_TesteTpc - VU1Motor_Inicio) / 8, (VU1Motor_Laco - VU1Motor_Inicio) / 8
+		.word	(VU1Motor_Morph - VU1Motor_Inicio) / 8, (VU1Motor_CorCel - VU1Motor_Inicio) / 8, (VU1Motor_TexCel - VU1Motor_Inicio) / 8, (VU1Motor_SkinCel - VU1Motor_Inicio) / 8
+		.word	(VU1Motor_SkinCasco - VU1Motor_Inicio) / 8, (VU1Motor_SkinRecorte - VU1Motor_Inicio) / 8, (VU1Motor_Skin4Luz - VU1Motor_Inicio) / 8, (VU1Motor_Folhagem - VU1Motor_Inicio) / 8
+		.align 4
+VU1Motor_Cor:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI06,VI11,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,cor_tag
+		NOP				NOP
+cor_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,cor_prefixo
+		NOP				NOP
+cor_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+cor_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF09,0(VI06)
+		NOP				sq.xyz		VF11,1(VI06)
+		NOP				isw.w		VI01,1(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI06,VI06,2
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,cor_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+
+VU1Motor_Tex:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI06,VI12,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,tex_tag
+		NOP				NOP
+tex_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,tex_prefixo
+		NOP				NOP
+tex_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		addw.x		VF24,VF00,VF05w	NOP
+		addw.y		VF24,VF00,VF06w	NOP
+tex_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		add.xy		VF12,VF12,VF24	loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,tex_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_Skin:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI06,VI13,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,skin_tag
+		NOP				NOP
+skin_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,skin_prefixo
+		NOP				NOP
+skin_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+skin_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,skin_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_CorLuz:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				ilw.z		VI14,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI04,VI04,VI14
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI06,VI12,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,corluz_tag
+		NOP				NOP
+corluz_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,corluz_prefixo
+		NOP				NOP
+corluz_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibeq		VI14,VI00,corluz_laco
+		NOP				NOP
+		NOP				bal		VI15,luzhl_carregar
+		NOP				NOP
+corluz_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF29,0(VI12)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	ibne		VI14,VI00,corluz_hl
+		NOP				NOP
+corluz_volta:
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF30,1020(VI00)
+		mini.xyz	VF31,VF31,VF30	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF09,0(VI06)
+		NOP				sq.xyz		VF11,1(VI06)
+		NOP				isw.w		VI01,1(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI06,VI06,2
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,corluz_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; P12 e DT-479: o Half-Lambert (o z do cabeçalho = 8: os 8 qwords da luz em 7..14, luz.h). A entrada chama o
+; luzhl_carregar, que põe as direções e o 0,5 no lugar da matriz SH (VF17, VF18, VF19, VF28: h = 0,5 * n.d + 0,5, a luz i
+; na componente i) e as cores e a ambiente em VF20..VF23; o laço é o mesmo do SH (os 4 FMAC dão o h) e, com o z, desvia
+; para os 5 FMAC daqui: h², L = c0*h0² + c1*h1² + c2*h2² + amb, e volta.
+corluz_hl:
+		mul.xyz		VF31,VF31,VF31	NOP
+		mulax		ACC,VF20,VF31x	NOP
+		madday		ACC,VF21,VF31y	NOP
+		maddaz		ACC,VF22,VF31z	NOP
+		maddw		VF31,VF23,VF00w	b		corluz_volta
+		NOP				NOP
+VU1Motor_TexLuz:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				ilw.z		VI14,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI04,VI04,VI14
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI06,VI13,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,texluz_tag
+		NOP				NOP
+texluz_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,texluz_prefixo
+		NOP				NOP
+texluz_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		addw.x		VF24,VF00,VF05w	NOP
+		addw.y		VF24,VF00,VF06w	NOP
+		NOP				ibeq		VI14,VI00,texluz_laco
+		NOP				NOP
+		NOP				bal		VI15,luzhl_carregar
+		NOP				NOP
+texluz_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF29,0(VI13)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		add.xy		VF12,VF12,VF24	loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	ibne		VI14,VI00,texluz_hl
+		NOP				NOP
+texluz_volta:
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF30,1020(VI00)
+		mini.xyz	VF31,VF31,VF30	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,texluz_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; P12 e DT-479: o Half-Lambert da TexLuz (o mesmo da CorLuz)
+texluz_hl:
+		mul.xyz		VF31,VF31,VF31	NOP
+		mulax		ACC,VF20,VF31x	NOP
+		madday		ACC,VF21,VF31y	NOP
+		maddaz		ACC,VF22,VF31z	NOP
+		maddw		VF31,VF23,VF00w	b		texluz_volta
+		NOP				NOP
+; I2 (28/11/2026): a Skin4Luz entra pela SkinLuz com o VI01 = 1 (a SkinLuz põe 0). O skin2 (os ossos 2 e 3, no formato
+; do skin) vem depois das normais; no laço, o VI04 diz se soma os ossos 2 e 3 (skin4_extra) antes do fim comum.
+VU1Motor_Skin4Luz:
+		NOP				xtop		VI02
+		NOP				b		skinluz_comum
+		NOP				iaddiu		VI01,VI00,1
+VU1Motor_SkinLuz:
+		NOP				xtop		VI02
+		NOP				iaddiu		VI01,VI00,0
+skinluz_comum:
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				ilw.z		VI14,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI04,VI04,VI14
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI07,VI13,VI03
+		NOP				iadd		VI06,VI07,VI03
+		NOP				iadd		VI15,VI06,VI00
+		NOP				ibeq		VI01,VI00,skinluz_2
+		NOP				NOP
+		NOP				iadd		VI06,VI06,VI03
+skinluz_2:
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,skinluz_tag
+		NOP				NOP
+skinluz_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,skinluz_prefixo
+		NOP				NOP
+skinluz_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI14,VI00,skinhl_ini
+		NOP				iadd		VI09,VI15,VI00
+		NOP				iadd		VI04,VI01,VI00
+skinluz_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF29,0(VI07)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF20,VF29x	NOP
+		madday		ACC,VF21,VF29y	NOP
+		maddz.xyz	VF14,VF22,VF29z	NOP
+		mulax		ACC,VF24,VF29x	NOP
+		madday		ACC,VF25,VF29y	NOP
+		maddz.xyz	VF15,VF26,VF29z	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF29,VF15,VF30w	ibne		VI04,VI00,skin4_extra
+		NOP				NOP
+skinluz_cauda:
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF15,1020(VI00)
+		mini.xyz	VF31,VF31,VF15	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI07,VI07,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,skinluz_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; I2: os ossos 2 e 3 da Skin4Luz (o skin2 no VI09: x, y os endereços, z, w os pesos), somados à posição (VF16) e à normal
+; (VF29) dos ossos 0 e 1; a normal de entrada relida no VF13 (o VI07 só anda no fim comum). Volta ao fim da SkinLuz.
+skin4_extra:
+		NOP				ilw.x		VI01,0(VI09)
+		NOP				ilw.y		VI10,0(VI09)
+		NOP				lq		VF13,0(VI07)
+		NOP				lq		VF07,0(VI09)
+		NOP				lq		VF20,0(VI01)
+		NOP				lq		VF21,1(VI01)
+		NOP				lq		VF22,2(VI01)
+		NOP				lq		VF23,3(VI01)
+		NOP				lq		VF24,0(VI10)
+		NOP				lq		VF25,1(VI10)
+		NOP				lq		VF26,2(VI10)
+		NOP				lq		VF27,3(VI10)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulax		ACC,VF20,VF13x	NOP
+		madday		ACC,VF21,VF13y	NOP
+		maddz.xyz	VF11,VF22,VF13z	NOP
+		mulax		ACC,VF24,VF13x	NOP
+		madday		ACC,VF25,VF13y	NOP
+		maddz.xyz	VF31,VF26,VF13z	NOP
+		adda.xyz	ACC,VF16,VF00	NOP
+		maddaz.xyz	ACC,VF14,VF07z	NOP
+		maddw.xyz	VF16,VF15,VF07w	NOP
+		adda.xyz	ACC,VF29,VF00	NOP
+		maddaz.xyz	ACC,VF11,VF07z	NOP
+		maddw.xyz	VF29,VF31,VF07w	b		skinluz_cauda
+		NOP				iaddiu		VI09,VI09,1
+; P12: o Half-Lambert da SkinLuz. VF20..VF23 são os ossos no começo do vértice: as cores e a ambiente voltam do
+; cabeçalho a cada vértice, nas 4 instruções da matriz da tela (depois da última leitura dos ossos, na metade de baixo
+; que estava livre: sem instrução a mais).
+skinhl_ini:
+		NOP				lq		VF17,7(VI02)
+		NOP				lq		VF18,8(VI02)
+		NOP				lq		VF19,9(VI02)
+		NOP				lq		VF28,10(VI02)
+skinhl_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF29,0(VI07)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF20,VF29x	NOP
+		madday		ACC,VF21,VF29y	NOP
+		maddz.xyz	VF14,VF22,VF29z	NOP
+		mulax		ACC,VF24,VF29x	NOP
+		madday		ACC,VF25,VF29y	NOP
+		maddz.xyz	VF15,VF26,VF29z	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF29,VF15,VF30w	NOP
+		mulax		ACC,VF01,VF16x	lq		VF20,11(VI02)
+		madday		ACC,VF02,VF16y	lq		VF21,12(VI02)
+		maddaz		ACC,VF03,VF16z	lq		VF22,13(VI02)
+		maddw		VF10,VF04,VF16w	lq		VF23,14(VI02)
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		mul.xyz		VF31,VF31,VF31	NOP
+		mulax		ACC,VF20,VF31x	NOP
+		madday		ACC,VF21,VF31y	NOP
+		maddaz		ACC,VF22,VF31z	NOP
+		maddw		VF31,VF23,VF00w	NOP
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF15,1020(VI00)
+		mini.xyz	VF31,VF31,VF15	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI07,VI07,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,skinhl_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_Particula:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF07,7(VI02)
+		NOP				lq		VF17,8(VI02)
+		NOP				iaddiu		VI04,VI02,9
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI06,VI11,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,part_tag
+		NOP				NOP
+part_prefixo:
+		NOP				lqi		VF15,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF15,(VI06++)
+		NOP				ibne		VI09,VI00,part_prefixo
+		NOP				NOP
+part_tag:
+		NOP				lq		VF15,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF15,(VI06++)
+part_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF00w	NOP
+		abs.x		VF16,VF10	NOP
+		add.yz		VF16,VF10,VF00	NOP
+		mulw.w		VF18,VF07,VF10w	NOP
+		maxw.x		VF16,VF16,VF18w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulw.xy		VF12,VF07,VF08w	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF12,VF12,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		miniz.xy	VF12,VF12,VF07z	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		add.xyz		VF13,VF10,VF00	NOP
+		add.xyz		VF14,VF10,VF00	NOP
+		sub.xy		VF13,VF13,VF12	NOP
+		add.xy		VF14,VF14,VF12	NOP
+		ftoi4.xyz	VF13,VF13	NOP
+		ftoi4.xyz	VF14,VF14	NOP
+		NOP				fcand		VI01,63
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF00,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF13,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				sq		VF17,3(VI06)
+		NOP				sq		VF09,4(VI06)
+		NOP				sq.xyz		VF14,5(VI06)
+		NOP				isw.w		VI01,5(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI06,VI06,6
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,part_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_Agua:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF07,7(VI02)
+		NOP				lq		VF24,8(VI02)
+		NOP				lq		VF25,9(VI02)
+		NOP				lq		VF09,10(VI02)
+		NOP				iaddiu		VI04,VI02,11
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI06,VI10,0
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,agua_tag
+		NOP				NOP
+agua_prefixo:
+		NOP				lqi		VF15,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF15,(VI06++)
+		NOP				ibne		VI09,VI00,agua_prefixo
+		NOP				NOP
+agua_tag:
+		NOP				lq		VF15,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF15,(VI06++)
+		addx.x		VF20,VF00,VF07x	NOP
+		NOP				iaddiu		VI05,VI03,0
+agua_laco:
+		addx.x		VF21,VF00,VF20x	NOP
+		addy.y		VF21,VF00,VF07y	NOP
+		mul.xy		VF22,VF21,VF24	NOP
+		add.xy		VF22,VF22,VF25	NOP
+		NOP				loi		0.15915494
+		muli.xy		VF26,VF22,I	NOP
+		NOP				loi		1024.5
+		addi.xy		VF27,VF26,I	NOP
+		ftoi0.xy	VF27,VF27	NOP
+		itof0.xy	VF27,VF27	NOP
+		NOP				loi		1024.0
+		subi.xy		VF27,VF27,I	NOP
+		sub.xy		VF26,VF26,VF27	NOP
+		NOP				loi		6.2831853
+		muli.xy		VF26,VF26,I	NOP
+		mul.xy		VF27,VF26,VF26	NOP
+		NOP				loi		-0.00019841270
+		muli.xy		VF28,VF27,I	NOP
+		NOP				loi		0.0083333333
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF27	NOP
+		NOP				loi		-0.16666667
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF27	NOP
+		NOP				loi		1.0
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF26	NOP
+		addy.x		VF29,VF28,VF28y	NOP
+		mulz.x		VF29,VF29,VF24z	NOP
+		mulw.x		VF12,VF29,VF24w	NOP
+		addx.xyz	VF13,VF09,VF12x	NOP
+		NOP				move.w		VF13,VF09
+		ftoi0		VF13,VF13	NOP
+		addx.x		VF30,VF00,VF21x	NOP
+		addx.y		VF30,VF00,VF29x	NOP
+		addy.z		VF30,VF00,VF21y	NOP
+		addx.w		VF30,VF00,VF00x	NOP
+		mulax		ACC,VF01,VF30x	NOP
+		madday		ACC,VF02,VF30y	NOP
+		maddaz		ACC,VF03,VF30z	NOP
+		maddw		VF10,VF04,VF30w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF13,0(VI06)
+		NOP				sq.xyz		VF11,1(VI06)
+		NOP				isw.w		VI01,1(VI06)
+		NOP				iaddiu		VI06,VI06,2
+		addw.y		VF21,VF21,VF07w	NOP
+		mul.xy		VF22,VF21,VF24	NOP
+		add.xy		VF22,VF22,VF25	NOP
+		NOP				loi		0.15915494
+		muli.xy		VF26,VF22,I	NOP
+		NOP				loi		1024.5
+		addi.xy		VF27,VF26,I	NOP
+		ftoi0.xy	VF27,VF27	NOP
+		itof0.xy	VF27,VF27	NOP
+		NOP				loi		1024.0
+		subi.xy		VF27,VF27,I	NOP
+		sub.xy		VF26,VF26,VF27	NOP
+		NOP				loi		6.2831853
+		muli.xy		VF26,VF26,I	NOP
+		mul.xy		VF27,VF26,VF26	NOP
+		NOP				loi		-0.00019841270
+		muli.xy		VF28,VF27,I	NOP
+		NOP				loi		0.0083333333
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF27	NOP
+		NOP				loi		-0.16666667
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF27	NOP
+		NOP				loi		1.0
+		addi.xy		VF28,VF28,I	NOP
+		mul.xy		VF28,VF28,VF26	NOP
+		addy.x		VF29,VF28,VF28y	NOP
+		mulz.x		VF29,VF29,VF24z	NOP
+		mulw.x		VF12,VF29,VF24w	NOP
+		addx.xyz	VF13,VF09,VF12x	NOP
+		NOP				move.w		VF13,VF09
+		ftoi0		VF13,VF13	NOP
+		addx.x		VF30,VF00,VF21x	NOP
+		addx.y		VF30,VF00,VF29x	NOP
+		addy.z		VF30,VF00,VF21y	NOP
+		addx.w		VF30,VF00,VF00x	NOP
+		mulax		ACC,VF01,VF30x	NOP
+		madday		ACC,VF02,VF30y	NOP
+		maddaz		ACC,VF03,VF30z	NOP
+		maddw		VF10,VF04,VF30w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF13,0(VI06)
+		NOP				sq.xyz		VF11,1(VI06)
+		NOP				isw.w		VI01,1(VI06)
+		NOP				iaddiu		VI06,VI06,2
+		addz.x		VF20,VF20,VF07z	NOP
+		NOP				isubiu		VI05,VI05,2
+		NOP				NOP
+		NOP				ibgtz		VI05,agua_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_Reflexo:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF17,7(VI02)
+		NOP				lq		VF18,8(VI02)
+		NOP				lq		VF19,9(VI02)
+		NOP				lq		VF27,10(VI02)
+		NOP				lq		VF28,11(VI02)
+		NOP				iaddiu		VI04,VI02,12
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI06,VI12,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,refl_tag
+		NOP				NOP
+refl_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,refl_prefixo
+		NOP				NOP
+refl_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+refl_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF29,0(VI12)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddz		VF31,VF19,VF29z	NOP
+		mulaw.xy	ACC,VF28,VF00w	NOP
+		madd.xy		VF12,VF31,VF27	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,refl_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; DT-479: o carregamento do Half-Lambert, comum às entradas com luz (VI15 = a volta, pelo bal). Fica no meio do
+; microprograma: o bal alcança 1024 instruções para cada lado, e as entradas que o chamam vão da CorLuz à TexCel.
+luzhl_carregar:
+		NOP				lq		VF17,7(VI02)
+		NOP				lq		VF18,8(VI02)
+		NOP				lq		VF19,9(VI02)
+		NOP				lq		VF28,10(VI02)
+		NOP				lq		VF20,11(VI02)
+		NOP				lq		VF21,12(VI02)
+		NOP				lq		VF22,13(VI02)
+		NOP				jr		VI15
+		NOP				lq		VF23,14(VI02)
+VU1Motor_Recorte:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF15,12(VI02)
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				lq		VF30,1020(VI00)
+		NOP				iaddiu		VI04,VI02,13
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI14,VI05,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				isw.x		VI02,57(VI14)
+		NOP				iaddiu		VI06,VI14,58
+		NOP				iaddiu		VI08,VI06,0
+		NOP				iaddiu		VI07,VI00,0
+		NOP				ibeq		VI09,VI00,rec_tag
+		NOP				NOP
+rec_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,rec_prefixo
+		NOP				NOP
+rec_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibeq		VI03,VI00,rec_fim
+		NOP				NOP
+rec_tri:
+		NOP				iaddiu		VI10,VI14,9
+		NOP				iaddiu		VI15,VI00,3
+rec_vert:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,1(VI05)
+		NOP				lq		VF12,2(VI05)
+		NOP				lq		VF29,3(VI05)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		itof0		VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF14,VF14,VF31	NOP
+		mini.xyz		VF14,VF14,VF30	NOP
+		NOP				sq		VF10,0(VI10)
+		NOP				sq		VF14,1(VI10)
+		NOP				sq		VF12,2(VI10)
+		NOP				iaddiu		VI05,VI05,4
+		NOP				iaddiu		VI10,VI10,3
+		NOP				isubiu		VI15,VI15,1
+		NOP				NOP
+		NOP				ibne		VI15,VI00,rec_vert
+		NOP				NOP
+		NOP				iaddiu		VI13,VI14,9
+		NOP				iaddiu		VI12,VI00,3
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,7
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,rec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,8
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,rec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,9
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,rec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,10
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,rec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,11
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,rec_prox
+		NOP				NOP
+		NOP				isubiu		VI15,VI12,2
+		NOP				iaddiu		VI09,VI13,3
+rec_leque:
+		NOP				iaddiu		VI04,VI13,0
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI04,VI09,0
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI04,VI09,3
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI09,VI09,3
+		NOP				isubiu		VI15,VI15,1
+		NOP				NOP
+		NOP				ibne		VI15,VI00,rec_leque
+		NOP				NOP
+rec_prox:
+		NOP				isubiu		VI03,VI03,3
+		NOP				NOP
+		NOP				ibne		VI03,VI00,rec_tri
+		NOP				NOP
+rec_fim:
+		NOP				ilw.x		VI02,57(VI14)
+		NOP				NOP
+		NOP				ilw.y		VI01,0(VI02)
+		NOP				NOP
+		NOP				iadd		VI01,VI08,VI01
+		NOP				iaddiu		VI15,VI07,0x7fff
+		NOP				iaddiu		VI15,VI15,1
+		NOP				isw.x		VI15,0(VI01)
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+rec_passada:
+		NOP				lq		VF27,0(VI11)
+		NOP				iadd		VI01,VI14,VI14
+		NOP				iaddiu		VI01,VI01,42
+		NOP				isub		VI10,VI01,VI13
+		NOP				iaddiu		VI04,VI13,0
+		NOP				iaddiu		VI15,VI12,0
+		NOP				iaddiu		VI12,VI00,0
+rec_aresta:
+		NOP				isubiu		VI15,VI15,1
+		NOP				iaddiu		VI09,VI04,3
+		NOP				ibne		VI15,VI00,rec_q
+		NOP				NOP
+		NOP				iaddiu		VI09,VI13,0
+rec_q:
+		NOP				lq		VF20,0(VI04)
+		NOP				lq		VF21,1(VI04)
+		NOP				lq		VF22,2(VI04)
+		NOP				lq		VF23,0(VI09)
+		NOP				lq		VF24,1(VI09)
+		NOP				lq		VF25,2(VI09)
+		mul		VF31,VF20,VF27	NOP
+		mul		VF29,VF23,VF27	NOP
+		addy.x		VF31,VF31,VF31y	NOP
+		addy.x		VF29,VF29,VF29y	NOP
+		addz.x		VF31,VF31,VF31z	NOP
+		addz.x		VF29,VF29,VF29z	NOP
+		addw.x		VF31,VF31,VF31w	NOP
+		addw.x		VF29,VF29,VF29w	NOP
+		addx.x		VF26,VF00,VF31x	NOP
+		addx.y		VF26,VF00,VF29x	NOP
+		mulx.x		VF31,VF31,VF15x	NOP
+		mulx.x		VF29,VF29,VF15x	NOP
+		miniw.x		VF31,VF31,VF00w	NOP
+		miniw.x		VF29,VF29,VF00w	NOP
+		maxy.x		VF31,VF31,VF15y	NOP
+		maxy.x		VF29,VF29,VF15y	NOP
+		ftoi0.x		VF31,VF31	NOP
+		ftoi0.x		VF29,VF29	NOP
+		NOP				mtir		VI01,VF31x
+		NOP				mtir		VI11,VF29x
+		NOP				NOP
+		NOP				ibltz		VI01,rec_afora
+		NOP				NOP
+		NOP				sq		VF20,0(VI10)
+		NOP				sq		VF21,1(VI10)
+		NOP				sq		VF22,2(VI10)
+		NOP				iaddiu		VI10,VI10,3
+		NOP				iaddiu		VI12,VI12,1
+		NOP				ibltz		VI11,rec_cruza
+		NOP				NOP
+		NOP				b		rec_seguinte
+		NOP				NOP
+rec_afora:
+		NOP				ibltz		VI11,rec_seguinte
+		NOP				NOP
+rec_cruza:
+		suby.x		VF16,VF26,VF26y	NOP
+		NOP				NOP
+		NOP				NOP
+		NOP				NOP
+		NOP				div		Q,VF26x,VF16x
+		sub		VF23,VF23,VF20	NOP
+		sub		VF24,VF24,VF21	NOP
+		sub		VF25,VF25,VF22	NOP
+		NOP				waitq
+		mulq		VF23,VF23,Q	NOP
+		mulq		VF24,VF24,Q	NOP
+		mulq		VF25,VF25,Q	NOP
+		add		VF23,VF23,VF20	NOP
+		add		VF24,VF24,VF21	NOP
+		add		VF25,VF25,VF22	NOP
+		NOP				sq		VF23,0(VI10)
+		NOP				sq		VF24,1(VI10)
+		NOP				sq		VF25,2(VI10)
+		NOP				iaddiu		VI10,VI10,3
+		NOP				iaddiu		VI12,VI12,1
+rec_seguinte:
+		NOP				iaddiu		VI04,VI04,3
+		NOP				NOP
+		NOP				ibne		VI15,VI00,rec_aresta
+		NOP				NOP
+		NOP				iadd		VI01,VI14,VI14
+		NOP				iaddiu		VI01,VI01,42
+		NOP				isub		VI13,VI01,VI13
+		NOP				jr		VI02
+		NOP				NOP
+rec_emite:
+		NOP				lq		VF10,0(VI04)
+		NOP				lq		VF14,1(VI04)
+		NOP				lq		VF12,2(VI04)
+		NOP				NOP
+		NOP				div		Q,VF00w,VF10w
+		ftoi0		VF09,VF14	NOP
+		NOP				waitq
+		mulq.xyz	VF11,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF11,VF11,VF05	NOP
+		add.xyz		VF11,VF11,VF06	NOP
+		ftoi4.xyz	VF11,VF11	NOP
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI00,2(VI06)
+		NOP				iaddiu		VI06,VI06,3
+		NOP				iaddiu		VI07,VI07,1
+		NOP				jr		VI02
+		NOP				NOP
+VU1Motor_SkinRecorte:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF15,12(VI02)
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				lq		VF30,1020(VI00)
+		NOP				iaddiu		VI04,VI02,13
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI14,VI05,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				iadd		VI14,VI14,VI03
+		NOP				isw.x		VI02,57(VI14)
+		NOP				iaddiu		VI06,VI14,58
+		NOP				iaddiu		VI08,VI06,0
+		NOP				iaddiu		VI07,VI00,0
+		NOP				ibeq		VI09,VI00,srec_tag
+		NOP				NOP
+srec_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,srec_prefixo
+		NOP				NOP
+srec_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibeq		VI03,VI00,rec_fim
+		NOP				NOP
+srec_tri:
+		NOP				ilw.x		VI01,57(VI14)
+		NOP				iaddiu		VI10,VI14,9
+		NOP				iaddiu		VI15,VI00,3
+		NOP				NOP
+		NOP				lq		VF13,0(VI01)
+srec_vert:
+		NOP				ilw.x		VI11,3(VI05)
+		NOP				ilw.y		VI12,3(VI05)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,1(VI05)
+		NOP				lq		VF12,2(VI05)
+		NOP				lq		VF07,3(VI05)
+		NOP				lq		VF29,4(VI05)
+		NOP				lq		VF20,0(VI11)
+		NOP				lq		VF21,1(VI11)
+		NOP				lq		VF22,2(VI11)
+		NOP				lq		VF23,3(VI11)
+		NOP				lq		VF24,0(VI12)
+		NOP				lq		VF25,1(VI12)
+		NOP				lq		VF26,2(VI12)
+		NOP				lq		VF27,3(VI12)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF11,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF07z	NOP
+		maddw.xyz	VF16,VF11,VF07w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF20,VF29x	NOP
+		madday		ACC,VF21,VF29y	NOP
+		maddz.xyz	VF14,VF22,VF29z	NOP
+		mulax		ACC,VF24,VF29x	NOP
+		madday		ACC,VF25,VF29y	NOP
+		maddz.xyz	VF11,VF26,VF29z	NOP
+		mulaz.xyz	ACC,VF14,VF07z	NOP
+		maddw.xyz	VF29,VF11,VF07w	NOP
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		itof0		VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mulz.xyz	VF31,VF31,VF13z	NOP
+		addw.xyz	VF31,VF31,VF13w	NOP
+		mul.xyz		VF14,VF14,VF31	NOP
+		mini.xyz		VF14,VF14,VF30	NOP
+		NOP				sq		VF10,0(VI10)
+		NOP				sq		VF14,1(VI10)
+		NOP				sq		VF12,2(VI10)
+		NOP				iaddiu		VI05,VI05,5
+		NOP				iaddiu		VI10,VI10,3
+		NOP				isubiu		VI15,VI15,1
+		NOP				NOP
+		NOP				ibne		VI15,VI00,srec_vert
+		NOP				NOP
+		NOP				iaddiu		VI13,VI14,9
+		NOP				iaddiu		VI12,VI00,3
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,7
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,srec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,8
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,srec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,9
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,srec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,10
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,srec_prox
+		NOP				NOP
+		NOP				ilw.x		VI11,57(VI14)
+		NOP				NOP
+		NOP				iaddiu		VI11,VI11,11
+		NOP				bal		VI02,rec_passada
+		NOP				NOP
+		NOP				isubiu		VI01,VI12,3
+		NOP				NOP
+		NOP				ibltz		VI01,srec_prox
+		NOP				NOP
+		NOP				isubiu		VI15,VI12,2
+		NOP				iaddiu		VI09,VI13,3
+srec_leque:
+		NOP				iaddiu		VI04,VI13,0
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI04,VI09,0
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI04,VI09,3
+		NOP				bal		VI02,rec_emite
+		NOP				NOP
+		NOP				iaddiu		VI09,VI09,3
+		NOP				isubiu		VI15,VI15,1
+		NOP				NOP
+		NOP				ibne		VI15,VI00,srec_leque
+		NOP				NOP
+srec_prox:
+		NOP				isubiu		VI03,VI03,3
+		NOP				NOP
+		NOP				ibne		VI03,VI00,srec_tri
+		NOP				NOP
+		NOP				b		rec_fim
+		NOP				NOP
+VU1Motor_Morph:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI07,VI13,VI03
+		NOP				iadd		VI06,VI07,VI03
+		NOP				iadd		VI06,VI06,VI03
+		NOP				iadd		VI06,VI06,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,morph_tag
+		NOP				NOP
+morph_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,morph_prefixo
+		NOP				NOP
+morph_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				iadd		VI04,VI07,VI03
+		NOP				lq		VF07,0(VI02)
+morph_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF13,0(VI04)
+		NOP				lq		VF11,1(VI04)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF29,0(VI07)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulz.xyz	VF13,VF13,VF07z	NOP
+		mulw.xyz	VF11,VF11,VF07w	NOP
+		add.xyz		VF08,VF08,VF13	NOP
+		add.xyz		VF08,VF08,VF11	NOP
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF20,VF29x	NOP
+		madday		ACC,VF21,VF29y	NOP
+		maddz.xyz	VF14,VF22,VF29z	NOP
+		mulax		ACC,VF24,VF29x	NOP
+		madday		ACC,VF25,VF29y	NOP
+		maddz.xyz	VF15,VF26,VF29z	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF29,VF15,VF30w	NOP
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF15,1020(VI00)
+		mini.xyz	VF31,VF31,VF15	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI07,VI07,1
+		NOP				iaddiu		VI04,VI04,2
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,morph_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_CorCel:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				ilw.z		VI14,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI04,VI04,VI14
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI06,VI12,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,corcel_tag
+		NOP				NOP
+corcel_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,corcel_prefixo
+		NOP				NOP
+corcel_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				lq		VF07,1021(VI00)
+		NOP				ibeq		VI14,VI00,corcel_laco
+		NOP				NOP
+		NOP				bal		VI15,luzhl_carregar
+		NOP				NOP
+corcel_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF29,0(VI12)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	ibne		VI14,VI00,corcel_hl
+		NOP				NOP
+corcel_volta:
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mulx.xyz	VF31,VF31,VF07x	NOP
+		addz.xyz	VF31,VF31,VF07z	NOP
+		ftoi0.xyz	VF31,VF31	NOP
+		itof0.xyz	VF31,VF31	NOP
+		muly.xyz	VF31,VF31,VF07y	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF30,1020(VI00)
+		mini.xyz	VF31,VF31,VF30	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq		VF09,0(VI06)
+		NOP				sq.xyz		VF11,1(VI06)
+		NOP				isw.w		VI01,1(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI06,VI06,2
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,corcel_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; DT-479: o Half-Lambert no cel-shading (o h² e as cores, como na CorLuz; as faixas vêm depois, iguais)
+corcel_hl:
+		mul.xyz		VF31,VF31,VF31	NOP
+		mulax		ACC,VF20,VF31x	NOP
+		madday		ACC,VF21,VF31y	NOP
+		maddaz		ACC,VF22,VF31z	NOP
+		maddw		VF31,VF23,VF00w	b		corcel_volta
+		NOP				NOP
+VU1Motor_TexCel:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				ilw.z		VI14,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI04,VI04,VI14
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI06,VI13,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,texcel_tag
+		NOP				NOP
+texcel_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,texcel_prefixo
+		NOP				NOP
+texcel_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				lq		VF07,1021(VI00)
+		addw.x		VF24,VF00,VF05w	NOP
+		addw.y		VF24,VF00,VF06w	NOP
+		NOP				ibeq		VI14,VI00,texcel_laco
+		NOP				NOP
+		NOP				bal		VI15,luzhl_carregar
+		NOP				NOP
+texcel_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF29,0(VI13)
+		mulax		ACC,VF01,VF08x	NOP
+		madday		ACC,VF02,VF08y	NOP
+		maddaz		ACC,VF03,VF08z	NOP
+		maddw		VF10,VF04,VF08w	NOP
+		add.xy		VF12,VF12,VF24	loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	ibne		VI14,VI00,texcel_hl
+		NOP				NOP
+texcel_volta:
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mulx.xyz	VF31,VF31,VF07x	NOP
+		addz.xyz	VF31,VF31,VF07z	NOP
+		ftoi0.xyz	VF31,VF31	NOP
+		itof0.xyz	VF31,VF31	NOP
+		muly.xyz	VF31,VF31,VF07y	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF30,1020(VI00)
+		mini.xyz	VF31,VF31,VF30	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,texcel_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+texcel_hl:
+		mul.xyz		VF31,VF31,VF31	NOP
+		mulax		ACC,VF20,VF31x	NOP
+		madday		ACC,VF21,VF31y	NOP
+		maddaz		ACC,VF22,VF31z	NOP
+		maddw		VF31,VF23,VF00w	b		texcel_volta
+		NOP				NOP
+VU1Motor_SkinCel:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI07,VI13,VI03
+		NOP				iadd		VI06,VI07,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				lq		VF17,1016(VI00)
+		NOP				lq		VF18,1017(VI00)
+		NOP				lq		VF19,1018(VI00)
+		NOP				lq		VF28,1019(VI00)
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,skincel_tag
+		NOP				NOP
+skincel_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,skincel_prefixo
+		NOP				NOP
+skincel_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				lq		VF07,1021(VI00)
+skincel_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF29,0(VI07)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF20,VF29x	NOP
+		madday		ACC,VF21,VF29y	NOP
+		maddz.xyz	VF14,VF22,VF29z	NOP
+		mulax		ACC,VF24,VF29x	NOP
+		madday		ACC,VF25,VF29y	NOP
+		maddz.xyz	VF15,VF26,VF29z	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF29,VF15,VF30w	NOP
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		mulax		ACC,VF17,VF29x	NOP
+		madday		ACC,VF18,VF29y	NOP
+		maddaz		ACC,VF19,VF29z	NOP
+		maddw		VF31,VF28,VF00w	NOP
+		itof0.xyz	VF14,VF09	NOP
+		max.xyz		VF31,VF31,VF00	NOP
+		mulx.xyz	VF31,VF31,VF07x	NOP
+		addz.xyz	VF31,VF31,VF07z	NOP
+		ftoi0.xyz	VF31,VF31	NOP
+		itof0.xyz	VF31,VF31	NOP
+		muly.xyz	VF31,VF31,VF07y	NOP
+		mul.xyz		VF31,VF31,VF14	lq		VF15,1020(VI00)
+		mini.xyz	VF31,VF31,VF15	NOP
+		ftoi0.xyz	VF09,VF31	NOP
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI07,VI07,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,skincel_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+;
+; VU1Motor_SkinCasco (o contorno com as linhas de dentro, DT-225): a entrada com skin (sem luz e sem textura), com o
+; descarte das faces de um lado por triângulo. O cabeçalho: x = n, y = p e z = f (em float, +1 ou -1). Em cada triângulo
+; (os vértices de 3 em 3), a VU1 guarda a tela (em float, depois da escala) do 1º e do 2º vértice; no 3º, faz o produto
+; vetorial na tela, c = (v1 - v0) x (v2 - v0) (o z dele), e, se c * f > 0, liga o ADC do 3º vértice: o GS não desenha o
+; triângulo. O sinal vira inteiro como no recorte (x 1e20, entre -1 e 1, FTOI0, MTIR) e o 0x8000 entra pelo IAND/IOR.
+; É o casco invertido de sempre: o casco inflado pela normal, sem as faces da frente, com o teste de Z: as faces de
+; trás dele só aparecem em volta da silhueta e na frente de outra parte do corpo (o braço na frente do peito). O EE acha
+; o f de cada ator (mundo.c, SinalCasco): o lado das faces da malha e o lado da matriz da tela.
+VU1Motor_SkinCasco:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF19,0(VI02)
+		NOP				iaddiu		VI04,VI02,7
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI13,VI12,VI03
+		NOP				iadd		VI06,VI13,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,casco_tag
+		NOP				NOP
+casco_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,casco_prefixo
+		NOP				NOP
+casco_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+		NOP				iaddiu		VI07,VI00,3
+		NOP				iaddiu		VI10,VI00,0x7fff
+		NOP				iaddiu		VI10,VI10,1
+casco_laco:
+		NOP				ilw.x		VI14,0(VI13)
+		NOP				ilw.y		VI15,0(VI13)
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		NOP				lq		VF30,0(VI13)
+		NOP				lq		VF20,0(VI14)
+		NOP				lq		VF21,1(VI14)
+		NOP				lq		VF22,2(VI14)
+		NOP				lq		VF23,3(VI14)
+		NOP				lq		VF24,0(VI15)
+		NOP				lq		VF25,1(VI15)
+		NOP				lq		VF26,2(VI15)
+		NOP				lq		VF27,3(VI15)
+		mulax		ACC,VF20,VF08x	NOP
+		madday		ACC,VF21,VF08y	NOP
+		maddaz		ACC,VF22,VF08z	NOP
+		maddw		VF14,VF23,VF00w	NOP
+		mulax		ACC,VF24,VF08x	NOP
+		madday		ACC,VF25,VF08y	NOP
+		maddaz		ACC,VF26,VF08z	NOP
+		maddw		VF15,VF27,VF00w	NOP
+		mulaz.xyz	ACC,VF14,VF30z	NOP
+		maddw.xyz	VF16,VF15,VF30w	NOP
+		NOP				move.w		VF16,VF00
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF16w	NOP
+		NOP				loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				isubiu		VI07,VI07,1
+		NOP				NOP
+		NOP				ibeq		VI07,VI00,casco_tres
+		NOP				NOP
+		NOP				isubiu		VI04,VI07,1
+		NOP				NOP
+		NOP				ibeq		VI04,VI00,casco_dois
+		NOP				NOP
+		NOP				move.xyz	VF17,VF10
+		NOP				b		casco_grava
+		NOP				NOP
+casco_dois:
+		NOP				move.xyz	VF18,VF10
+		NOP				b		casco_grava
+		NOP				NOP
+casco_tres:
+		sub.xy		VF28,VF18,VF17	NOP
+		sub.xy		VF29,VF10,VF17	NOP
+		muly.x		VF07,VF28,VF29y	NOP
+		mulx.y		VF07,VF28,VF29x	NOP
+		suby.x		VF07,VF07,VF07y	NOP
+		mulz.x		VF07,VF07,VF19z	loi		1.0e20
+		muli.x		VF07,VF07,I	loi		-1.0
+		miniw.x		VF07,VF07,VF00w	NOP
+		maxi.x		VF07,VF07,I	NOP
+		ftoi0.x		VF07,VF07	NOP
+		NOP				mtir		VI04,VF07x
+		NOP				iaddiu		VI07,VI00,3
+		NOP				iaddiu		VI04,VI04,0x7fff
+		NOP				iand		VI04,VI04,VI10
+		NOP				ior		VI01,VI01,VI04
+casco_grava:
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI13,VI13,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,casco_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+; Item 11/15: VU1Motor_Folhagem (vento por vertice com peso em pos.w + instancing via matriz/fase no EE).
+; 7 = VENTO (wx, wy, wz, 0); 8.. = prefixo; 8+p = GIFTAG; 9+p.. = pos, cor, st. Raiz (pos.w=0) fica travada no chao.
+VU1Motor_Folhagem:
+		NOP				xtop		VI02
+		NOP				NOP
+		NOP				ilw.x		VI03,0(VI02)
+		NOP				ilw.y		VI09,0(VI02)
+		NOP				lq		VF01,1(VI02)
+		NOP				lq		VF02,2(VI02)
+		NOP				lq		VF03,3(VI02)
+		NOP				lq		VF04,4(VI02)
+		NOP				lq		VF05,5(VI02)
+		NOP				lq		VF06,6(VI02)
+		NOP				lq		VF15,7(VI02)
+		NOP				iaddiu		VI04,VI02,8
+		NOP				iadd		VI10,VI04,VI09
+		NOP				iaddiu		VI05,VI10,1
+		NOP				iadd		VI11,VI05,VI03
+		NOP				iadd		VI12,VI11,VI03
+		NOP				iadd		VI06,VI12,VI03
+		NOP				iaddiu		VI08,VI06,0
+		NOP				fcset		0
+		NOP				ibeq		VI09,VI00,folha_tag
+		NOP				NOP
+folha_prefixo:
+		NOP				lqi		VF07,(VI04++)
+		NOP				isubiu		VI09,VI09,1
+		NOP				sqi		VF07,(VI06++)
+		NOP				ibne		VI09,VI00,folha_prefixo
+		NOP				NOP
+folha_tag:
+		NOP				lq		VF07,0(VI10)
+		NOP				NOP
+		NOP				sqi		VF07,(VI06++)
+folha_laco:
+		NOP				lq		VF08,0(VI05)
+		NOP				lq		VF09,0(VI11)
+		NOP				lq		VF12,0(VI12)
+		mulaw.xyz	ACC,VF15,VF08w	NOP
+		maddw.xyz	VF16,VF08,VF00w	NOP
+		mulax		ACC,VF01,VF16x	NOP
+		madday		ACC,VF02,VF16y	NOP
+		maddaz		ACC,VF03,VF16z	NOP
+		maddw		VF10,VF04,VF00w	loi		-1000000.0
+		abs.xyz		VF16,VF10	NOP
+		muli.w		VF31,VF10,I	loi		1.0e-30
+		maxi.y		VF16,VF16,I	NOP
+		maxw.x		VF16,VF16,VF31w	NOP
+		clipw.xyz	VF16xyz,VF10w	div		Q,VF00w,VF10w
+		NOP				waitq
+		mulq.xyz	VF10,VF10,Q	NOP
+		mulq.xy		VF13,VF12,Q	NOP
+		addq.z		VF13,VF00,Q	NOP
+		mul.xyz		VF10,VF10,VF05	NOP
+		add.xyz		VF10,VF10,VF06	NOP
+		ftoi4.xyz	VF11,VF10	NOP
+		NOP				fcand		VI01,262143
+		NOP				iaddiu		VI01,VI01,0x7fff
+		NOP				sq.xyz		VF13,0(VI06)
+		NOP				sq		VF09,1(VI06)
+		NOP				sq.xyz		VF11,2(VI06)
+		NOP				isw.w		VI01,2(VI06)
+		NOP				iaddiu		VI05,VI05,1
+		NOP				iaddiu		VI11,VI11,1
+		NOP				iaddiu		VI12,VI12,1
+		NOP				iaddiu		VI06,VI06,3
+		NOP				isubiu		VI03,VI03,1
+		NOP				NOP
+		NOP				ibne		VI03,VI00,folha_laco
+		NOP				NOP
+		NOP				xgkick		VI08
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_TesteTpc:
+		NOP				iaddiu		VI01,VI00,0x123
+		NOP[E]				NOP
+		NOP				NOP
+VU1Motor_Laco:
+		NOP				iaddiu		VI02,VI00,16
+laco_fora:
+		NOP				iaddiu		VI01,VI00,0x7fff
+laco_dentro:
+		NOP				isubiu		VI01,VI01,1
+		NOP				NOP
+		NOP				ibne		VI01,VI00,laco_dentro
+		NOP				NOP
+		NOP				isubiu		VI02,VI02,1
+		NOP				NOP
+		NOP				ibne		VI02,VI00,laco_fora
+		NOP				NOP
+		NOP[E]				NOP
+		NOP				NOP
+		.align 4
+VU1Motor_Fim:

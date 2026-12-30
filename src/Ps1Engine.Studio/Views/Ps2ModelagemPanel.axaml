@@ -1,0 +1,163 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.Ps2ModelagemPanel"
+             x:DataType="vm:Ps2ModelagemViewModel"
+             x:CompileBindings="True">
+  <!-- A aba 🧱 Modelagem 3D do PS2 (item 38). A regra está no Ps2ModelagemViewModel. -->
+  <!-- DS7 (20/11/2026): o texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="6">
+      <TextBlock Classes="dica" Text="Tudo o que sai daqui vira um objeto em assets/ia (o mesmo caminho dos importados), já reduzido ao limite do PS2, com a origem e a licença gravadas ao lado (assets/ia/&lt;nome&gt;.origem.json). As atribuições (OpenStreetMap, Copernicus) entram sozinhas nos créditos (ps2.creditos_avisos) e no AVISOS.TXT do disco." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Nome do objeto novo:" VerticalAlignment="Center" />
+        <TextBox x:Name="NomeBox" Text="{Binding Nome}" Width="180" />
+      </StackPanel>
+
+      <Border Background="{tm:C 1E1E2E}" CornerRadius="8" Padding="10" BorderBrush="{tm:C 45475A}" BorderThickness="1">
+        <StackPanel Spacing="6">
+          <TextBlock Text="📦 Modelos 3D Padrão do PS2 (Armas, Acessórios e Cenários)" FontWeight="Bold" FontSize="14" Foreground="{tm:C F9E2AF}" />
+          <TextBlock Classes="dica" Text="Catálogo embutido na engine do PS2 (27 modelos low-poly: rifles, pistolas, escopetas, miras, silenciadores, banco de praça e mapa BusGameMap otimizado). Clique para importar direto em assets/ia/ já otimizado para o console." />
+          <WrapPanel>
+            <TextBlock Text="Categoria:" VerticalAlignment="Center" Margin="0,0,6,4" />
+            <ComboBox x:Name="CategoriaPadraoCombo" ItemsSource="{x:Static vm:Ps2ModelagemViewModel.CategoriasPadrao}" SelectedIndex="{Binding CategoriaPadraoIndex}" MinWidth="130" Margin="0,0,8,4" />
+            <CheckBox Content="Otimizar p/ orçamento PS2 ao importar" IsChecked="{Binding OtimizarAoImportarPadrao}" Margin="0,0,8,4" />
+            <Button x:Name="ImportarPadraoBotao" Classes="acao" Content="📥 Importar modelo padrão" Command="{Binding ImportarModeloPadraoCommand}" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" Margin="0,0,0,4" />
+          </WrapPanel>
+          <ListBox x:Name="ModelosPadraoList" ItemsSource="{Binding ModelosPadraoLista}" SelectedIndex="{Binding ModeloPadraoIndex}" MaxHeight="145" Background="{tm:C 181825}" />
+          <TextBlock x:Name="ModeloPadraoStatusText" Text="{Binding ModeloPadraoStatus}" Classes="dica" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Background="{tm:C 1E1E2E}" CornerRadius="8" Padding="10" BorderBrush="{tm:C 45475A}" BorderThickness="1">
+        <StackPanel Spacing="6">
+          <TextBlock Text="🔻 Conversor High-Poly → Low-Poly PS2 (Preserva Qualidade)" FontWeight="Bold" FontSize="14" Foreground="{tm:C 89B4FA}" />
+          <TextBlock Classes="dica" Text="Reduz qualquer .obj, .fbx, .glb, .gltf, .ply ou .dae usando clustering espacial (para malhas gigantes) + métrica quádrica Garland-Heckbert com proteção de bordas, quinas (creases) e costuras de UV, além de AO leve de vértice e 3 níveis de LOD." />
+          <WrapPanel>
+            <TextBlock Text="Perfil PS2:" VerticalAlignment="Center" Margin="0,0,6,4" />
+            <ComboBox x:Name="PerfilLowPolyCombo" ItemsSource="{x:Static vm:Ps2ModelagemViewModel.PerfisLowPoly}" SelectedIndex="{Binding PerfilLowPolyIndex}" MinWidth="250" Margin="0,0,8,4" />
+            <TextBlock Text="Triângulos alvo:" VerticalAlignment="Center" Margin="0,0,4,4" />
+            <NumericUpDown x:Name="LowPolyTrisBox" Value="{Binding LowPolyTrisAlvo}" Minimum="8" Maximum="12000" Increment="50" FormatString="0" Width="110" Margin="0,0,8,4" />
+          </WrapPanel>
+          <WrapPanel>
+            <CheckBox Content="Preservar quinas e costuras UV" IsChecked="{Binding LowPolyPreservarQuinas}" Margin="0,0,12,4" />
+            <CheckBox Content="Assar AO leve no vértice" IsChecked="{Binding LowPolyAssarAo}" Margin="0,0,12,4" />
+            <CheckBox Content="Gerar 3 níveis de LOD" IsChecked="{Binding LowPolyGerarLods}" Margin="0,0,12,4" />
+            <Button x:Name="ConverterLowPolyBotao" Classes="acao" Content="⚡ Converter e importar para assets/ia..." Click="OnConverterLowPolyClick" Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" Margin="0,0,0,4" />
+          </WrapPanel>
+          <TextBlock x:Name="LowPolyStatusText" Text="{Binding LowPolyStatus}" Classes="dica" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="🗺 Mapa e cidade" FontWeight="Bold" FontSize="14" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="acao" Content="🌐 Abrir o openstreetmap.org" Command="{Binding AbrirOsmCommand}" />
+        <Button x:Name="CapturarMapaBotao" Classes="acao" Content="📸 Print do mapa (ajustar o recorte)..." Click="OnCapturarClick" />
+        <Button x:Name="ImportarOsmBotao" Classes="acao" Content="🏙 Importar o recorte (.osm)..." Click="OnOsmClick" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="No site, &quot;Exportar&quot; grava o .osm da área da tela; os prédios sobem pela altura ou pelos andares (3 m cada) e as ruas viram faixas no chão. O print guarda a imagem do mapa (um por vez, à mão: a política dos ladrilhos do OSM proíbe baixar em massa). Os dados são ODbL: uso comercial com o &quot;© OpenStreetMap contributors&quot;. O Google Maps/Earth está bloqueado pelos termos de uso." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Relevo:" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{x:Static vm:Ps2ModelagemViewModel.FontesRelevo}" SelectedIndex="{Binding FonteRelevoIndex}" MinWidth="200" />
+        <Button x:Name="RelevoBotao" Classes="acao" Content="🏔 Importar o relevo (GeoTIFF)..." Click="OnRelevoClick" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="Um GeoTIFF de uma banda (sem compressão, LZW ou Deflate; 16 bits ou float) vira o mapa de altura do terreno (assets/terreno/altura.png), com o tamanho e a altura no ps2projeto.json." />
+
+      <TextBlock Text="📐 Planta baixa → 3D" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Metros por pixel" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding MetrosPorPixel}" Increment="0.01" Minimum="0.001" FormatString="0.000" Width="120" />
+        <TextBlock Text="Altura (m)" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding AlturaParede}" Increment="0.1" Minimum="0.1" FormatString="0.0" Width="100" />
+        <CheckBox Content="Piso" IsChecked="{Binding Piso}" />
+        <Button x:Name="PlantaBotao" Classes="acao" Content="📐 Escolher a imagem da planta..." Click="OnPlantaClick" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="As paredes escuras num fundo claro; as portas e as janelas são os vãos que a planta já deixa." />
+
+      <TextBlock Text="🏘 Moldes do kit de fase" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <WrapPanel>
+        <ComboBox x:Name="MoldeCombo" ItemsSource="{x:Static vm:Ps2ModelagemViewModel.MoldesTipos}" SelectedIndex="{Binding MoldeIndex}" MinWidth="120" Margin="0,0,6,4" />
+        <TextBlock Text="Largura ou comprimento (m)" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding MoldeLargura}" Increment="0.5" Minimum="1" Maximum="60" FormatString="0.0" Width="100" Margin="0,0,6,4" />
+        <TextBlock Text="Fundo, pista ou altura (m)" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding MoldeMedida}" Increment="0.5" Minimum="0.4" Maximum="30" FormatString="0.0" Width="100" Margin="0,0,6,4" />
+        <TextBlock Text="Andares" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding MoldeAndares}" Increment="1" Minimum="1" Maximum="5" FormatString="0" Width="90" Margin="0,0,6,4" />
+        <CheckBox Content="Telhado de duas águas" IsChecked="{Binding MoldeDuasAguas}" Margin="0,0,6,4" />
+        <Button x:Name="CriarMoldeBotao" Classes="acao" Content="🏘 Criar o molde" Command="{Binding CriarMoldeCommand}" Margin="0,0,0,4" />
+      </WrapPanel>
+      <TextBlock Classes="dica" Text="Casa: a largura, o fundo, os andares e o telhado (a porta no meio da frente). Rua: o comprimento e a pista, com as calçadas e o meio-fio. Poste: a altura. Cerca: o comprimento e a altura. O molde vira um objeto do projeto, com a colisão tirada da malha no build." />
+
+      <TextBlock Text="🧍 Blocos orgânicos (humanoide, criatura e peças suaves)" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <WrapPanel>
+        <ComboBox x:Name="OrganicoCombo" ItemsSource="{x:Static vm:Ps2ModelagemViewModel.OpcoesOrganicas}" SelectedIndex="{Binding OrganicoIndex}" MinWidth="240" Margin="0,0,8,4" />
+        <CheckBox Content="Suavizar forma orgânica (Taubin)" IsChecked="{Binding OrganicoSuavizar}" Margin="0,0,8,4" />
+        <Button x:Name="CriarOrganicoBotao" Classes="acao" Content="🧬 Gerar base orgânica em assets/ia" Command="{Binding CriarOrganicoCommand}" Margin="0,0,0,4" />
+      </WrapPanel>
+      <TextBlock Classes="dica" Text="Gera personagens humanos anatômicos (16 peças agrupadas), criaturas quadrúpedes com cauda/mandíbula ou peças orgânicas (cápsula, torso, cabeça, membro afunilado, mão/pata, cauda, garra, toro) sem aspecto quadradão." />
+
+      <TextBlock Text="🧩 Modelagem procedural" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Exemplo:" VerticalAlignment="Center" />
+        <ComboBox x:Name="ExemploProceduralCombo" ItemsSource="{x:Static vm:Ps2ModelagemViewModel.ExemplosProcedural}" SelectedIndex="{Binding ExemploIndex}" MinWidth="180" />
+        <TextBlock Text="Detalhe (células)" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding Celulas}" Increment="8" Minimum="8" Maximum="128" FormatString="0" Width="110" />
+        <Button x:Name="CriarProceduralBotao" Classes="acao" Content="🧩 Criar pela receita" Command="{Binding CriarProceduralCommand}" />
+        <Button x:Name="NuvemBotao" Classes="acao" Content="☁ Nuvem de pontos (.ply, .xyz)..." Click="OnNuvemClick" />
+      </StackPanel>
+      <TextBox x:Name="ReceitaBox" Text="{Binding Receita}" AcceptsReturn="True" TextWrapping="NoWrap" Height="150" FontFamily="{StaticResource FonteMono}" FontSize="11" />
+      <TextBlock Classes="dica" Text="A receita junta peças (Esfera, Caixa, Cilindro, Capsula, Toro, Cone) em metros, com o Y para cima: &quot;pos&quot; o lugar, &quot;rot&quot; os giros em graus, &quot;tam&quot; as medidas (o raio; as meias medidas da caixa; o raio e a meia altura do cilindro e da cápsula; os dois raios do toro; o raio e a altura do cone), &quot;operacao&quot; Uniao, Subtracao (corta) ou Intersecao, &quot;suave&quot; a junção macia em metros e &quot;cor&quot; [r,g,b]. A malha sai fechada e já reduzida ao limite do PS2. A nuvem de pontos (de um scanner ou da fotogrametria) usa as normais do arquivo ou as calcula pelos vizinhos." />
+
+      <TextBlock Text="🦴 Animação de outro esqueleto (retargeting)" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Personagem:" VerticalAlignment="Center" />
+        <ComboBox x:Name="PersonagemRetargetCombo" ItemsSource="{Binding Personagens}" SelectedIndex="{Binding PersonagemIndex}" MinWidth="260" />
+        <Button Classes="acao" Content="🔄" Command="{Binding AtualizarPersonagensCommand}" />
+        <TextBlock Text="Nome do clipe:" VerticalAlignment="Center" />
+        <TextBox x:Name="NomeClipeBox" Text="{Binding NomeClipe}" Width="140" Watermark="andar, correr..." />
+        <Button x:Name="PassarAnimacaoBotao" Classes="acao" Content="🦴 Passar animação (.bvh, .glb, .fbx)..." Click="OnRetargetClick" />
+      </StackPanel>
+      <!-- (05/11/2026) o movimento gravado pela webcam do PC, com o temporizador falado e a prévia (igual ao app do celular) -->
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="WebcamAnimacaoBotao" Classes="acao" Content="🎥 Gravar pela webcam → clipe" Command="{Binding GravarWebcamAnimacaoCommand}"
+                ToolTip.Tip="Abre a prévia da webcam, conta em voz alta e grava o movimento do corpo (o MediaPipe) num .bvh, que vai para o personagem escolhido acima com o nome do clipe" />
+        <TextBlock Text="duração:" VerticalAlignment="Center" />
+        <ComboBox x:Name="WebcamDuracaoCombo" SelectedIndex="{Binding WebcamDuracaoIndex}" Width="90">
+          <ComboBoxItem Content="5 s" />
+          <ComboBoxItem Content="10 s" />
+          <ComboBoxItem Content="20 s" />
+          <ComboBoxItem Content="30 s" />
+          <ComboBoxItem Content="60 s" />
+        </ComboBox>
+        <TextBlock Text="⏱ temporizador:" VerticalAlignment="Center" />
+        <ComboBox x:Name="WebcamTemporizadorCombo" SelectedIndex="{Binding WebcamTemporizadorIndex}" Width="90">
+          <ComboBoxItem Content="3 s" />
+          <ComboBoxItem Content="5 s" />
+          <ComboBoxItem Content="10 s" />
+          <ComboBoxItem Content="12 s" />
+        </ComboBox>
+      </StackPanel>
+      <TextBlock Classes="dica" Text="A animação de um esqueleto qualquer (captura de movimento .bvh, ou um .glb/.fbx de outro programa) vai para o esqueleto do personagem: os ossos fazem par pelo nome (português, inglês, Mixamo, Unreal, Blender, Bip01), os eixos do mundo se ajustam (Z para cima vira Y para cima) e cada osso aponta para onde o par dele aponta; o passo vai na proporção da altura do quadril. O clipe entra no .glb do personagem (os outros ficam; o do mesmo nome é trocado). Sem nome, fica o nome do arquivo." />
+
+      <TextBlock Text="⚙ Otimização para o PS2 e editar fora" FontWeight="Bold" FontSize="14" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ComboBox x:Name="AssetsCombo" ItemsSource="{Binding Assets}" SelectedIndex="{Binding AssetIndex}" MinWidth="200" />
+        <Button Classes="acao" Content="🔄" Command="{Binding AtualizarAssetsCommand}" />
+        <TextBlock Text="Faces:" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding FacesAlvo}" Increment="100" Minimum="4" FormatString="0" Width="120" />
+        <Button x:Name="ReduzirBotao" Classes="acao" Content="➖ Reduzir (métrica quádrica)" Command="{Binding ReduzirCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding MemoriaInfo}" Classes="dica" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="acao" Content="✏ Editar no Blender" Click="OnBlenderClick" />
+        <Button Classes="acao" Content="✏ Editar no MeshLab" Click="OnMeshLabClick" />
+        <Button Classes="acao" Content="↩ Reimportar" Command="{Binding ReimportarCommand}" />
+      </StackPanel>
+
+      <TextBlock Classes="dica" Text="{Binding Indisponiveis}" Margin="0,8,0,0" />
+      <Border Background="{tm:C 11111B}" CornerRadius="6" Padding="8">
+        <TextBlock x:Name="ModelagemStatus" Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

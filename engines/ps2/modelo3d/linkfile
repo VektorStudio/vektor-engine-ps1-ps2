@@ -1,0 +1,127 @@
+/*
+# _____     ___ ____     ___ ____
+#  ____|   |    ____|   |        | |____|
+# |     ___|   |____ ___|    ____| |    \    PS2DEV Open Source Project.
+#-----------------------------------------------------------------------
+# Copyright 2001-2004, ps2dev - http://www.ps2dev.org
+# Licenced under Academic Free License version 2.0
+# Review ps2sdk README & LICENSE files for further details.
+#
+# Linkfile script for ee-ld
+#
+# A cópia da engine de PS2 do PS1 Engine Studio (o linkfile do ps2sdk, AFL-2.0, com a arena do nível da DT-105 e o heap
+# limitado por ela). O Makefile usa este no lugar do do ps2sdk (EE_LINKFILE).
+*/
+
+ENTRY(__start);
+
+PHDRS {
+  text PT_LOAD;
+}
+
+SECTIONS {
+	.text 0x00100000: {
+		_ftext = . ;
+		*(.text)
+		*(.text.*)
+		*(.gnu.linkonce.t*)
+		KEEP(*(.init))
+		KEEP(*(.fini))
+		QUAD(0)
+	} :text
+
+	PROVIDE(_etext = .);
+	PROVIDE(etext = .);
+
+	/* Global/static constructors and deconstructors. */
+	.ctors ALIGN(16): {
+		KEEP(*crtbegin*.o(.ctors))
+		KEEP(*(EXCLUDE_FILE(*crtend*.o) .ctors))
+		KEEP(*(SORT(.ctors.*)))
+		KEEP(*(.ctors))
+	}
+	.dtors ALIGN(16): {
+		KEEP(*crtbegin*.o(.dtors))
+		KEEP(*(EXCLUDE_FILE(*crtend*.o) .dtors))
+		KEEP(*(SORT(.dtors.*)))
+		KEEP(*(.dtors))
+	}
+
+	.reginfo : { *(.reginfo) }
+
+	.data ALIGN(128): {
+		_fdata = . ;
+		*(.data)
+		*(.data.*)
+		*(.gnu.linkonce.d*)
+		SORT(CONSTRUCTORS)
+	}
+
+	/* Static data.  */
+	.rodata ALIGN(128): {
+		*(.rodata)
+		*(.rodata.*)
+		*(.gnu.linkonce.r*)
+	}
+
+	.rdata ALIGN(128): { *(.rdata) }
+	.gcc_except_table ALIGN(128): { *(.gcc_except_table) }
+
+	_gp = ALIGN(128) + 0x7ff0;
+	.lit4 ALIGN(128): { *(.lit4) }
+	.lit8 ALIGN(128): { *(.lit8) }
+
+	.sdata ALIGN(128): {
+		*(.sdata)
+		*(.sdata.*)
+		*(.gnu.linkonce.s*)
+	}
+
+	_edata = .;
+	PROVIDE(edata = .);
+
+	/* Uninitialized data.  */
+	.sbss ALIGN(128) : {
+		_fbss = . ;
+		*(.sbss)
+		*(.sbss.*)
+		*(.gnu.linkonce.sb*)
+		*(.scommon)
+	}
+
+	.bss ALIGN(128) : {
+		*(.bss)
+		*(.bss.*)
+		*(.gnu.linkonce.b*)
+		*(COMMON)
+	}
+	_end_bss = .;
+
+	_end = . ;
+	PROVIDE(end = .);
+
+	/* DT-105, o mapa dos 32 MB da engine (docs/ps2/MAPA_DA_ENGINE_PS2.md, "O mapa da memória"): o ELF desde 0x00100000,
+	 * o heap do newlib logo depois do _end e limitado pelo _heap_size até a arena do nível, a arena do nível num endereço
+	 * fixo (os vetores grandes do mundo, do Lua e dos pacotes de teste, marcados com ARENA_NIVEL no mapa.h) e a pilha nos
+	 * últimos 128 KB. A arena fica fora dos segmentos do ELF (NOLOAD e :NONE: o carregador não escreve nada nela; o main
+	 * zera no começo). */
+	.arena_nivel 0x015F8000 (NOLOAD) : {
+		_arena_nivel = . ;
+		*(.arena_nivel)
+		_arena_nivel_fim = . ;
+	} :NONE
+
+	.spad 0x70000000: {
+		*(.spad)
+	}
+
+	/* Symbols needed by crt0.s.  */
+	/* o heap (o SetupHeap do crt0: do _end até _end + _heap_size; o sbrk recusa passar do EndOfHeap) termina na arena */
+	_heap_size = 0x015F8000 - _end;
+	PROVIDE(_stack = -1);
+	PROVIDE(_stack_size = 128 * 1024);
+}
+
+/* o mapa conferido na hora de montar o ELF: o ELF termina antes da arena e a arena antes da pilha */
+ASSERT(_end <= 0x015F8000, "DT-105: o ELF (codigo, dados e bss) passou do comeco da arena do nivel (0x015F8000)");
+ASSERT(_arena_nivel_fim <= 0x01FE0000, "DT-105: a arena do nivel passou do comeco da pilha (0x01FE0000)");

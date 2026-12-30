@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "runtime.llamacpp-b11580-vulkan",
+      "name": "llama.cpp b11580 (Vulkan x64)",
+      "category": "Runtime de texto",
+      "license": "MIT",
+      "repository": "ggml-org/llama.cpp",
+      "revision": "b11580",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b11580/llama-b11580-bin-win-vulkan-x64.zip",
+      "sha256": "6e520f0b8bbc6608b53d70065ed80ee90d33acf1636f886d965e0c87f708dff2",
+      "directory": "llamacpp",
+      "entrypoint": "llama-completion.exe"
+    },
+    {
+      "id": "runtime.stable-diffusion-cpp-d637cfb-vulkan",
+      "name": "stable-diffusion.cpp d637cfb (Vulkan x64)",
+      "category": "Runtime de imagem",
+      "license": "MIT",
+      "repository": "leejet/stable-diffusion.cpp",
+      "revision": "master-959-d637cfb",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-959-d637cfb/sd-master-d637cfb-bin-win-vulkan-x64.zip",
+      "sha256": "b28606d62b8b819bf9d91bd7224a04513aa33edac30f9487d5172af5a59785f2",
+      "directory": "sdcpp",
+      "entrypoint": "sd-cli.exe"
+    }
+  ]
+}

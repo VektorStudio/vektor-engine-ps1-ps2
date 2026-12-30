@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- O executável de entrada do PS1 (21/10, aval do usuário): o mesmo Studio (Ps1Engine.Studio), só com o PS1 na tela inicial -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- o manifesto com as versões do Windows: sem ele o ▶ Jogar fechava o Studio (a janela-filha em camadas) -->
+    <ApplicationManifest Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))">..\Ps1Engine.Studio\app.manifest</ApplicationManifest>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PS1VektorStudio</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('..\Ps1Engine.Studio\Assets\app.ico')">
+    <ApplicationIcon>..\Ps1Engine.Studio\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ps1Engine.Studio\Ps1Engine.Studio.csproj" />
+  </ItemGroup>
+</Project>

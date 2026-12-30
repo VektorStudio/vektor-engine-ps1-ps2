@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+        xmlns:tm="using:Ps1Engine.Studio.Temas"
+        x:Class="Ps1Engine.Studio.Views.CapaWindow"
+        x:DataType="vm:CapaViewModel"
+        x:CompileBindings="True"
+        Width="1180" Height="760" Background="{tm:C 1E1E2E}"
+        Title="Capa e manual">
+  <!-- O editor de capa e de manual (itens 40a e 40b). A regra está no CapaViewModel. -->
+  <Window.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Documento:" VerticalAlignment="Center" />
+        <ComboBox x:Name="DocumentosCombo" ItemsSource="{Binding Documentos}" MinWidth="140" SelectionChanged="OnDocumentoEscolhido" />
+        <TextBox x:Name="NomeBox" Text="{Binding Nome}" Width="140" />
+        <Button Classes="acao" Content="📄 Novo / abrir pelo nome" Click="OnAbrirNomeClick" />
+        <Button Classes="acao" Content="💾 Salvar" Command="{Binding SalvarCommand}" />
+        <Button x:Name="ExportarBotao" Classes="acao" Content="📤 Exportar PNG e PDF" Command="{Binding ExportarCommand}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Modelo:" VerticalAlignment="Center" />
+        <ComboBox x:Name="ModeloCombo" ItemsSource="{Binding Modelos}" SelectedIndex="{Binding ModeloIndex}" MinWidth="380" />
+        <Button Classes="acao" Content="◀" Command="{Binding PaginaAnteriorCommand}" />
+        <TextBlock Text="{Binding PaginaTexto}" VerticalAlignment="Center" />
+        <Button Classes="acao" Content="▶" Command="{Binding ProximaPaginaCommand}" />
+        <Button Classes="acao" Content="➕ Página" Command="{Binding NovaPaginaCommand}" />
+        <Button Classes="acao" Content="🗑 Página" Command="{Binding ApagarPaginaCommand}" />
+        <Button Classes="acao" Content="🎮 Página de comandos" Command="{Binding PaginaComandosCommand}" ToolTip.Tip="Uma página do manual com os comandos do projeto: o controls.json (PS1) ou os da engine e o &quot;comandos&quot; do ps2projeto.json (PS2)" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Área reservada:" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding Reservadas}" SelectedIndex="{Binding ReservadaIndex}" MinWidth="260" />
+        <Button Classes="acao" Content="🖼 Pôr o meu arquivo..." Click="OnReservadaClick" ToolTip.Tip="A tarja do console ou o selo de classificação que você tem o direito de usar, no tamanho exato da área" />
+        <TextBlock Text="Região:" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding Regioes}" SelectedIndex="{Binding RegiaoIndex}" MinWidth="110" />
+        <Button Classes="acao" Content="➕ Região" Command="{Binding AdicionarRegiaoCommand}" />
+      </StackPanel>
+      <TextBlock Classes="dica" Text="Medidas em milímetros. As guias tracejadas mostram as áreas do modelo; as vermelhas são do logo do console e do selo de classificação: marcas registradas e selos que só valem com a classificação de verdade, que você preenche se tiver o direito de usar. As guias não vão para a exportação. Confira as medidas com a gráfica antes de imprimir." />
+    </StackPanel>
+    <Border DockPanel.Dock="Bottom" Background="{tm:C 11111B}" CornerRadius="6" Padding="8" Margin="0,8,0,0">
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" />
+    </Border>
+    <Grid ColumnDefinitions="230,*,280">
+      <DockPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock DockPanel.Dock="Top" Text="Elementos (o de baixo fica por cima)" FontWeight="Bold" Margin="0,0,0,4" />
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="acao" Content="➕ Texto" Command="{Binding AdicionarTextoCommand}" />
+            <Button Classes="acao" Content="➕ Imagem..." Click="OnImagemClick" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="acao" Content="➕ Faixa" Command="{Binding AdicionarRetanguloCommand}" />
+            <Button Classes="acao" Content="🗑" Command="{Binding ApagarElementoCommand}" />
+            <Button Classes="acao" Content="⬆" Command="{Binding SubirElementoCommand}" />
+            <Button Classes="acao" Content="⬇" Command="{Binding DescerElementoCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <ListBox x:Name="ElementosLista" ItemsSource="{Binding Elementos}" SelectedIndex="{Binding ElementoIndex}" Background="{tm:C 181825}" />
+      </DockPanel>
+      <!-- a prévia da capa. cor fixa de propósito: a arte é vista sobre o mesmo fundo escuro em todo tema (designed.md) -->
+      <Border Grid.Column="1" Background="#11111B" CornerRadius="6" Padding="6">
+        <Image x:Name="PreviaImagem" Source="{Binding Previa}" Stretch="Uniform" />
+      </Border>
+      <ScrollViewer Grid.Column="2" Margin="8,0,0,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Página" FontWeight="Bold" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Fundo:" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Fundo}" Width="100" />
+          </StackPanel>
+          <TextBlock Text="{Binding Tipo, StringFormat='Elemento: {0}'}" FontWeight="Bold" />
+          <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto">
+            <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Grid.Column="1" Value="{Binding X}" Increment="1" FormatString="0.0" />
+            <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="6,0,4,0" />
+            <NumericUpDown Grid.Column="3" Value="{Binding Y}" Increment="1" FormatString="0.0" />
+            <TextBlock Grid.Row="1" Text="L" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding L}" Increment="1" Minimum="1" FormatString="0.0" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="A" VerticalAlignment="Center" Margin="6,0,4,0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding A}" Increment="1" Minimum="1" FormatString="0.0" />
+          </Grid>
+          <TextBlock Text="Texto" />
+          <TextBox Text="{Binding Texto}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Tamanho (pt)" VerticalAlignment="Center" />
+            <NumericUpDown Value="{Binding Fonte}" Increment="1" Minimum="4" Maximum="200" Width="110" />
+            <CheckBox Content="Negrito" IsChecked="{Binding Negrito}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Cor" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Cor}" Width="90" />
+            <ComboBox ItemsSource="{Binding Alinhamentos}" SelectedIndex="{Binding AlinharIndex}" />
+          </StackPanel>
+          <TextBlock x:Name="GerarArteTitulo" Text="Arte pela IA" FontWeight="Bold" Margin="0,10,0,0" />
+          <TextBox Text="{Binding Prompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="50" />
+          <Button x:Name="GerarArteBotao" Classes="acao" Content="🎨 Gerar a arte (IA de imagem do Studio)" Command="{Binding GerarArteCommand}" IsEnabled="{Binding !Ocupado}" />
+          <TextBlock x:Name="GerarArteAviso" Classes="dica" Text="Usa o motor de imagem da Produção IA (o FLUX ou o leve, o SD 1.5 com o LCM). A imagem de 512x512 entra na frente da capa; ajuste o tamanho e a posição ao lado." />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

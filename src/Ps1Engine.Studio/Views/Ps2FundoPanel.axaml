@@ -1,0 +1,266 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             x:Class="Ps1Engine.Studio.Views.Ps2FundoPanel"
+             x:DataType="vm:Ps2FundoViewModel"
+             x:CompileBindings="True">
+  <!-- HE17 (22/11/2026): o fundo pré-renderizado com câmera fixa (docs/ps2/FUNDO_PRE_RENDERIZADO.md). A conta toda fica no
+       Ps2FundoCena do Core; a tela só desenha e chama. As seções seguem as da 🏠 Cena (abrem e fecham). -->
+  <UserControl.Styles>
+    <Style Selector="NumericUpDown">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="Width" Value="62" />
+      <Setter Property="FormatString" Value="0.##" />
+    </Style>
+    <Style Selector="Border.grupo Button">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="340,8,*" Margin="6">
+    <ScrollViewer Grid.Column="0">
+      <StackPanel Spacing="6" Margin="0,0,8,0">
+
+        <!-- 🖼 O fundo -->
+        <StackPanel x:Name="FundoSecaoArquivo" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoArquivoAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🖼 O fundo e a imagem" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoArquivoAbre.IsChecked}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ComboBox x:Name="FundosCombo" ItemsSource="{Binding Fundos}" SelectedItem="{Binding FundoEscolhido}" MinWidth="110" />
+              <Button Classes="acao" Content="📂 Abrir" Command="{Binding AbrirFundoCommand}" />
+              <Button x:Name="FundoNovoBotao" Classes="acao" Content="➕ Novo" Command="{Binding NovoCommand}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Nome" VerticalAlignment="Center" />
+              <TextBox x:Name="FundoNomeBox" Text="{Binding Nome}" Width="90" MaxLength="8" ToolTip.Tip="O nome no disco: disco/FUNDOS/NOME.FND (de 1 a 8 letras, números ou _)" />
+              <TextBlock Text="Sala" VerticalAlignment="Center" />
+              <TextBox x:Name="FundoSalaBox" Text="{Binding Sala}" Width="110" Watermark="cozinha" ToolTip.Tip="O nome da sala do entrar_sala(nome): o Lua gerado põe este fundo na função dela" />
+            </StackPanel>
+            <WrapPanel>
+              <Button x:Name="FundoImagemBotao" Classes="acao" Content="🖼 Abrir imagem..." Click="OnAbrirImagemClick" Margin="0,0,4,4" ToolTip.Tip="Importe uma imagem própria (PNG, JPG) ou foto. É cortada no meio para o formato da tela e esticada para 640 x 448." />
+              <Button x:Name="FundoCenaBotao" Classes="acao" Content="🎬 Abrir cena..." Click="OnAbrirCenaClick" Margin="0,0,4,4" ToolTip.Tip="Uma cena .blend, .glb ou .gltf: o Blender renderiza com a câmera da engine e dá o Z exato" />
+              <Button Classes="acao" Content="🎬 Renderizar" Command="{Binding RenderizarCommand}" IsEnabled="{Binding !Ocupado}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Text="{Binding FonteInfo}" Classes="dica" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🎥 A câmera -->
+        <StackPanel x:Name="FundoSecaoCamera" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoCameraAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🎥 A câmera" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoCameraAbre.IsChecked}">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Posição" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="FundoCamX" Value="{Binding CamX}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding CamY}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding CamZ}" Increment="0.1" FormatString="0.###" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Alvo" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding AlvoX}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding AlvoY}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding AlvoZ}" Increment="0.1" FormatString="0.###" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Giro °" Width="62" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Giro}" Increment="1" />
+              <TextBlock Text="Inclinação °" VerticalAlignment="Center" Margin="6,0,0,0" />
+              <NumericUpDown Value="{Binding Inclinacao}" Increment="1" Minimum="-89" Maximum="89" />
+            </StackPanel>
+            <CheckBox Content="Tela larga (16:9)" IsChecked="{Binding TelaLarga}" />
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="O campo de visão é o da engine (fixo). Mexa na posição, no alvo ou no giro e na inclinação até a grade do chão casar com o chão da imagem. Na ferramenta 🎥: arrastar gira, Shift + arrastar anda, a roda sobe e desce." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🚧 A colisão -->
+        <StackPanel x:Name="FundoSecaoFormas" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoFormasAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🚧 Áreas de colisão" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoFormasAbre.IsChecked}">
+            <ListBox x:Name="FundoFormasList" ItemsSource="{Binding Formas}" SelectedIndex="{Binding FormaIndex}" MaxHeight="120" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Altura (m)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding AlturaForma}" Increment="0.1" Minimum="0.05" Maximum="20" />
+              <TextBlock Text="Largura da faixa" VerticalAlignment="Center" Margin="6,0,0,0" />
+              <NumericUpDown Value="{Binding LarguraFaixa}" Increment="0.1" Minimum="0.05" Maximum="20" />
+            </StackPanel>
+            <Button Classes="acao" Content="🗑 Apagar a forma" Command="{Binding ApagarFormaCommand}" />
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Desenhe no chão da imagem com ▭, ◯ ou 〰. Cada forma vira uma caixa do ps2.parede (o círculo e a faixa, caixas que os cobrem) e, com a fonte ligada, um volume no Z. A altura e a largura mudam a forma escolhida na lista." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🌗 A profundidade -->
+        <StackPanel x:Name="FundoSecaoZ" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoZAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🌗 A profundidade (o Z)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoZAbre.IsChecked}">
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="O Z final é o maior das fontes ligadas (o teste GEQUAL da engine)." />
+            <CheckBox Content="As formas da colisão como volumes" IsChecked="{Binding FonteFormas}" />
+            <CheckBox Content="As máscaras à mão" IsChecked="{Binding FonteMascaras}" />
+            <CheckBox x:Name="FundoFonteIaBox" Content="A IA de profundidade, calibrada pelo chão" IsChecked="{Binding FonteIa}" IsEnabled="{Binding IaDisponivel}" />
+            <CheckBox Content="O Z do render da cena (Blender)" IsChecked="{Binding FonteRender}" />
+            <Button x:Name="CalcularIaBotao" Classes="acao" Content="🤖 Calcular a profundidade (IA)" Command="{Binding CalcularIaCommand}" IsEnabled="{Binding IaDisponivel}" />
+            <TextBlock x:Name="FundoIaAviso" Text="{Binding IaAviso}" Classes="dica" TextWrapping="Wrap" />
+            <TextBlock Classes="rotulo" Text="MÁSCARAS" Margin="0,4,0,0" />
+            <ListBox x:Name="FundoMascarasList" ItemsSource="{Binding Mascaras}" SelectedIndex="{Binding MascaraIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="Distância (m)" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding DistanciaMascara}" Increment="0.25" Minimum="1" Maximum="1999" />
+              <Button Classes="acao" Content="🗑 Apagar" Command="{Binding ApagarMascaraCommand}" />
+            </StackPanel>
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Com ✂, contorne o que fica na frente do jogador (um pilar, a mesa): vira um cartão de frente para a câmera naquela distância." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🎬 A zona da câmera -->
+        <StackPanel x:Name="FundoSecaoZona" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoZonaAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🟩 A zona da câmera" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoZonaAbre.IsChecked}">
+            <CheckBox Content="Automática (o chão visto a até 12 m e as formas)" IsChecked="{Binding ZonaAuto}" />
+            <StackPanel Orientation="Horizontal" Spacing="2" IsEnabled="{Binding !ZonaAuto}">
+              <TextBlock Text="De" Width="30" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding ZonaX1}" Increment="0.5" />
+              <NumericUpDown Value="{Binding ZonaY1}" Increment="0.5" />
+              <NumericUpDown Value="{Binding ZonaZ1}" Increment="0.5" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2" IsEnabled="{Binding !ZonaAuto}">
+              <TextBlock Text="até" Width="30" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding ZonaX2}" Increment="0.5" />
+              <NumericUpDown Value="{Binding ZonaY2}" Increment="0.5" />
+              <NumericUpDown Value="{Binding ZonaZ2}" Increment="0.5" />
+            </StackPanel>
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Com o jogador dentro desta caixa, a câmera corta para a deste fundo (o ps2.fundo do Lua gerado). Na prévia, o retângulo verde no chão." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🚪 Passagens entre salas pré-renderizadas -->
+        <StackPanel x:Name="FundoSecaoPassagens" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoPassagensAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🚪 Passagens (portas, estradas, caminhos)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoPassagensAbre.IsChecked}">
+            <ListBox ItemsSource="{Binding Passagens}" SelectedIndex="{Binding PassagemIndex}" MaxHeight="90" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ComboBox ItemsSource="{x:Static vm:Ps2FundoViewModel.TiposPassagem}" SelectedIndex="{Binding PassagemTipoIndex}" Width="96" />
+              <TextBox Text="{Binding PassagemDestino}" Width="120" Watermark="sala destino" />
+              <TextBox Text="{Binding PassagemNome}" Width="90" Watermark="nome" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Pos X/Z/R" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding PassagemX}" Increment="0.5" />
+              <NumericUpDown Value="{Binding PassagemZ}" Increment="0.5" />
+              <NumericUpDown Value="{Binding PassagemRaio}" Increment="0.2" Minimum="0.3" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Chegada X/Z" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding PassagemChegadaX}" Increment="0.5" />
+              <NumericUpDown Value="{Binding PassagemChegadaZ}" Increment="0.5" />
+              <Button Classes="acao" Content="➕ Ligar" Command="{Binding AdicionarPassagemCommand}" />
+              <Button Classes="acao" Content="🗑" Command="{Binding ApagarPassagemCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ✨ Camadas animadas sobre o fundo (neon, névoa, brilho, com teste Z) -->
+        <StackPanel x:Name="FundoSecaoCamadas" Classes="secao">
+          <ToggleButton x:Name="FundoSecaoCamadasAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="✨ Camadas animadas (neon, névoa, brilho)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="4" Margin="4,4,0,2" IsVisible="{Binding #FundoSecaoCamadasAbre.IsChecked}">
+            <ListBox ItemsSource="{Binding Camadas}" SelectedIndex="{Binding CamadaIndex}" MaxHeight="90" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBox Text="{Binding CamadaNome}" Width="96" Watermark="nome" />
+              <ComboBox ItemsSource="{x:Static vm:Ps2FundoViewModel.ModosCamada}" SelectedIndex="{Binding CamadaModoIndex}" Width="140" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="X/Y/W/H" VerticalAlignment="Center" FontSize="11" />
+              <NumericUpDown Value="{Binding CamadaX}" Increment="8" />
+              <NumericUpDown Value="{Binding CamadaY}" Increment="8" />
+              <NumericUpDown Value="{Binding CamadaW}" Increment="8" Minimum="4" />
+              <NumericUpDown Value="{Binding CamadaH}" Increment="8" Minimum="4" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <TextBlock Text="Z/Scr/Hz/Amp" VerticalAlignment="Center" FontSize="11" />
+              <NumericUpDown Value="{Binding CamadaZ}" Increment="0.5" Minimum="1" Maximum="1999" />
+              <NumericUpDown Value="{Binding CamadaScrollX}" Increment="5" />
+              <NumericUpDown Value="{Binding CamadaFlickerHz}" Increment="0.5" Minimum="0" />
+              <NumericUpDown Value="{Binding CamadaPulseAmp}" Increment="0.1" Minimum="0" Maximum="1" />
+            </StackPanel>
+            <WrapPanel>
+              <CheckBox Content="Teste de Z (atores passam atrás/na frente)" IsChecked="{Binding CamadaZTeste}" Margin="0,0,8,0" />
+              <Button Classes="acao" Content="➕ Camada" Command="{Binding AdicionarCamadaCommand}" Margin="0,0,4,0" />
+              <Button Classes="acao" Content="🗑" Command="{Binding ApagarCamadaCommand}" />
+            </WrapPanel>
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Até 8 camadas por fundo (FUNDO_CAMADAS_MAX, zero malloc). Cada camada gera ps2.fundo_camada(...) em scripts/fundos_gerado.lua." />
+          </StackPanel>
+        </StackPanel>
+
+        <Button x:Name="FundoSalvarBotao" Classes="acao" Content="💾 Salvar o fundo (.FND, json e Lua)" Command="{Binding SalvarCommand}" IsEnabled="{Binding !Ocupado}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" />
+        <TextBlock Classes="dica" TextWrapping="Wrap" Text="Grava fundos/NOME.fundo.json, disco/FUNDOS/NOME.FND, a prévia e o scripts/fundos_gerado.lua. No jogo.lua: local fundos = require(&quot;fundos_gerado&quot;) e, no entrar_sala(nome), fundos.montar(nome)." />
+        <TextBlock x:Name="FundoStatusText" Text="{Binding Status}" Classes="dica" TextWrapping="Wrap" />
+        <TextBlock x:Name="FundoRelatorioText" Text="{Binding Relatorio}" Classes="dica" TextWrapping="Wrap" FontFamily="{StaticResource FonteMono}" />
+      </StackPanel>
+    </ScrollViewer>
+    <DockPanel Grid.Column="2">
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <TextBlock Classes="rotulo" Text="Ferramenta" />
+            <ComboBox x:Name="FundoFerramentaCombo" ItemsSource="{x:Static vm:Ps2FundoViewModel.Ferramentas}" SelectedIndex="{Binding Ferramenta}" MinWidth="130" />
+            <Button Content="✔ Concluir" Command="{Binding ConcluirCommand}" ToolTip.Tip="Termina a faixa ou fecha a máscara (ou o botão direito, ou o clique duplo)" />
+            <Button Content="✖ Cancelar" Command="{Binding CancelarCommand}" ToolTip.Tip="Joga fora o desenho em andamento" />
+          </StackPanel>
+        </Border>
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="rotulo" Text="Ver" />
+            <CheckBox Content="Grade do chão" IsChecked="{Binding MostrarGrade}" />
+            <CheckBox x:Name="FundoMostrarZBox" Content="O Z em cinza" IsChecked="{Binding MostrarZ}" />
+            <Button Content="🧍 Tirar o boneco" Command="{Binding TirarBonecoCommand}" />
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+      <Border Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+        <views:Ps2FundoTela x:Name="Tela" />
+      </Border>
+    </DockPanel>
+  </Grid>
+</UserControl>

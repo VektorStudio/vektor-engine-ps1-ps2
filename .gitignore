@@ -1,0 +1,61 @@
+# Saidas de build .NET
+**/bin/
+**/obj/
+
+# Objetos e binarios C / console
+*.o
+*.d
+*.a
+*.ELF
+*.elf
+*.iso
+*.ISO
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs, caches e saidas geradas
+logs/
+**/logs/
+tools/verify/saida/
+/build/
+runtime/build/
+/output/
+.tmp/
+**/.tmp/
+*.log
+*.trx
+*.stackdump
+
+# BIOS da Sony: NUNCA versionar (questao legal)
+bios/
+**/bios/
+*.BIN
+SCPH*
+
+# PDFs comerciais / manuais pagos (NAO versionar no Git)
+*.pdf
+*.PDF
+
+# Referencias e toolchains externas (baixar via scripts/bootstrap.ps1)
+engines/ps2/terceiros/
+tools/toolchains/
+tools/bin/
+tools/blender/
+tools/ffmpeg/
+VektorEngineLite/
+DocumentacaoExterna/
+
+# Dumps e caches locais de IA
+codigo_fonte_completo_engine.txt
+codigo_fonte_partes/
+.claude/
+
+# Executaveis e DLLs
+*.exe
+*.EXE
+*.dll
+*.pdb

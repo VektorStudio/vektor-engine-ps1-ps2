@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.RotatePanel"
+             x:DataType="vm:RotateViewModel"
+             x:CompileBindings="True">
+  <!-- Girar a seleção (painel de propriedades do Viewport). Só a tela: a regra está no RotateViewModel (MVVM). -->
+  <StackPanel Spacing="2">
+    <StackPanel.Styles>
+      <Style Selector="Button.passo">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="Background" Value="{tm:C 313244}" />
+        <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      </Style>
+    </StackPanel.Styles>
+    <StackPanel Orientation="Horizontal" Spacing="3">
+      <TextBlock Text="Girar seleção:" FontSize="11" VerticalAlignment="Center" Foreground="{tm:C BAC2DE}" />
+      <ComboBox x:Name="RotAxisBox" FontSize="11" ItemsSource="{x:Static vm:RotateViewModel.AxisNames}" SelectedIndex="{Binding AxisIndex}"
+                ToolTip.Tip="Eixo do giro (Y = em pé, gira como uma porta)" />
+      <NumericUpDown x:Name="RotAngleBox" Minimum="0" Maximum="360" Increment="1" FormatString="0.#" Width="96" FontSize="11"
+                     Value="{Binding Angle}" IsEnabled="{Binding HasSelection}"
+                     ToolTip.Tip="Ângulo de 0 a 360°: põe todos os selecionados nesse ângulo (as setas mudam 1° por clique)" />
+      <Button x:Name="RotMinus90" Classes="passo" Content="−90°" Command="{Binding StepCommand}" CommandParameter="-90" ToolTip.Tip="Gira cada selecionado −90° no eixo escolhido" />
+      <Button x:Name="RotMinus1" Classes="passo" Content="−1°" Command="{Binding StepCommand}" CommandParameter="-1" ToolTip.Tip="Gira cada selecionado −1° no eixo escolhido" />
+      <Button x:Name="RotPlus1" Classes="passo" Content="+1°" Command="{Binding StepCommand}" CommandParameter="1" ToolTip.Tip="Gira cada selecionado +1° no eixo escolhido" />
+      <Button x:Name="RotPlus90" Classes="passo" Content="+90°" Command="{Binding StepCommand}" CommandParameter="90" ToolTip.Tip="Gira cada selecionado +90° no eixo escolhido" />
+    </StackPanel>
+    <TextBlock Text="{Binding Info}" FontSize="10" Foreground="{tm:C A6ADC8}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

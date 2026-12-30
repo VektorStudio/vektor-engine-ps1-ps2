@@ -1,0 +1,17 @@
+# Perfil pronto (CP3): o perseguidor. Fica de guarda; vendo ou ouvindo o jogador, vai atrás dele até pelas portas.
+personagem "Perseguidor"
+var giro = 30                       # graus por segundo de guarda
+
+estado guardar
+  girar giro
+  se ve ou ouviu
+    ir perseguir
+  fim
+
+estado perseguir
+  perseguir_entre_salas
+  se distancia <= alcance
+    atacar
+  senao
+    andar_para_jogador correndo
+  fim

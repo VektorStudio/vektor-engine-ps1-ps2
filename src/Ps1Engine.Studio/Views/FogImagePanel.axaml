@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.FogImagePanel"
+             x:DataType="vm:FogImageViewModel"
+             x:CompileBindings="True">
+  <!-- Neblina em imagem da sala (painel da sala no Viewport). Só a tela: a regra está no FogImageViewModel (MVVM). -->
+  <StackPanel Spacing="3" Margin="0,4,0,4" IsEnabled="{Binding HasRoom}">
+    <StackPanel.Styles>
+      <Style Selector="NumericUpDown">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FormatString" Value="0.#" />
+        <Setter Property="Margin" Value="1" />
+      </Style>
+      <Style Selector="TextBlock.rotulo">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </StackPanel.Styles>
+    <CheckBox x:Name="FogImgOnBox" Content="Neblina em imagem (camada animada por cima da sala)" FontSize="11" IsChecked="{Binding Enabled}"
+              ToolTip.Tip="Uma textura de névoa gerada pelo Studio, repetida pela tela e andando com o vento. Custa GPU: a tela é pintada mais uma vez (a regra de peso soma)." />
+    <ComboBox x:Name="FogImgBlendBox" FontSize="11" HorizontalAlignment="Stretch"
+              ItemsSource="{x:Static vm:FogImageViewModel.BlendNames}" SelectedIndex="{Binding BlendIndex}" />
+    <Grid ColumnDefinitions="110,*,*,*" RowDefinitions="Auto,Auto">
+      <TextBlock Classes="rotulo" Text="vento U, V (texel/s)" />
+      <NumericUpDown x:Name="FogImgSuBox" Grid.Column="1" Minimum="-120" Maximum="120" Increment="1" Value="{Binding SpeedU}" />
+      <NumericUpDown x:Name="FogImgSvBox" Grid.Column="2" Minimum="-120" Maximum="120" Increment="1" Value="{Binding SpeedV}" />
+      <TextBlock Grid.Row="1" Classes="rotulo" Text="cor (R G B)" />
+      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" Increment="5" Value="{Binding Red}" />
+      <NumericUpDown Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="255" Increment="5" Value="{Binding Green}" />
+      <NumericUpDown Grid.Row="1" Grid.Column="3" Minimum="0" Maximum="255" Increment="5" Value="{Binding Blue}" />
+    </Grid>
+  </StackPanel>
+</UserControl>

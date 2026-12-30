@@ -1,0 +1,679 @@
+diff --git a/projects/ValeDoEspinho/include/room_render.h b/projects/ValeDoEspinho/include/room_render.h
+index a7d7cce9..99edf9f8 100644
+--- a/projects/ValeDoEspinho/include/room_render.h
++++ b/projects/ValeDoEspinho/include/room_render.h
+@@ -45,6 +45,10 @@ typedef struct {
+     /* a luz assada (A2, 26/10): o bloco "LUZ1" depois dos outros (3 cantos x R, G, B por primitiva; 128 = a cor de
+      * base inteira, até 255 = ~2x) ou NULL. Com ele a luz pronta usa a cor do PC no lugar da conta da luz da sala. */
+     const uint8_t *luz;
++    /* LC2 (12/11/2026): os quads do cenário (F4 0x28 e FT4 0x2C) e os cantos por primitiva da luz pronta e dos blocos do
++     * fim do arquivo: 3 sem quad, 4 com (toda primitiva ocupa 4 cantos; o triângulo deixa o 4º sem uso). */
++    uint32_t       quad_count;
++    uint32_t       cantos;
+ } TmdModel;
+ 
+ /*
+@@ -275,6 +279,8 @@ void RoomRender_CenaCiclos(uint32_t out[3], int zerar);
+ /* LC1: as contagens do caminho geral (só no build da medida): [0] as entradas, [1] as divisões pela projeção estourada, [2] as
+  * divisões pela textura torta, [3] os cortes no plano da câmera, [4] os pedaços desenhados pelo draw_tri */
+ void RoomRender_GeralContas(uint32_t out[5], int zerar);
++/* LC2 (12/11/2026): os quads do cenário desenhados inteiros (uma primitiva F4/FT4/G4/GT4) no último quadro */
++uint32_t RoomRender_QuadsDrawn(void);
+ uint16_t RoomRender_FcAgora(void);
+ void RoomRender_FcSoma(int k, uint16_t t0);
+ #endif
+diff --git a/projects/ValeDoEspinho/src/main.c b/projects/ValeDoEspinho/src/main.c
+index 4f432353..1da71811 100644
+--- a/projects/ValeDoEspinho/src/main.c
++++ b/projects/ValeDoEspinho/src/main.c
+@@ -3110,7 +3110,8 @@ static uint16_t perf_stage(int stage, uint32_t *front) {
+     const uint8_t *p = m->prims;
+     for (uint32_t i = 0; i < m->prim_count; i++) {
+         uint32_t ilen = p[1];
+-        const uint8_t *ix = ((p[3] & 0xFC) == 0x24) ? p + 18 : p + 10;
++        /* LC2: no quad com textura (0x2C) os vértices começam em +22; no liso (0x28), em +10 como no F3 (os 3 primeiros) */
++        const uint8_t *ix = ((p[3] & 0xFC) == 0x24) ? p + 18 : ((p[3] & 0xFC) == 0x2C) ? p + 22 : p + 10;
+         const SVECTOR *a = &m->verts[ix[0] | (ix[1] << 8)];
+         const SVECTOR *b = &m->verts[ix[2] | (ix[3] << 8)];
+         const SVECTOR *c = &m->verts[ix[4] | (ix[5] << 8)];
+@@ -6183,8 +6184,9 @@ static void Ps1_RoboSalas(uint32_t so_sala, int com_lanterna) {
+                             uint32_t fz[3], gc[5];
+                             RoomRender_CenaCiclos(fz, 0);
+                             RoomRender_GeralContas(gc, 0);
+-                            printf("PS1ENGINE:ROBOGERAL sala=%u x=%d z=%d entradas=%u div_projecao=%u div_textura=%u cortes=%u pedacos=%u\n", (unsigned)room->id,
+-                                   (int)x, (int)z, (unsigned)gc[0], (unsigned)gc[1], (unsigned)gc[2], (unsigned)gc[3], (unsigned)gc[4]);
++                            printf("PS1ENGINE:ROBOGERAL sala=%u x=%d z=%d entradas=%u div_projecao=%u div_textura=%u cortes=%u pedacos=%u quads=%u\n", (unsigned)room->id,
++                                   (int)x, (int)z, (unsigned)gc[0], (unsigned)gc[1], (unsigned)gc[2], (unsigned)gc[3], (unsigned)gc[4],
++                                   (unsigned)RoomRender_QuadsDrawn()); /* LC2: os quads desenhados inteiros no último quadro */
+                             printf("PS1ENGINE:ROBOCENA sala=%u x=%d z=%d pedacos=%u laco_rapido=%u caminho_geral=%u linhas_cpu=%u\n", (unsigned)room->id, (int)x,
+                                    (int)z, (unsigned)(fz[0] * 8u / 2152u), (unsigned)(fz[1] * 8u / 2152u), (unsigned)(fz[2] * 8u / 2152u), (unsigned)room_cpu);
+                         }
+diff --git a/projects/ValeDoEspinho/src/room_render.c b/projects/ValeDoEspinho/src/room_render.c
+index b4a1e203..eddccb48 100644
+--- a/projects/ValeDoEspinho/src/room_render.c
++++ b/projects/ValeDoEspinho/src/room_render.c
+@@ -29,6 +29,9 @@
+ static const MATRIX s_default_view = { { { 4096, 0, 0 }, { 0, 4096, 0 }, { 0, 0, 4096 } }, { 0, 0, 0 } };
+ 
+ static const RoomDefinition *s_room;
++/* LC2 (12/11/2026): os cantos por primitiva da luz pronta do mundo (3; 4 com a opção Quads), gravado pelo Studio no
++ * world_rooms_data.c: o tamanho das vagas das células */
++extern const uint8_t g_WorldLitCantos;
+ /*
+  * Cenário da sala em peças: a sala inteira (um TMD) ou, com carregamento por distância (room->cell_count > 0), as
+  * células carregadas nas vagas da arena. Cada peça tem o seu TMD, a luz pronta e a faixa dela na tabela de pedaços.
+@@ -39,7 +42,7 @@ static const RoomDefinition *s_room;
+ #define ROOM_PIECE_WHOLE 0x7FFF
+ typedef struct {
+     TmdModel model;
+-    CVECTOR *lit;            /* luz pronta: 3 cores por primitiva (ou NULL: calcula a cada quadro) */
++    CVECTOR *lit;            /* luz pronta: model.cantos cores por primitiva (ou NULL: calcula a cada quadro) */
+     uint8_t *slot;           /* vaga na arena (células) */
+     uint16_t chunk_first;    /* faixa [chunk_first, +chunk_count) da tabela de pedaços da sala */
+     uint16_t chunk_count;
+@@ -167,29 +170,45 @@ int Tmd_BindStep(TmdBindJob *j, uint32_t max) {
+             if (n >= nnorm || a >= nvert || b >= nvert || c >= nvert) return -1;
+             m->f3_count++;
+             m->ft3_count++;
++        } else if ((p[3] & 0xFC) == 0x28 && ilen == 4) {
++            /* LC2: o quad liso (Net Yaroze, tmdform): R G B modo | NORM0 VERT0 | VERT1 VERT2 | VERT3 0 */
++            uint16_t n = rd16(p + 8), a = rd16(p + 10), b = rd16(p + 12), c = rd16(p + 14), d = rd16(p + 16);
++            if (n >= nnorm || a >= nvert || b >= nvert || c >= nvert || d >= nvert) return -1;
++            m->f3_count += 2;
++            m->quad_count++;
++        } else if ((p[3] & 0xFC) == 0x2C && ilen == 7) {
++            /* LC2: o quad com textura: U0 V0 CBA | U1 V1 TSB | U2 V2 0 | U3 V3 0 | NORM0 VERT0 | VERT1 VERT2 | VERT3 0 */
++            uint16_t n = rd16(p + 20), a = rd16(p + 22), b = rd16(p + 24), c = rd16(p + 26), d = rd16(p + 28);
++            if (n >= nnorm || a >= nvert || b >= nvert || c >= nvert || d >= nvert) return -1;
++            m->f3_count += 2;
++            m->ft3_count += 2;
++            m->quad_count++;
+         }
+         p += 4 + ilen * 4;
+     }
+     j->p = p;
+     if (j->i < nprim) return 0;
+     m->prim_bytes = (uint32_t)(p - m->prims);
++    m->cantos = m->quad_count ? 4u : 3u;
+     /* a oclusão de ambiente (item 52a): o bloco "AOC1" logo depois do fim do TMD (o maior fim entre as primitivas, os
+-     * vértices e as normais), com uma entrada por primitiva; sem ele (ou com outro tamanho), nada muda */
++     * vértices e as normais), com uma entrada por primitiva; sem ele (ou com outro tamanho), nada muda. LC2: com quad,
++     * cada entrada tem 4 cantos (12 bytes) */
+     {
++        const uint32_t tam = nprim * 3u * m->cantos;
+         uint32_t fim = (uint32_t)(p - data);
+         uint32_t fv = j->base_off + j->vert_top + nvert * 8, fn = j->base_off + j->norm_top + nnorm * 8;
+         if (fv > fim) fim = fv;
+         if (fn > fim) fim = fn;
+         fim = (fim + 3u) & ~3u;
+-        if (fim + 8u <= size && rd32(data + fim) == 0x31434F41u && rd32(data + fim + 4) == nprim && fim + 8u + nprim * 9u <= size)
++        if (fim + 8u <= size && rd32(data + fim) == 0x31434F41u && rd32(data + fim + 4) == nprim && fim + 8u + tam <= size)
+             m->ao = data + fim + 8;
+         /* item 60d: a normal suave de cada canto, logo depois (o PC grava a oclusão primeiro, se houver) */
+-        if (m->ao) fim += 8u + ((nprim * 9u + 3u) & ~3u);
+-        if (fim + 8u <= size && rd32(data + fim) == 0x314E4D53u && rd32(data + fim + 4) == nprim && fim + 8u + nprim * 9u <= size)
++        if (m->ao) fim += 8u + ((tam + 3u) & ~3u);
++        if (fim + 8u <= size && rd32(data + fim) == 0x314E4D53u && rd32(data + fim + 4) == nprim && fim + 8u + tam <= size)
+             m->smooth = (const int8_t *)(data + fim + 8);
+         /* A2: a luz assada ("LUZ1"), depois dos dois (o PC grava nessa ordem) */
+-        if (m->smooth) fim += 8u + ((nprim * 9u + 3u) & ~3u);
+-        if (fim + 8u <= size && rd32(data + fim) == 0x315A554Cu && rd32(data + fim + 4) == nprim && fim + 8u + nprim * 9u <= size)
++        if (m->smooth) fim += 8u + ((tam + 3u) & ~3u);
++        if (fim + 8u <= size && rd32(data + fim) == 0x315A554Cu && rd32(data + fim + 4) == nprim && fim + 8u + tam <= size)
+             m->luz = data + fim + 8;
+     }
+     j->stage = 2;
+@@ -589,7 +608,8 @@ int RoomRender_Activate(const RoomDefinition *room, uint8_t *arena, uint32_t cap
+             if (room->cells[c].prim_count > max_prims) max_prims = room->cells[c].prim_count;
+         }
+         s_slot_tmd_bytes = (max_bytes + 2047u) / 2048u * 2048u;
+-        s_slot_bytes = s_slot_tmd_bytes + ((max_prims * 3 * (uint32_t)sizeof(CVECTOR) + 3u) & ~3u);
++        /* LC2: os cantos por primitiva da luz pronta do mundo (3, ou 4 com os quads) */
++        s_slot_bytes = s_slot_tmd_bytes + ((max_prims * (uint32_t)g_WorldLitCantos * (uint32_t)sizeof(CVECTOR) + 3u) & ~3u);
+         uint32_t n = s_slot_bytes > 0 ? (capacity - used) / s_slot_bytes : 0;
+         if (n > ROOM_MAX_PIECES) n = ROOM_MAX_PIECES;
+         for (uint32_t i = 0; i < n; i++) {
+@@ -825,9 +845,10 @@ uint32_t RoomRender_AoCorners(void) { return s_ao_corners; }
+ void RoomRender_SetSmooth(int on) { s_smooth_enabled = on; }
+ uint32_t RoomRender_SmoothCorners(void) { return s_smooth_corners; }
+ 
+-/* a normal suave do canto j da primitiva i (item 60d): os bytes x 127 viram Q12 (x 32, 127 x 32 = 4064 ~ 1,0) */
+-static void smooth_normal(const int8_t *s, uint32_t i, int j, SVECTOR *n) {
+-    const int8_t *q = s + i * 9u + (uint32_t)j * 3u;
++/* a normal suave do canto j da primitiva i (item 60d): os bytes x 127 viram Q12 (x 32, 127 x 32 = 4064 ~ 1,0); LC2:
++ * cantos = os cantos por primitiva do bloco (3, ou 4 com quad) */
++static void smooth_normal(const int8_t *s, uint32_t i, int j, uint32_t cantos, SVECTOR *n) {
++    const int8_t *q = s + (i * cantos + (uint32_t)j) * 3u;
+     n->vx = (int16_t)(q[0] * 32);
+     n->vy = (int16_t)(q[1] * 32);
+     n->vz = (int16_t)(q[2] * 32);
+@@ -2364,24 +2385,29 @@ static uint32_t draw_reflexo(const RoomDefinition *room, const TmdModel *m, cons
+     const long ot_len = (long)ot_length;
+     uint32_t drawn = 0;
+     const uint8_t *p = m->prims;
+-    for (uint32_t i = 0; i < m->prim_count; i++) {
++    /* LC2: o quad vai como os seus dois triângulos, os cantos (0, 1, 2) e (2, 1, 3) */
++    static const uint8_t s_tri_cantos[2][3] = { { 0, 1, 2 }, { 2, 1, 3 } };
++    int cheio = 0;
++    for (uint32_t i = 0; i < m->prim_count && !cheio; i++) {
+         const uint32_t ilen = p[1], code = p[3] & 0xFC;
+         const uint8_t *q = p;
+         p += 4 + ilen * 4;
+-        const SVECTOR *v0, *v1, *v2;
+-        if (code == 0x24 && ilen == 5) {
+-            v0 = &m->verts[rd16(q + 18)];
+-            v1 = &m->verts[rd16(q + 20)];
+-            v2 = &m->verts[rd16(q + 22)];
+-        } else if (code == 0x20 && ilen == 3) {
+-            v0 = &m->verts[rd16(q + 10)];
+-            v1 = &m->verts[rd16(q + 12)];
+-            v2 = &m->verts[rd16(q + 14)];
+-        } else {
+-            continue;
+-        }
++        const SVECTOR *vq[4];
++        int at, nv = 3;
++        if (code == 0x24 && ilen == 5) at = 18;
++        else if (code == 0x20 && ilen == 3) at = 10;
++        else if (code == 0x2C && ilen == 7) at = 22, nv = 4;
++        else if (code == 0x28 && ilen == 4) at = 10, nv = 4;
++        else continue;
++        for (int j = 0; j < nv; j++) vq[j] = &m->verts[rd16(q + at + j * 2)];
++        for (int s = 0; s < nv - 2; s++) {
++        const uint8_t *cj = s_tri_cantos[s];
++        const SVECTOR *v0 = vq[cj[0]], *v1 = vq[cj[1]], *v2 = vq[cj[2]];
+         uint32_t off = *offset;
+-        if (off + sizeof(POLY_FT3) > pool_size) break;
++        if (off + sizeof(POLY_FT3) > pool_size) {
++            cheio = 1;
++            break;
++        }
+         gte_ldv3(v0, v1, v2);
+         gte_rtpt();
+         uint32_t flag;
+@@ -2405,7 +2431,7 @@ static uint32_t draw_reflexo(const RoomDefinition *room, const TmdModel *m, cons
+         uint8_t uv[6];
+         for (int j = 0; j < 3; j++) {
+             SVECTOR n;
+-            smooth_normal(m->smooth, i, j, &n);
++            smooth_normal(m->smooth, i, cj[j], m->cantos, &n);
+             reflexo_uv(&mv, &n, &uv[j * 2], &uv[j * 2 + 1]);
+         }
+         setPolyFT3(t);
+@@ -2418,6 +2444,7 @@ static uint32_t draw_reflexo(const RoomDefinition *room, const TmdModel *m, cons
+         addPrim(ot + otz - 1, t); /* um passo mais perto: sai depois do triângulo do objeto, por cima dele */
+         *offset = off + sizeof(POLY_FT3);
+         drawn++;
++        }
+     }
+     s_reflexo_drawn += drawn;
+     return drawn;
+@@ -2564,6 +2591,217 @@ static void __attribute__((noinline)) draw_semi_lit(DrawCtx *c, const uint8_t *p
+ static uint32_t s_costas_cedo; /* 07/11: triângulos de costas tirados antes do RTPT (o autoteste e a medida leem) */
+ uint32_t RoomRender_CostasCedo(void) { return s_costas_cedo; }
+ 
++/*
++ * LC2 (12/11/2026, o laço do cenário): o quad do TMD (F4 0x28, FT4 0x2C) em dois triângulos do formato de sempre (F3
++ * 0x20, FT3 0x24) com as cores prontas dos cantos: o 1º (v0, v1, v2) e o 2º (v2, v1, v3), no mesmo sentido do 1º (o
++ * NCLIP) e iguais aos dois triângulos que a GPU desenha do quad. Os casos raros (misturado, a lanterna em cima, colado
++ * na câmera, a textura que entortaria) passam por eles, pelo caminho de sempre.
++ */
++static void __attribute__((noinline)) quad_em_tris(const uint8_t *p, const CVECTOR *k4, uint32_t pk[2][6], CVECTOR kt[2][3]) {
++    uint8_t *a = (uint8_t *)pk[0], *b = (uint8_t *)pk[1];
++    const uint8_t modo = (uint8_t)(p[3] & ~0x08u); /* 0x2C -> 0x24, 0x28 -> 0x20 (os bits da mistura ficam) */
++    if ((p[3] & 0xFC) == 0x2C) {
++        a[0] = b[0] = 7;
++        a[1] = b[1] = 5;
++        a[2] = b[2] = p[2];
++        a[3] = b[3] = modo;
++        memcpy(a + 4, p + 4, 12);   /* U0 V0 CBA | U1 V1 TSB | U2 V2 0 */
++        memcpy(a + 16, p + 20, 8);  /* NORM VERT0 | VERT1 VERT2 */
++        b[4] = p[12]; b[5] = p[13]; b[6] = p[6]; b[7] = p[7];       /* U2 V2 CBA */
++        memcpy(b + 8, p + 8, 4);                                    /* U1 V1 TSB */
++        b[12] = p[16]; b[13] = p[17]; b[14] = 0; b[15] = 0;         /* U3 V3 */
++        b[16] = p[20]; b[17] = p[21]; b[18] = p[26]; b[19] = p[27]; /* NORM VERT2 */
++        b[20] = p[24]; b[21] = p[25]; b[22] = p[28]; b[23] = p[29]; /* VERT1 VERT3 */
++    } else {
++        a[0] = b[0] = 4;
++        a[1] = b[1] = 3;
++        a[2] = b[2] = p[2];
++        a[3] = b[3] = modo;
++        memcpy(a + 4, p + 4, 12);   /* R G B modo | NORM VERT0 | VERT1 VERT2 */
++        a[7] = modo;
++        memcpy(b + 4, p + 4, 4);
++        b[7] = modo;
++        b[8] = p[8]; b[9] = p[9]; b[10] = p[14]; b[11] = p[15];     /* NORM VERT2 */
++        b[12] = p[12]; b[13] = p[13]; b[14] = p[16]; b[15] = p[17]; /* VERT1 VERT3 */
++    }
++    kt[0][0] = k4[0]; kt[0][1] = k4[1]; kt[0][2] = k4[2];
++    kt[1][0] = k4[2]; kt[1][1] = k4[1]; kt[1][2] = k4[3];
++}
++
++/* LC2: os 4 cantos do quad do mesmo lado da caixa do facho da lanterna (x e z) */
++static inline int flash_quad_fora(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVECTOR *d) {
++    const int32_t x0 = s_flash.bx0, x1 = s_flash.bx1, z0 = s_flash.bz0, z1 = s_flash.bz1;
++    return (a->vx < x0 && b->vx < x0 && c->vx < x0 && d->vx < x0) || (a->vx > x1 && b->vx > x1 && c->vx > x1 && d->vx > x1) ||
++           (a->vz < z0 && b->vz < z0 && c->vz < z0 && d->vz < z0) || (a->vz > z1 && b->vz > z1 && c->vz > z1 && d->vz > z1);
++}
++
++/*
++ * LC2: o quad dentro da caixa do facho vai inteiro quando a lanterna não muda nada nele: os 4 cantos já feitos neste
++ * quadro (o flash_prepass do pedaço) e apagados, e nenhuma das duas metades grande, no cone e perto (as que o laço dos
++ * triângulos manda para a divisão com a luz no meio). As mesmas regras do triângulo: o desenho sai igual.
++ */
++static inline int quad_flash_nada(const uint16_t *hv, const SVECTOR *v0, const SVECTOR *v1, const SVECTOR *v2, const SVECTOR *v3) {
++    const uint8_t fr = s_flash_frame;
++    for (int j = 0; j < 4; j++)
++        if (s_flash_mark[hv[j]] != fr || s_flash_vi[hv[j]]) return 0;
++    if (s_flash_estilo && s_flash_sub_orc >= 4) {
++        if (flash_tri_grande(v0, v1, v2) && flash_tri_cone(v0, v1, v2) && flash_tri_perto(v0, v1, v2)) return 0;
++        if (flash_tri_grande(v2, v1, v3) && flash_tri_cone(v2, v1, v3) && flash_tri_perto(v2, v1, v3)) return 0;
++    }
++    return 1;
++}
++
++static inline int32_t span4(int32_t a, int32_t b, int32_t c, int32_t d) {
++    int32_t lo = a, hi = a;
++    if (b < lo) lo = b;
++    if (b > hi) hi = b;
++    if (c < lo) lo = c;
++    if (c > hi) hi = c;
++    if (d < lo) lo = d;
++    if (d > hi) hi = d;
++    return hi - lo;
++}
++
++static uint32_t s_quads_drawn; /* LC2: quads desenhados inteiros no último quadro (o autoteste e o ROBOGERAL) */
++uint32_t RoomRender_QuadsDrawn(void) { return s_quads_drawn; }
++
++/*
++ * LC2: o quad pelo caminho rápido: RTPT nos 3 primeiros cantos (o NCLIP), RTPS no 4º, a profundidade pela média dos 4
++ * (AVSZ4, o ZSF4 do InitGeom: a mesma escala do AVSZ3) e uma primitiva (F4, FT4, G4 ou GT4) no lugar de duas. A
++ * neblina: a mesma do triângulo (o IR0 do último canto projetado). Volta 0 = vai pelos dois triângulos
++ * (quad_em_tris), 1 = descartado, 2 = desenhado liso, 3 = desenhado com textura.
++ */
++static int __attribute__((noinline)) draw_quad_fast(DrawCtx *cp, const TmdModel *m, const uint8_t *p, const CVECTOR *k4) {
++    const uint16_t *h = (const uint16_t *)p;
++    const int textured = (p[3] & 0xFC) == 0x2C;
++    if (p[3] & 2) return 0; /* DT-421: misturado (draw_semi_lit) */
++    const uint16_t *hv = textured ? &h[11] : &h[5];
++    const SVECTOR *verts = m->verts;
++    const SVECTOR *v0 = &verts[hv[0]], *v1 = &verts[hv[1]], *v2 = &verts[hv[2]], *v3 = &verts[hv[3]];
++    const SVECTOR *nn = &m->normals[hv[-1]];
++    const uint32_t off = *cp->offset;
++    if (off + sizeof(POLY_GT4) > cp->pool_size) return 0; /* o laço dos triângulos para no buffer cheio */
++    if (cp->cam_ok && nn->vx * (v0->vx - cp->cam[0]) + nn->vy * (v0->vy - cp->cam[1]) + nn->vz * (v0->vz - cp->cam[2]) > 0) {
++        s_costas_cedo++;
++        return 1;
++    }
++    /* a lanterna: decidido antes da GTE (o quad que vai pelos triângulos não paga a projeção duas vezes) */
++    if ((!s_flash_funnel || s_flash_estilo) && s_flash_vi_ok && s_flash_here && !flash_quad_fora(v0, v1, v2, v3) &&
++        !quad_flash_nada(hv, v0, v1, v2, v3))
++        return 0;
++    gte_ldv3(v0, v1, v2);
++    gte_rtpt();
++    uint32_t flag;
++    gte_stflg(&flag);
++    if (flag & RR_BAD_FLAGS) return 0;
++    long opz;
++    gte_nclip();
++    gte_stopz(&opz);
++    if (opz >= 0) return 1; /* no mesmo plano: o quad inteiro de costas */
++    int32_t s0, s1, s2, s3;
++    __asm__ volatile("mfc2 %0, $12; nop" : "=r"(s0));
++    gte_ldv0(v3);
++    gte_rtps(); /* a fila da GTE anda: SXY0..2 = v1, v2, v3; SZ0..3 = v0..v3 */
++    gte_stflg(&flag);
++    if (flag & RR_BAD_FLAGS) return 0;
++    __asm__ volatile("mfc2 %0, $12; mfc2 %1, $13; mfc2 %2, $14; nop" : "=r"(s1), "=r"(s2), "=r"(s3));
++    const int32_t x0 = (int16_t)s0, x1 = (int16_t)s1, x2 = (int16_t)s2, x3 = (int16_t)s3;
++    const int32_t y0 = s0 >> 16, y1 = s1 >> 16, y2 = s2 >> 16, y3 = s3 >> 16;
++    if ((x0 < 0 && x1 < 0 && x2 < 0 && x3 < 0) || (y0 < 0 && y1 < 0 && y2 < 0 && y3 < 0) ||
++        (x0 >= RR_SCREEN_W && x1 >= RR_SCREEN_W && x2 >= RR_SCREEN_W && x3 >= RR_SCREEN_W) ||
++        (y0 >= RR_SCREEN_H && y1 >= RR_SCREEN_H && y2 >= RR_SCREEN_H && y3 >= RR_SCREEN_H))
++        return 1;
++    if (span4(x0, x1, x2, x3) > 1023 || span4(y0, y1, y2, y3) > 511) return 0;
++    if (textured && s_affine_err) {
++        uint32_t z0, z1, z2, z3;
++        __asm__ volatile("mfc2 %0, $16; mfc2 %1, $17; mfc2 %2, $18; mfc2 %3, $19; nop" : "=r"(z0), "=r"(z1), "=r"(z2), "=r"(z3));
++        const int32_t sa[3] = { (int32_t)(z0 & 0xFFFFu), (int32_t)(z1 & 0xFFFFu), (int32_t)(z2 & 0xFFFFu) };
++        const int32_t sb[3] = { (int32_t)(z2 & 0xFFFFu), (int32_t)(z1 & 0xFFFFu), (int32_t)(z3 & 0xFFFFu) };
++        if (affine_over(x0, y0, x1, y1, x2, y2, sa) || affine_over(x2, y2, x1, y1, x3, y3, sb)) return 0;
++    }
++    long otz;
++    gte_avsz4();
++    gte_stotz(&otz);
++    const long ot_len = (long)cp->ot_length;
++    if (otz <= 0 || otz >= ot_len) return 1;
++    if (cp->floor_back && nn->vy <= RR_FLOOR_NY) {
++        /* o chão por trás, como no triângulo: a altura média dos 4 cantos (h4 / 16 = a média / 4) */
++        int32_t h4 = -((int32_t)v0->vy + v1->vy + v2->vy + v3->vy);
++        if (h4 <= 4 * RR_FLOOR_MAX_H) otz = ot_len - 1 - (h4 > 0 ? (h4 * 64) >> 10 : 0);
++    }
++    uint32_t *ot = cp->ot + otz;
++    uint8_t *dst = cp->pool + off;
++    s_quads_drawn++;
++    if (*(const uint32_t *)&k4[0] != *(const uint32_t *)&k4[1] || *(const uint32_t *)&k4[0] != *(const uint32_t *)&k4[2] ||
++        *(const uint32_t *)&k4[0] != *(const uint32_t *)&k4[3]) {
++        /* degradê: as 3 primeiras cores escurecidas numa instrução (DPCT), a 4ª com o mesmo IR0 (DPCS) */
++        gte_ldrgb3(&k4[0], &k4[1], &k4[2]);
++        gte_dpct();
++        s_gouraud_drawn += 2;
++        if (textured) {
++            POLY_GT4 *gt = (POLY_GT4 *)dst;
++            gte_strgb3_gt3(gt); /* as cores 0 a 2 ficam nos mesmos lugares do GT3 */
++            gte_ldrgb(&k4[3]);
++            gte_dpcs();
++            gte_strgb(&gt->r3);
++            setPolyGT4(gt);
++            setXY4(gt, x0, y0, x1, y1, x2, y2, x3, y3);
++            setUV4(gt, p[4], p[5], p[8], p[9], p[12], p[13], p[16], p[17]);
++            gt->clut = h[3];
++            gt->tpage = h[5];
++            addPrim(ot, gt);
++            *cp->offset = off + sizeof(POLY_GT4);
++            return 3;
++        }
++        POLY_G4 *g = (POLY_G4 *)dst;
++        gte_strgb3_g3(g); /* as cores 0 a 2 ficam nos mesmos lugares do G3 */
++        gte_ldrgb(&k4[3]);
++        gte_dpcs();
++        gte_strgb(&g->r3);
++        setPolyG4(g);
++        setXY4(g, x0, y0, x1, y1, x2, y2, x3, y3);
++        addPrim(ot, g);
++        *cp->offset = off + sizeof(POLY_G4);
++        return 2;
++    }
++    CVECTOR mean;
++    if (textured && s_tex_far_otz && otz >= s_tex_far_otz && tex_mean(h[3], &mean)) {
++        /* longe: liso na cor média da textura vezes a luz (item 58, 1a) */
++        POLY_F4 *f = (POLY_F4 *)dst;
++        CVECTOR lit = { mod128(mean.r, k4[0].r), mod128(mean.g, k4[0].g), mod128(mean.b, k4[0].b), 0 };
++        gte_ldrgb(&lit);
++        gte_dpcs();
++        gte_strgb(&f->r0);
++        setPolyF4(f);
++        setXY4(f, x0, y0, x1, y1, x2, y2, x3, y3);
++        addPrim(ot, f);
++        *cp->offset = off + sizeof(POLY_F4);
++        s_tex_far_flat += 2;
++        return 2;
++    }
++    gte_ldrgb(&k4[0]);
++    gte_dpcs();
++    if (textured) {
++        POLY_FT4 *t = (POLY_FT4 *)dst;
++        gte_strgb(&t->r0);
++        setPolyFT4(t);
++        setXY4(t, x0, y0, x1, y1, x2, y2, x3, y3);
++        setUV4(t, p[4], p[5], p[8], p[9], p[12], p[13], p[16], p[17]);
++        t->clut = h[3];
++        t->tpage = h[5];
++        addPrim(ot, t);
++        *cp->offset = off + sizeof(POLY_FT4);
++        return 3;
++    }
++    POLY_F4 *f = (POLY_F4 *)dst;
++    gte_strgb(&f->r0);
++    setPolyF4(f);
++    setXY4(f, x0, y0, x1, y1, x2, y2, x3, y3);
++    addPrim(ot, f);
++    *cp->offset = off + sizeof(POLY_F4);
++    return 2;
++}
++
+ static void draw_prims_fast(DrawCtx *cp, const TmdModel *m, const uint8_t *p, uint32_t count, uint32_t first) {
+     uint32_t *ot = cp->ot;
+     const long ot_len = (long)cp->ot_length;
+@@ -2572,10 +2810,43 @@ static void draw_prims_fast(DrawCtx *cp, const TmdModel *m, const uint8_t *p, ui
+     const uint32_t pool_size = cp->pool_size;
+     const SVECTOR *verts = m->verts;
+     const SVECTOR *normals = m->normals;
+-    const CVECTOR *k3 = &cp->lit_cache[first * 3];
+     const int floor_back = cp->floor_back;
+     uint32_t drawn = 0, tex = 0;
+-    for (uint32_t i = 0; i < count; i++, k3 += 3) {
++    /* LC2: a luz pronta tem m->cantos cores por primitiva (4 com quad); o quad que não vai inteiro vira dois triângulos
++     * (qpk, qk) que passam pelo laço abaixo como se viessem do TMD */
++    const uint32_t nc = m->cantos;
++    const CVECTOR *kr = &cp->lit_cache[first * nc];
++    const uint8_t *pr = p;
++    uint32_t qpk[2][6];
++    CVECTOR qk[2][3];
++    int qfila = 0;
++    uint32_t i = 0;
++    for (;;) {
++        const CVECTOR *k3;
++        if (qfila) {
++            p = (const uint8_t *)qpk[2 - qfila];
++            k3 = qk[2 - qfila];
++            qfila--;
++        } else {
++            if (i >= count) break;
++            p = pr;
++            k3 = kr;
++            pr += 4 + pr[1] * 4;
++            kr += nc;
++            i++;
++            const uint32_t qcode = p[3] & 0xFC;
++            if ((qcode == 0x2C && p[1] == 7) || (qcode == 0x28 && p[1] == 4)) {
++                const int r = draw_quad_fast(cp, m, p, k3);
++                if (r) {
++                    if (r >= 2) drawn += 2;
++                    if (r == 3) tex += 2;
++                    continue;
++                }
++                quad_em_tris(p, k3, qpk, qk);
++                qfila = 2;
++                continue;
++            }
++        }
+         const uint16_t *h = (const uint16_t *)p; /* primitiva do TMD alinhada em 4: meias palavras diretas */
+         const uint32_t ilen = p[1], code = p[3] & 0xFC;
+         const uint32_t step = 4 + ilen * 4;
+@@ -2916,18 +3187,40 @@ static void draw_prims(DrawCtx *cp, const TmdModel *m, const uint8_t *p, uint32_
+         return;
+     }
+     DrawCtx c = *cp;
+-    for (uint32_t i = 0; i < count; i++) {
++    static const CVECTOR s_k0[4];
++    int cheio = 0;
++    for (uint32_t i = 0; i < count && !cheio; i++) {
++        const uint32_t ilen0 = p[1];
++        /* LC2: o quad vai como os seus dois triângulos (quad_em_tris) */
++        const CVECTOR *kp = c.lit_cache ? &c.lit_cache[(first + i) * m->cantos] : s_k0;
++        const uint8_t *sub[2] = { p, NULL };
++        const CVECTOR *ksub[2] = { kp, NULL };
++        uint32_t qpk[2][6];
++        CVECTOR qk[2][3];
++        if (((p[3] & 0xFC) == 0x2C && ilen0 == 7) || ((p[3] & 0xFC) == 0x28 && ilen0 == 4)) {
++            quad_em_tris(p, kp, qpk, qk);
++            sub[0] = (const uint8_t *)qpk[0];
++            sub[1] = (const uint8_t *)qpk[1];
++            ksub[0] = qk[0];
++            ksub[1] = qk[1];
++        }
++        const uint8_t *const pq = p;
++        for (int s = 0; s < 2 && sub[s]; s++) {
++        p = sub[s];
+         uint32_t ilen = p[1];
+         const CVECTOR *vc = NULL;
+         if (c.lit_cache) {
+             /* cor já calculada na entrada da sala: igual nos 3 vértices = liso; diferente (poste perto) = degradê */
+-            const CVECTOR *k3 = &c.lit_cache[(first + i) * 3];
++            const CVECTOR *k3 = ksub[s];
+             c.lit = k3[0];
+             c.lit_ready = 1;
+             if (*(const uint32_t *)&k3[0] != *(const uint32_t *)&k3[1] || *(const uint32_t *)&k3[0] != *(const uint32_t *)&k3[2]) vc = k3;
+         }
+         if ((p[3] & 0xFC) == 0x20 && ilen == 3) {
+-            if (*offset + sizeof(POLY_F3) > pool_size) break; /* buffer do quadro cheio: o resto fica para trás */
++            if (*offset + sizeof(POLY_F3) > pool_size) { /* buffer do quadro cheio: o resto fica para trás */
++                cheio = 1;
++                break;
++            }
+             c.normal = &m->normals[rd16(p + 8)];
+             c.rgb = p + 4;
+             c.lit_ready = c.lit_cache != NULL;
+@@ -2938,7 +3231,10 @@ static void draw_prims(DrawCtx *cp, const TmdModel *m, const uint8_t *p, uint32_
+             c.semi_abr = (uint8_t)((p[2] >> 4) & 3);
+             draw_tri(&c, c.tv[0], c.tv[1], c.tv[2], NULL, vc, 0);
+         } else if ((p[3] & 0xFC) == 0x24 && ilen == 5) {
+-            if (*offset + sizeof(POLY_FT3) > pool_size) break;
++            if (*offset + sizeof(POLY_FT3) > pool_size) {
++                cheio = 1;
++                break;
++            }
+             uint8_t uv[6] = { p[4], p[5], p[8], p[9], p[12], p[13] };
+             c.clut = rd16(p + 6);
+             c.tpage = rd16(p + 10);
+@@ -2951,7 +3247,8 @@ static void draw_prims(DrawCtx *cp, const TmdModel *m, const uint8_t *p, uint32_
+             c.semi = (uint8_t)((p[3] & 2) != 0); /* DT-421: o modo vem da página (TSB) */
+             draw_tri(&c, c.tv[0], c.tv[1], c.tv[2], uv, vc, 0);
+         }
+-        p += 4 + ilen * 4;
++        }
++        p = pq + 4 + ilen0 * 4;
+     }
+     cp->drawn = c.drawn;
+ }
+@@ -3322,15 +3619,17 @@ static int link_lit_step(uint32_t max) {
+             s_link_chunk_first[s_link_build.k++] = (uint16_t)i;
+         uint32_t ilen = p[1], code = p[3] & 0xFC;
+         CVECTOR col = { 0, 0, 0, 0 };
+-        if ((code == 0x20 && ilen == 3) || (code == 0x24 && ilen == 5)) {
+-            c.normal = &m->normals[rd16(p + (code == 0x20 ? 8 : 16))];
+-            c.rgb = code == 0x20 ? p + 4 : s_gray128;
++        /* LC2: a normal do quad liso (0x28) fica onde a do F3; a do FT4 (0x2C), em +20 */
++        const int liso = (code == 0x20 && ilen == 3) || (code == 0x28 && ilen == 4);
++        if (liso || (code == 0x24 && ilen == 5) || (code == 0x2C && ilen == 7)) {
++            c.normal = &m->normals[rd16(p + (liso ? 8 : code == 0x24 ? 16 : 20))];
++            c.rgb = liso ? p + 4 : s_gray128;
+             c.point_mask = 0;
+             c.lit_ready = 0;
+             ctx_light(&c);
+             col = c.lit;
+         }
+-        cache[i * 3] = cache[i * 3 + 1] = cache[i * 3 + 2] = col;
++        for (uint32_t j = 0; j < m->cantos; j++) cache[i * m->cantos + j] = col;
+         s_link_build.off += 4 + ilen * 4;
+         p += 4 + ilen * 4;
+         s_link_build.i++;
+@@ -3365,7 +3664,7 @@ static void link_bind_finish(void) {
+     /* a luz pronta logo depois do TMD, na mesma arena (o tamanho é o da arena das salas); sem lugar, a sala aparece
+      * com a luz calculada no desenho */
+     uint32_t used = (size + 3u) & ~3u;
+-    if (used < SCENE_ARENA_SIZE && s_link.model.prim_count * 3u * sizeof(CVECTOR) <= SCENE_ARENA_SIZE - used) {
++    if (used < SCENE_ARENA_SIZE && s_link.model.prim_count * s_link.model.cantos * sizeof(CVECTOR) <= SCENE_ARENA_SIZE - used) {
+         memset(&s_link_build, 0, sizeof(s_link_build));
+         s_link_build.mem = (CVECTOR *)((uint8_t *)tmd + used);
+         s_link_build.active = 1;
+@@ -4244,6 +4543,7 @@ uint32_t RoomRender_Draw(uint32_t *ot, uint32_t ot_length, uint8_t *prim_pool, u
+     s_culled_entities = 0;
+     s_reflexo_drawn = 0;
+     s_gouraud_drawn = 0;
++    s_quads_drawn = 0;
+     s_flash_lit = 0;
+     s_flash_spot = 0;
+     s_lod_drawn[0] = s_lod_drawn[1] = s_lod_drawn[2] = s_lod_drawn[3] = 0;
+@@ -4371,10 +4671,12 @@ static void chunk_vranges(const RoomPiece *pc) {
+             if (kcur >= 0) s_chunk_vfim[kcur] = (uint16_t)fimv;
+             kcur = (int32_t)k++;
+         }
+-        uint32_t ilen = p[1], at = 0;
++        uint32_t ilen = p[1], at = 0, nv = 3;
+         if ((p[3] & 0xFC) == 0x20 && ilen == 3) at = 10;
+         else if ((p[3] & 0xFC) == 0x24 && ilen == 5) at = 18;
+-        for (uint32_t j = 0; at && j < 3; j++) {
++        else if ((p[3] & 0xFC) == 0x28 && ilen == 4) at = 10, nv = 4; /* LC2: os quads */
++        else if ((p[3] & 0xFC) == 0x2C && ilen == 7) at = 22, nv = 4;
++        for (uint32_t j = 0; at && j < nv; j++) {
+             uint32_t v = rd16(p + at + j * 2);
+             if (v + 1 > fimv) fimv = v + 1;
+         }
+@@ -4391,7 +4693,8 @@ static void lit_cache_build(RoomPiece *pc, uint8_t *mem, uint32_t size) {
+     const RoomDefinition *room = s_room;
+     const TmdModel *m = &pc->model;
+     chunk_vranges(pc);
+-    uint32_t need = m->prim_count * 3 * sizeof(CVECTOR);
++    const uint32_t nc = m->cantos; /* LC2: 3, ou 4 com quad */
++    uint32_t need = m->prim_count * nc * sizeof(CVECTOR);
+     pc->lit = NULL;
+     if (need > size || ((uintptr_t)mem & 3) || pc->chunk_first + pc->chunk_count > ROOM_MAX_CHUNKS) {
+         printf("PS1ENGINE:ROOM aviso: sem espaco para a luz pronta da sala %u (calcula a cada quadro)\n", (unsigned)room->id);
+@@ -4414,9 +4717,10 @@ static void lit_cache_build(RoomPiece *pc, uint8_t *mem, uint32_t size) {
+     for (uint32_t i = 0; i < m->prim_count; i++) {
+         while (k < kend && room->chunks[k].prim_offset == off) s_chunk_first[k++] = (uint16_t)i;
+         uint32_t ilen = p[1];
+-        CVECTOR *k3 = &cache[i * 3];
+-        memset(k3, 0, 3 * sizeof(CVECTOR));
+-        const SVECTOR *v[3] = { NULL, NULL, NULL };
++        CVECTOR *k3 = &cache[i * nc];
++        memset(k3, 0, nc * sizeof(CVECTOR));
++        const SVECTOR *v[4] = { NULL, NULL, NULL, NULL };
++        int nv = 3; /* LC2: os cantos desta primitiva (4 no quad) */
+         if ((p[3] & 0xFC) == 0x20 && ilen == 3) {
+             c.normal = &m->normals[rd16(p + 8)];
+             c.rgb = p + 4;
+@@ -4429,11 +4733,21 @@ static void lit_cache_build(RoomPiece *pc, uint8_t *mem, uint32_t size) {
+             v[0] = &m->verts[rd16(p + 18)];
+             v[1] = &m->verts[rd16(p + 20)];
+             v[2] = &m->verts[rd16(p + 22)];
++        } else if ((p[3] & 0xFC) == 0x28 && ilen == 4) {
++            c.normal = &m->normals[rd16(p + 8)];
++            c.rgb = p + 4;
++            for (int j = 0; j < 4; j++) v[j] = &m->verts[rd16(p + 10 + j * 2)];
++            nv = 4;
++        } else if ((p[3] & 0xFC) == 0x2C && ilen == 7) {
++            c.normal = &m->normals[rd16(p + 20)];
++            c.rgb = s_gray128;
++            for (int j = 0; j < 4; j++) v[j] = &m->verts[rd16(p + 22 + j * 2)];
++            nv = 4;
+         }
+         if (v[0] && luz) {
+             /* A2: a luz assada no PC (sombras, rebatimento e oclusão já dentro); só as lâmpadas ligáveis por cima */
+-            for (int j = 0; j < 3; j++) luz_corner(&c, luz + i * 9u + (uint32_t)j * 3u, vivas, v[j], &k3[j]);
+-            s_luz_corners += 3;
++            for (int j = 0; j < nv; j++) luz_corner(&c, luz + (i * nc + (uint32_t)j) * 3u, vivas, v[j], &k3[j]);
++            s_luz_corners += (uint32_t)nv;
+         } else if (v[0]) {
+             /* a cor em cada vértice (os postes pela distância até o vértice); a GPU faz o degradê entre elas */
+             int lit = 0;
+@@ -4441,21 +4755,21 @@ static void lit_cache_build(RoomPiece *pc, uint8_t *mem, uint32_t size) {
+                 /* item 60d: cada canto com a normal suave dele; a GPU faz o degradê e a luz passa para a face vizinha */
+                 const SVECTOR *face = c.normal;
+                 SVECTOR sn;
+-                for (int j = 0; j < 3; j++) {
+-                    smooth_normal(sm, i, j, &sn);
++                for (int j = 0; j < nv; j++) {
++                    smooth_normal(sm, i, j, nc, &sn);
+                     c.normal = &sn;
+                     lit |= shade_at(&c, s_all_points, v[j]->vx, v[j]->vy, v[j]->vz, &k3[j]);
+                 }
+                 c.normal = face;
+-                s_smooth_corners += 3;
++                s_smooth_corners += (uint32_t)nv;
+             } else {
+-                for (int j = 0; j < 3; j++) lit |= shade_at(&c, s_all_points, v[j]->vx, v[j]->vy, v[j]->vz, &k3[j]);
++                for (int j = 0; j < nv; j++) lit |= shade_at(&c, s_all_points, v[j]->vx, v[j]->vy, v[j]->vz, &k3[j]);
+             }
+             s_point_lit += (uint32_t)lit;
+             if (ao) {
+                 /* a oclusão de ambiente e o rebote de cor (item 52a), já calculados no PC: uma multiplicação por vértice */
+-                const uint8_t *f = ao + i * 9u;
+-                for (int j = 0; j < 3; j++, f += 3) {
++                const uint8_t *f = ao + i * nc * 3u;
++                for (int j = 0; j < nv; j++, f += 3) {
+                     if ((f[0] & f[1] & f[2]) == 128u) continue;
+                     k3[j].r = RoomRender_AoApply(k3[j].r, f[0]);
+                     k3[j].g = RoomRender_AoApply(k3[j].g, f[1]);
+@@ -4679,7 +4993,7 @@ int RoomRender_SmoothSelfTest(char *msg) {
+         /* o canto do vértice 0 (o primeiro de cada triângulo, na aresta) */
+         RoomRender_ShadeAtForTest(&light, rgb, &v[0], &n[t], &flat[t]);
+         SVECTOR s;
+-        smooth_normal(m.smooth ? m.smooth : sn, (uint32_t)t, 0, &s);
++        smooth_normal(m.smooth ? m.smooth : sn, (uint32_t)t, 0, 3u, &s);
+         RoomRender_ShadeAtForTest(&light, rgb, &v[0], &s, &smooth[t]);
+     }
+     int step = flat[0].r != flat[1].r;

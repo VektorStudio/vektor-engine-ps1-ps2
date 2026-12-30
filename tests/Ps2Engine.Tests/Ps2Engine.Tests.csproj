@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Os testes da engine de PS2 (e da janela de PS2 do Studio), separados dos do PS1 (tests/Ps1Engine.Tests):
+       PS1 e PS2 não se misturam, nem nos testes. O gate ps2 roda este projeto. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.0.10" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.6.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Comum\*.cs" Link="Comum\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ps1Engine.Core\Ps1Engine.Core.csproj" />
+    <ProjectReference Include="..\..\src\Ps1Engine.Cli\Ps1Engine.Cli.csproj" />
+    <ProjectReference Include="..\..\src\Ps1Engine.Studio\Ps1Engine.Studio.csproj" />
+    <!-- o servidor sozinho (item 55, E9): só para ele ser compilado antes; o teste roda o executável dele -->
+    <ProjectReference Include="..\..\src\Ps2Servidor\Ps2Servidor.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

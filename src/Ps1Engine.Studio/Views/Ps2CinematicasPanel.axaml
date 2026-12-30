@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.Ps2CinematicasPanel"
+             x:DataType="vm:Ps2CinematicasViewModel"
+             x:CompileBindings="True">
+  <!-- A aba 🎬 Cinemáticas do PS2 (item 49h). A regra está no Ps2CinematicasViewModel e no Ps2Cinematicas do Core. -->
+  <UserControl.Styles>
+    <!-- DS7 (20/11/2026): a cor do texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="6">
+    <StackPanel DockPanel.Dock="Top" Spacing="6">
+      <TextBlock Classes="dica" Text="As cenas de cinema do jogo: cada uma é uma linha do tempo de marcas, em segundos. A câmera desliza suave de uma marca de câmera para a próxima (a posição e o ponto para onde olha, em metros do jogo); a fala mostra a legenda &quot;quem: texto&quot; e toca a voz do disco, se tiver (um .VAG); andar leva uma entidade até o ponto, animada; estado troca o clipe do ator (atacar, morto...); escuro escurece ou clareia a tela (0 a 128); música muda o volume. Enquanto toca, o jogador não anda, aparecem as faixas pretas de cinema e o Start pula para o fim. Grava o cinematicas.json; na compilação ele vira a cinematica_tocar(nome) no fim do script; no fim da cena, o jogo recebe cinematica_fim(nome)." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="NovaCenaBotao" Classes="acao" Content="➕ Nova cena" Command="{Binding NovaCenaCommand}" />
+        <Button Classes="acao" Content="🗑 Apagar a cena" Command="{Binding ApagarCenaCommand}" />
+        <Button x:Name="SalvarCinematicasBotao" Classes="acao" Content="💾 Salvar o cinematicas.json" Command="{Binding SalvarCommand}" />
+        <Button Classes="acao" Content="🔄 Recarregar" Command="{Binding RecarregarCommand}" />
+      </StackPanel>
+      <TextBlock x:Name="CinematicasStatus" Text="{Binding Status}" Classes="dica" />
+      <TextBlock x:Name="CinematicasValidacao" Text="{Binding Validacao}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="220,6,*">
+      <ListBox Grid.Column="0" x:Name="CenasList" ItemsSource="{Binding Cenas}" SelectedItem="{Binding Selecionada}" Background="{tm:C 181825}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:CinematicaLinha">
+            <StackPanel Spacing="2">
+              <TextBox Text="{Binding Nome}" />
+              <TextBlock Classes="dica" Text="{Binding Resumo}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <DockPanel Grid.Column="2">
+        <!-- a prévia (a câmera da cena no mapa da sala, com as faixas, a legenda, o escuro e o flash) e a linha do tempo -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,8,*" Height="300" Margin="0,0,0,6">
+          <Border Grid.Column="0" Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+            <studio:Viewport3DControl x:Name="Previa" Focusable="True" />
+          </Border>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Text="🎬 Prévia da cena" FontWeight="Bold" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button x:Name="TocarPreviaBotao" Classes="acao" Content="▶ Tocar" Click="OnTocar" />
+              <Button Classes="acao" Content="⏸ Parar" Click="OnParar" />
+              <Button Classes="acao" Content="⏮ Começo" Click="OnComeco" />
+            </StackPanel>
+            <TextBlock x:Name="TempoText" FontFamily="{StaticResource FonteMono}" FontSize="14" />
+            <TextBlock Text="Sala da prévia (o mapa do jogo):" Classes="dica" />
+            <ComboBox x:Name="SalaPreviaCombo" ItemsSource="{Binding SalasPrevia}" SelectedItem="{Binding SalaPrevia}" MinWidth="160" />
+            <TextBlock Classes="dica" Text="A prévia usa as contas do jogo: a câmera desliza suave de uma marca de câmera para a próxima; a fala fica na tela pelos segundos dela; o escuro e o flash vão em reta. Antes da 1ª marca de câmera, a vista fica livre (gire com o botão do meio). Na linha do tempo: verde = começa, vermelho = termina, amarelo = o tempo da prévia; clique numa marca para escolher, arraste para mudar o tempo dela, clique no vazio para levar a prévia até ali." />
+          </StackPanel>
+        </Grid>
+        <Border DockPanel.Dock="Top" Height="240" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,6">
+          <views:LinhaDoTempoCena x:Name="Linha" />
+        </Border>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+          <TextBlock Text="Marca nova:" />
+          <ComboBox x:Name="TipoNovoCombo" ItemsSource="{x:Static vm:Ps2CinematicasViewModel.Tipos}" SelectedItem="{Binding TipoNovo}" Width="100" />
+          <Button x:Name="NovaMarcaBotao" Classes="acao" Content="➕ Pôr marca" Command="{Binding NovaMarcaCommand}" />
+          <Button Classes="acao" Content="🗑 Apagar a marca" Command="{Binding ApagarMarcaCommand}" />
+          <Button Classes="acao" Content="⏱ Ordenar pelo tempo" Command="{Binding OrdenarCommand}" />
+        </StackPanel>
+        <ListBox x:Name="MarcasList" ItemsSource="{Binding Selecionada.Marcas}" SelectedItem="{Binding MarcaSelecionada}" Background="{tm:C 181825}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:MarcaLinha">
+              <WrapPanel>
+                <TextBlock Text="t (s)" Margin="0,0,4,0" />
+                <NumericUpDown Value="{Binding T}" Minimum="0" Maximum="600" Increment="0.5" FormatString="0.##" />
+                <ComboBox ItemsSource="{x:Static vm:MarcaLinha.Tipos}" SelectedItem="{Binding Tipo}" Width="96" Margin="4,0,8,0" />
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhCamera}">
+                  <TextBlock Text="câmera x y z" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding Cx}" Increment="0.5" FormatString="0.##" />
+                  <NumericUpDown Value="{Binding Cy}" Increment="0.5" FormatString="0.##" />
+                  <NumericUpDown Value="{Binding Cz}" Increment="0.5" FormatString="0.##" />
+                  <TextBlock Text="olha para x y z" Margin="4,0,4,0" />
+                  <NumericUpDown Value="{Binding Ax}" Increment="0.5" FormatString="0.##" />
+                  <NumericUpDown Value="{Binding Ay}" Increment="0.5" FormatString="0.##" />
+                  <NumericUpDown Value="{Binding Az}" Increment="0.5" FormatString="0.##" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhFala}">
+                  <TextBlock Text="quem" Margin="0,0,4,0" />
+                  <TextBox Text="{Binding Quem}" Width="90" Margin="0,0,6,0" />
+                  <TextBlock Text="texto" Margin="0,0,4,0" />
+                  <TextBox Text="{Binding Texto}" Width="260" Margin="0,0,6,0" />
+                  <TextBlock Text="voz (.VAG no disco)" Margin="0,0,4,0" />
+                  <TextBox Text="{Binding Voz}" Width="110" Margin="0,0,6,0" Watermark="VOZ/F1.VAG" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding TemEntidade}">
+                  <TextBlock Text="entidade (número ou variável do Lua)" Margin="0,0,4,0" />
+                  <TextBox Text="{Binding Entidade}" Width="90" Margin="0,0,6,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhAndar}">
+                  <TextBlock Text="até x z" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding X}" Increment="0.5" FormatString="0.##" />
+                  <NumericUpDown Value="{Binding Z}" Increment="0.5" FormatString="0.##" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhEstado}">
+                  <ComboBox ItemsSource="{x:Static vm:MarcaLinha.Estados}" SelectedItem="{Binding Estado}" Width="100" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhEscuro}">
+                  <TextBlock Text="alfa (0 normal, 128 preto)" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding Alfa}" Minimum="0" Maximum="128" Increment="16" FormatString="0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding EhMusica}">
+                  <TextBlock Text="volume da música" Margin="0,0,4,0" />
+                  <NumericUpDown Value="{Binding Volume}" Minimum="0" Maximum="100" Increment="10" FormatString="0" />
+                  <TextBlock Text="trocar para a faixa (vazio = só o volume)" Margin="4,0,4,0" />
+                  <TextBox Text="{Binding Faixa}" Width="100" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding TemSegundos}">
+                  <TextBlock Text="dura (s)" Margin="4,0,4,0" />
+                  <NumericUpDown Value="{Binding Segundos}" Minimum="0" Maximum="600" Increment="0.5" FormatString="0.##" />
+                </StackPanel>
+              </WrapPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

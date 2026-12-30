@@ -1,0 +1,34 @@
+# Perfil pronto (CP3): o patrulheiro. Anda reto, vira de tempo em tempo e, vendo o jogador, persegue e ataca.
+# Os números de cima são do jogo (a aba de IA do Studio troca o valor; o resto fica igual).
+personagem "Patrulheiro"
+var passo_s = 4s                    # o tempo andando antes de virar
+var desiste = 2                     # desiste quando o jogador passa de visao * desiste
+
+estado patrulhar
+  andar_frente
+  se tempo > passo_s
+    ir virar
+  fim
+  se ve e distancia < visao
+    alertar
+    ir perseguir
+  fim
+
+estado virar
+  girar 180
+  se tempo > 1s
+    ir patrulhar
+  fim
+  se ve e distancia < visao
+    ir perseguir
+  fim
+
+estado perseguir
+  se distancia <= alcance
+    atacar
+  senao
+    andar_para_jogador correndo
+  fim
+  se distancia > visao * desiste
+    ir patrulhar
+  fim

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- O servidor do jogo online do PS2 sozinho (item 55, E9): o mesmo código do "ps1cli ps2 servidor" (a pasta
+       src/Ps1Engine.Core/Ps2/Rede, ligada aqui arquivo por arquivo), sem o Core inteiro do Studio (o SkiaSharp e o resto
+       pensado para o Windows): só o .NET, roda no Linux (o container Linux) e no Windows. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Ps2Servidor</RootNamespace>
+    <AssemblyName>ps2servidor</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Ps1Engine.Core\Ps2\Rede\Ps2RedePacote.cs" Link="Rede\Ps2RedePacote.cs" />
+    <Compile Include="..\Ps1Engine.Core\Ps2\Rede\Ps2RedeServidor.cs" Link="Rede\Ps2RedeServidor.cs" />
+    <Compile Include="..\Ps1Engine.Core\Ps2\Rede\Ps2RedeServidorUdp.cs" Link="Rede\Ps2RedeServidorUdp.cs" />
+    <Compile Include="..\Ps1Engine.Core\Ps2\Rede\Ps2RedeUpnp.cs" Link="Rede\Ps2RedeUpnp.cs" />
+  </ItemGroup>
+
+</Project>

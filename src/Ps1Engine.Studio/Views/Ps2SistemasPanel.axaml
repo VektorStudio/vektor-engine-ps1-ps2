@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tm="using:Ps1Engine.Studio.Temas"
+             x:Class="Ps1Engine.Studio.Views.Ps2SistemasPanel">
+  <DockPanel Margin="6">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+      <Button x:Name="SalvarSistemasBotao" Classes="acao" Content="💾 Salvar e gerar scripts/sistemas_ps2_gerado.lua" Click="OnSalvarClick" />
+      <TextBlock x:Name="SistemasStatusText" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{tm:C A6E3A1}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <TabControl Classes="sub">
+      <TabItem Header="☀️ Céu 24h &amp; Partículas">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <TextBlock Text="Ciclo Dia / Noite 24h contínuo no CeuVivo" FontWeight="Bold" />
+            <CheckBox x:Name="CeuAtivoBox" Content="Ativar ciclo dia/noite automático ao iniciar" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Hora inicial (0–24):" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="CeuHoraBox" Minimum="0" Maximum="24" Increment="1" FormatString="0.#" Width="100" Value="6" />
+              <TextBlock Text="Duração do dia (s):" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="CeuDuracaoBox" Minimum="10" Maximum="3600" Increment="10" FormatString="0" Width="110" Value="180" />
+            </StackPanel>
+
+            <TextBlock Text="Partículas Flipbook Multi-Quadro (ex.: poeira 8x32x32)" FontWeight="Bold" Margin="0,8,0,0" />
+            <CheckBox x:Name="FlipAtivoBox" Content="Ativar folha flipbook de partículas" />
+            <WrapPanel>
+              <TextBlock Text="Atlas:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="FlipAtlasBox" Minimum="0" Maximum="31" FormatString="0" Width="80" Margin="0,0,8,0" Value="0" />
+              <TextBlock Text="Colunas:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="FlipColsBox" Minimum="1" Maximum="16" FormatString="0" Width="80" Margin="0,0,8,0" Value="4" />
+              <TextBlock Text="Linhas:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="FlipRowsBox" Minimum="1" Maximum="16" FormatString="0" Width="80" Margin="0,0,8,0" Value="2" />
+              <TextBlock Text="1º Quadro:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="FlipIniBox" Minimum="0" Maximum="63" FormatString="0" Width="80" Margin="0,0,8,0" Value="1" />
+              <TextBlock Text="Total:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="FlipTotalBox" Minimum="1" Maximum="64" FormatString="0" Width="80" Value="8" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="🐙 Tentáculos &amp; ⚙️ Física">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <TextBlock Text="Tentáculo Procedural (Morpha — 5 modos: Sway, Lunge, Curl, Raise, Whip)" FontWeight="Bold" />
+            <WrapPanel>
+              <TextBox x:Name="TentNomeBox" Text="tentaculo_1" Width="120" Margin="0,0,6,0" Watermark="Nome" />
+              <NumericUpDown x:Name="TentXBox" FormatString="0.#" Width="75" Margin="0,0,4,0" Value="0" />
+              <NumericUpDown x:Name="TentYBox" FormatString="0.#" Width="75" Margin="0,0,4,0" Value="0" />
+              <NumericUpDown x:Name="TentZBox" FormatString="0.#" Width="75" Margin="0,0,6,0" Value="0" />
+              <TextBlock Text="Modo:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <ComboBox x:Name="TentModoBox" SelectedIndex="0" Width="120" Margin="0,0,6,0">
+                <ComboBoxItem Content="0 - Sway" />
+                <ComboBoxItem Content="1 - Lunge" />
+                <ComboBoxItem Content="2 - Curl" />
+                <ComboBoxItem Content="3 - Raise" />
+                <ComboBoxItem Content="4 - Whip" />
+              </ComboBox>
+              <Button Classes="acao" Content="🐙 + Tentáculo" Click="OnAddTentaculoClick" Margin="0,0,6,0" />
+              <Button Classes="acao" Content="🗑" Click="OnDelTentaculoClick" />
+            </WrapPanel>
+            <ListBox x:Name="TentaculosList" MaxHeight="110" Background="{tm:C 181825}" />
+
+            <TextBlock Text="Física Interativa 1-clique (Caixa/Placa, Elevador, Escada, Água/O2)" FontWeight="Bold" Margin="0,8,0,0" />
+            <WrapPanel>
+              <Button Classes="acao" Content="📦 + Caixa Empurrável" Click="OnAddCaixaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🛗 + Plataforma Móvel" Click="OnAddPlataformaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🪜 + Escada Vertical" Click="OnAddEscadaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="💧 + Volume de Água" Click="OnAddAguaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑 Remover última física" Click="OnDelFisicaClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="FisicaList" MaxHeight="150" Background="{tm:C 181825}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="🔐 7 Enigmas">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <WrapPanel>
+              <TextBox x:Name="EnigIdBox" Text="cofre_01" Width="100" Margin="0,0,6,4" Watermark="ID" />
+              <ComboBox x:Name="EnigTipoBox" SelectedIndex="0" Width="150" Margin="0,0,6,4">
+                <ComboBoxItem Content="0 - Cofre Dial" />
+                <ComboBoxItem Content="1 - Tubos Circuito" />
+                <ComboBoxItem Content="2 - Sequência" />
+                <ComboBoxItem Content="3 - Quebra-Cabeça 8" />
+                <ComboBoxItem Content="4 - Genius Memória" />
+                <ComboBoxItem Content="5 - Senha Texto" />
+                <ComboBoxItem Content="6 - Anagrama" />
+              </ComboBox>
+              <TextBox x:Name="EnigTituloBox" Text="COFRE" Width="120" Margin="0,0,6,4" Watermark="Título" />
+              <TextBox x:Name="EnigDadosBox" Text="739" Width="100" Margin="0,0,6,4" Watermark="Resposta/Dados" />
+              <TextBox x:Name="EnigDicaBox" Text="Olhe o quadro" Width="150" Margin="0,0,6,4" Watermark="Dica" />
+              <Button Classes="acao" Content="➕ Enigma" Click="OnAddEnigmaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑" Click="OnDelEnigmaClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="EnigmasList" MaxHeight="200" Background="{tm:C 181825}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="⚔️ Arsenal, Loja &amp; Turnos">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <TextBlock Text="Arsenal Universal (até 16 armas)" FontWeight="Bold" />
+            <WrapPanel>
+              <TextBox x:Name="ArmaNomeBox" Text="ESPADA" Width="120" Margin="0,0,6,4" />
+              <ComboBox x:Name="ArmaTipoBox" SelectedIndex="0" Width="115" Margin="0,0,6,4">
+                <ComboBoxItem Content="0 - Espada" />
+                <ComboBoxItem Content="1 - Pistola" />
+                <ComboBoxItem Content="2 - Rifle" />
+                <ComboBoxItem Content="3 - Lança" />
+                <ComboBoxItem Content="4 - Arco" />
+              </ComboBox>
+              <NumericUpDown x:Name="ArmaDanoBox" Value="25" Minimum="1" Maximum="9999" FormatString="0" Width="85" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="⚔️ + Arma" Click="OnAddArmaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑" Click="OnDelArmaClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="ArsenalList" MaxHeight="100" Background="{tm:C 181825}" />
+
+            <TextBlock Text="Loja NPC" FontWeight="Bold" Margin="0,6,0,0" />
+            <WrapPanel>
+              <TextBox x:Name="LojaNomeBox" Text="ERBA" Width="130" Margin="0,0,6,4" />
+              <NumericUpDown x:Name="LojaItemIdBox" Value="1" Minimum="0" Maximum="64" FormatString="0" Width="80" Margin="0,0,6,4" />
+              <NumericUpDown x:Name="LojaPrecoBox" Value="40" Minimum="1" Maximum="99999" FormatString="0" Width="90" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🛒 + Item" Click="OnAddLojaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑" Click="OnDelLojaClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="LojaList" MaxHeight="90" Background="{tm:C 181825}" />
+
+            <TextBlock Text="Encontros RPG por Turnos" FontWeight="Bold" Margin="0,6,0,0" />
+            <WrapPanel>
+              <TextBox x:Name="BatIdBox" Text="luta_01" Width="100" Margin="0,0,6,4" />
+              <TextBox x:Name="BatInimigoBox" Text="GUARDIAO" Width="120" Margin="0,0,6,4" />
+              <NumericUpDown x:Name="BatHpBox" Value="80" Minimum="1" Maximum="9999" FormatString="0" Width="85" Margin="0,0,6,4" />
+              <NumericUpDown x:Name="BatAtkBox" Value="12" Minimum="1" Maximum="999" FormatString="0" Width="80" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🛡 + Batalha" Click="OnAddBatalhaClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑" Click="OnDelBatalhaClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="BatalhasList" MaxHeight="90" Background="{tm:C 181825}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="📊 HUD &amp; 🗺️ Minimapa">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <TextBlock Text="Layout da Tela PS2 (640 × 448)" FontWeight="Bold" />
+            <WrapPanel>
+              <TextBlock Text="Vida X / Y:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="HudVidaXBox" Value="24" Minimum="0" Maximum="600" FormatString="0" Width="85" Margin="0,0,6,0" />
+              <NumericUpDown x:Name="HudVidaYBox" Value="24" Minimum="0" Maximum="420" FormatString="0" Width="85" Margin="0,0,8,0" />
+              <TextBlock Text="Estilo:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <ComboBox x:Name="HudEstiloBox" SelectedIndex="0" Width="130">
+                <ComboBoxItem Content="0 - Barra" />
+                <ComboBoxItem Content="1 - Segmentos" />
+                <ComboBoxItem Content="2 - ECG Batimento" />
+                <ComboBoxItem Content="3 - Orbe" />
+              </ComboBox>
+            </WrapPanel>
+            <CheckBox x:Name="HudMinimapBox" Content="Mostrar Minimapa em tempo real" IsChecked="True" />
+            <WrapPanel>
+              <TextBlock Text="Minimapa X / Y / Tam:" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="HudMapXBox" Value="524" Minimum="0" Maximum="600" FormatString="0" Width="85" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="HudMapYBox" Value="20" Minimum="0" Maximum="400" FormatString="0" Width="85" Margin="0,0,4,0" />
+              <NumericUpDown x:Name="HudMapTamBox" Value="96" Minimum="32" Maximum="220" FormatString="0" Width="85" />
+            </WrapPanel>
+            <CheckBox x:Name="HudRpgBox" Content="Mostrar Ouro / XP / Nível RPG" IsChecked="True" />
+            <CheckBox x:Name="HudO2Box" Content="Mostrar barra de Oxigênio (O2) na água" IsChecked="True" />
+            <CheckBox x:Name="HudRelogioBox" Content="Mostrar Relógio 24h na tela" IsChecked="True" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="💬 Árvore de Diálogos">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="6">
+            <WrapPanel>
+              <NumericUpDown x:Name="DlgIdBox" Value="1" Minimum="1" Maximum="9999" FormatString="0" Width="75" Margin="0,0,6,4" />
+              <TextBox x:Name="DlgFalanteBox" Text="NPC" Width="110" Margin="0,0,6,4" Watermark="Falante" />
+              <TextBox x:Name="DlgSomBox" Text="" Width="120" Margin="0,0,6,4" Watermark="sons/fala_01" />
+              <TextBox x:Name="DlgFalaBox" Text="Olá, viajante!" Width="200" Margin="0,0,6,4" Watermark="Fala" />
+              <TextBox x:Name="DlgOpcoesBox" Text="Continuar;Sair" Width="140" Margin="0,0,6,4" Watermark="Opções (sep. ;)" />
+              <Button Classes="acao" Content="💬 + Diálogo" Click="OnAddDialogoClick" Margin="0,0,6,4" />
+              <Button Classes="acao" Content="🗑" Click="OnDelDialogoClick" Margin="0,0,0,4" />
+            </WrapPanel>
+            <ListBox x:Name="DialogosList" MaxHeight="200" Background="{tm:C 181825}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,43 @@
+/* GERADO por tools/bancada/gerar_base.py a partir de dados/bancada/componentes.json: não edite à mão. */
+#ifndef BANCADA_BASE_DADOS_H
+#define BANCADA_BASE_DADOS_H
+
+/* os componentes deste arquivo: 1 = só as famílias do PS1 (cabe em 24 KB); 2 = todas */
+#define BANCADA_BASE_CONSOLE 2
+#define BANCADA_SINTOMAS 19
+#define BANCADA_FAMILIAS 6
+
+enum {
+    BANCADA_S_CONTROLE_SEM_RESPOSTA = 0,
+    BANCADA_S_VIBRACAO_NAO_FUNCIONA = 1,
+    BANCADA_S_LEITOR_SEM_ENERGIA = 2,
+    BANCADA_S_LEITOR_SEM_FOCO = 3,
+    BANCADA_S_CARRINHO_LENTO_OU_TRAVADO = 4,
+    BANCADA_S_LEITURA_COM_MUITAS_RETENTATIVAS = 5,
+    BANCADA_S_LEITOR_INSTAVEL = 6,
+    BANCADA_S_DEV9_HDD_AUSENTE = 7,
+    BANCADA_S_VENTOINHA_PARADA = 8,
+    BANCADA_S_USB_SEM_ENERGIA = 9,
+    BANCADA_S_TAMPA_SENSOR_FALHA = 10,
+    BANCADA_S_VIDEO_ESCURO_OU_SEM_COR = 11,
+    BANCADA_S_NAO_LIGA = 12,
+    BANCADA_S_ERRO_DE_CALCULO_CPU_GTE_VU = 13,
+    BANCADA_S_RAM_COM_ERRO = 14,
+    BANCADA_S_VRAM_COM_ERRO = 15,
+    BANCADA_S_SPU_RAM_COM_ERRO = 16,
+    BANCADA_S_RELOGIO_PARADO = 17,
+    BANCADA_S_RELOGIO_NAO_GUARDA_HORA = 18,
+};
+enum {
+    BANCADA_F_PS1_FAT_PU18_PU22 = 0,
+    BANCADA_F_PSONE_PM41 = 1,
+    BANCADA_F_PS2_FAT_V1_V8 = 2,
+    BANCADA_F_PS2_FAT_V9_V10 = 3,
+    BANCADA_F_PS2_SLIM_7000X = 4,
+    BANCADA_F_PS2_SLIM_9000X = 5,
+};
+
+/* o catálogo em texto (só no PS2, para gravar no cartão e no pendrive) */
+extern const char g_BancadaCatalogo[];
+
+#endif

@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.DepuradorPanel"
+             x:DataType="vm:DepuradorViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 🐞 Depurador (item 8, 23/10). Só a tela: a regra está no DepuradorViewModel e no Core (GdbRemoto, ElfSimbolos). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto, Auto, *" ColumnDefinitions="300, *, 260" Margin="10">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+      <TextBlock Text="🐞 Depurador do PS1" FontWeight="Bold" FontSize="15" Foreground="{tm:C 89B4FA}" VerticalAlignment="Center" />
+      <TextBox Text="{Binding Host}" Width="110" FontSize="11" ToolTip.Tip="Onde o DuckStation roda" />
+      <NumericUpDown Value="{Binding Porta}" Minimum="1" Maximum="65535" FormatString="0" Width="110" FontSize="11" ToolTip.Tip="A porta do servidor GDB ([Debug] GDBServerPort)" />
+      <Button x:Name="BtnConectar" Content="🔌 Conectar" Command="{Binding ConectarCommand}" />
+      <Button Content="Desconectar" Command="{Binding DesconectarCommand}" IsEnabled="{Binding Conectado}" />
+      <Button Content="⏸ Pausar" Command="{Binding PausarCommand}" IsEnabled="{Binding Rodando}" />
+      <Button Content="▶ Continuar" Command="{Binding ContinuarCommand}" IsEnabled="{Binding Conectado}" />
+      <Button Content="↷ Passo" Command="{Binding PassoCommand}" IsEnabled="{Binding Conectado}" ToolTip.Tip="Uma instrução" />
+      <Button Content="↻ Atualizar" Command="{Binding AtualizarCommand}" IsEnabled="{Binding Conectado}" />
+    </StackPanel>
+    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Status}" Foreground="{tm:C F9E2AF}" TextWrapping="Wrap" Margin="0,0,0,6" />
+
+    <!-- registradores -->
+    <DockPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,0">
+      <TextBlock DockPanel.Dock="Top" Text="{Binding Pc}" FontFamily="{StaticResource FonteMono}" Foreground="{tm:C A6E3A1}" Margin="0,0,0,4" TextWrapping="Wrap" />
+      <ListBox ItemsSource="{Binding Registradores}" Background="{tm:C 181825}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:RegistradorRow">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Nome}" Width="44" FontFamily="{StaticResource FonteMono}" Foreground="{tm:C 89DCEB}" />
+              <TextBlock Text="{Binding Valor}" Width="76" FontFamily="{StaticResource FonteMono}" />
+              <TextBlock Text="{Binding Simbolo}" FontFamily="{StaticResource FonteMono}" Foreground="{tm:C A6ADC8}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- memória -->
+    <DockPanel Grid.Row="2" Grid.Column="1" Margin="0,0,10,0">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+        <TextBlock Text="Memória em" VerticalAlignment="Center" />
+        <TextBox Text="{Binding EnderecoMemoria}" Width="200" FontSize="11" ToolTip.Tip="Endereço em hex (80010000) ou o nome de uma função/variável do MAIN.ELF" />
+        <Button Content="Ler" Command="{Binding LerMemoriaCommand}" IsEnabled="{Binding Conectado}" />
+      </StackPanel>
+      <TextBox Text="{Binding Memoria}" IsReadOnly="True" FontFamily="{StaticResource FonteMono}" FontSize="11" AcceptsReturn="True" Background="{tm:C 181825}" Foreground="{tm:C CDD6F4}" />
+    </DockPanel>
+
+    <!-- pontos de parada -->
+    <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4">
+      <TextBlock Text="Pontos de parada" FontWeight="Bold" Foreground="{tm:C F38BA8}" />
+      <TextBox Text="{Binding NovoPonto}" Watermark="endereço ou nome da função" FontSize="11" />
+      <WrapPanel>
+        <Button Content="● Pôr" Command="{Binding PorPontoCommand}" IsEnabled="{Binding Conectado}" />
+        <Button Content="Tirar" Command="{Binding TirarPontoCommand}" IsEnabled="{Binding Conectado}" />
+      </WrapPanel>
+      <ListBox ItemsSource="{Binding Pontos}" SelectedItem="{Binding PontoEscolhido}" MinHeight="120" Background="{tm:C 181825}" FontFamily="{StaticResource FonteMono}" FontSize="11" />
+      <TextBlock Text="Os nomes vêm do build/MAIN.ELF do projeto (compile antes). Ao desconectar, os pontos saem e o jogo continua."
+                 TextWrapping="Wrap" Foreground="{tm:C A6ADC8}" FontSize="10" />
+    </StackPanel>
+  </Grid>
+</UserControl>

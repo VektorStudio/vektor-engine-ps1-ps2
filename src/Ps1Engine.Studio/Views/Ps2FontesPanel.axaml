@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             x:Class="Ps1Engine.Studio.Views.Ps2FontesPanel"
+             x:DataType="vm:Ps2FontesViewModel"
+             x:CompileBindings="True">
+  <!-- A fonte do texto do jogo de PS2: a escolha, o tamanho e a prévia com o atlas que o build grava. -->
+  <!-- DS7 (20/11/2026): o texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+
+
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="10">
+      <TextBlock Text="🔤 A fonte do texto do jogo" FontWeight="Bold" FontSize="14" Foreground="{tm:C F9E2AF}" />
+      <TextBlock Classes="dica" Text="As fontes livres do pacote (tools/fonts) ou um TTF/OTF do projeto. O tamanho é em pixels da tela de 640x448. É a mesma escolha da aba ⚙ Projeto: as duas gravam no ps2projeto.json." />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ComboBox x:Name="FonteCombo" ItemsSource="{Binding Fontes}" SelectedIndex="{Binding FonteIndex}" MinWidth="300" />
+        <NumericUpDown x:Name="TamanhoBox" Value="{Binding Tamanho}" Minimum="6" Maximum="40" Increment="1" FormatString="0" Width="120" />
+        <TextBlock Text="pixels" VerticalAlignment="Center" />
+        <Button x:Name="GravarFonteBotao" Classes="acao" Content="💾 Gravar no projeto" Command="{Binding GravarCommand}" />
+        <Button x:Name="LerFonteBotao" Classes="acao" Content="🔄 Reler" Command="{Binding LerCommand}" />
+      </StackPanel>
+      <TextBlock x:Name="FonteStatusText" Text="{Binding Status}" FontWeight="SemiBold" Foreground="{tm:C A6E3A1}" TextWrapping="Wrap" />
+      <TextBlock x:Name="AtlasInfoText" Classes="dica" Text="{Binding AtlasInfo}" />
+
+      <TextBlock Text="Prévia na tela do PS2 (640x448)" FontWeight="Bold" Margin="0,6,0,0" />
+      <TextBox x:Name="TextoPreviaBox" Text="{Binding Texto}" AcceptsReturn="True" Height="54" TextWrapping="Wrap"
+               Watermark="Escreva o texto da prévia (Enter = linha nova)" />
+      <WrapPanel>
+        <TextBlock Text="x" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding X}" Minimum="0" Maximum="639" FormatString="0" Width="110" Margin="0,0,8,4" />
+        <TextBlock Text="y" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding Y}" Minimum="0" Maximum="447" FormatString="0" Width="110" Margin="0,0,12,4" />
+        <TextBlock Text="Cor: r" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding CorR}" Minimum="0" Maximum="255" FormatString="0" Width="100" Margin="0,0,4,4" />
+        <TextBlock Text="g" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding CorG}" Minimum="0" Maximum="255" FormatString="0" Width="100" Margin="0,0,4,4" />
+        <TextBlock Text="b" VerticalAlignment="Center" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding CorB}" Minimum="0" Maximum="255" FormatString="0" Width="100" Margin="0,0,4,4" />
+      </WrapPanel>
+      <TextBlock Classes="dica" Text="A cor multiplica a da fonte, como no ps2.texto: 128 é a cor do atlas (branco), 255 o dobro (satura), 0 apaga o canal." />
+      <Border BorderBrush="{tm:C 45475A}" BorderThickness="1" HorizontalAlignment="Left">
+        <Image x:Name="PreviaFonteImagem" Source="{Binding Previa}" Width="640" Height="448" Stretch="Fill"
+               RenderOptions.BitmapInterpolationMode="None" />
+      </Border>
+      <TextBlock Text="No script (Lua)" FontWeight="Bold" />
+      <SelectableTextBlock x:Name="ExemploLuaFonteText" Text="{Binding ExemploLua}" FontFamily="{StaticResource FonteMono}" TextWrapping="Wrap" Foreground="{tm:C CDD6F4}" />
+      <TextBlock Classes="dica" Text="ps2.texto(linha, x, y, texto, r, g, b): as linhas 1 a 6 do HUD são do jogo (a 0 é o título; texto vazio apaga)." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

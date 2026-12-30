@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             x:Class="Ps1Engine.Studio.Views.CompositorPanel"
+             x:DataType="vm:CompositorViewModel"
+             x:CompileBindings="True">
+  <!-- Aba 🎼 Compositor (22/10). Só a tela: a regra está no CompositorViewModel e no Core (Partitura, SintetizadorSf2). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock:not(.dica)">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{tm:C F5C2E7}" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="8">
+    <!-- a música: nome, ideia pronta, andamento, ouvir, salvar, pôr no jogo -->
+    <StackPanel DockPanel.Dock="Top" Spacing="4">
+      <WrapPanel>
+        <TextBlock Text="Música" Margin="0,0,6,4" />
+        <ComboBox x:Name="MusicasCombo" ItemsSource="{Binding Musicas}" SelectedItem="{Binding Escolhida}" Width="160" Margin="0,0,4,4" />
+        <Button Classes="acao" Content="➕ Nova" Command="{Binding NovaMusicaCommand}" />
+        <TextBlock Text="nome" Margin="8,0,4,4" />
+        <TextBox Text="{Binding Nome}" Width="120" Margin="0,0,4,4" ToolTip.Tip="O nome do arquivo: até 24 letras minúsculas, números ou _" />
+        <TextBlock Text="título" Margin="8,0,4,4" />
+        <TextBox Text="{Binding Titulo}" Width="180" Margin="0,0,4,4" ToolTip.Tip="O título na sala de som do jogo" />
+        <Button x:Name="SalvarMusicaBotao" Classes="acao" Content="💾 Salvar" Command="{Binding SalvarMusicaCommand}" />
+        <Button Classes="acao" Content="📥 Abrir um MIDI..." Click="OnMidiClick" />
+      </WrapPanel>
+      <WrapPanel>
+        <TextBlock Text="Andamento" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding Bpm}" Minimum="40" Maximum="220" FormatString="0" Width="110" Margin="0,0,4,4" />
+        <TextBlock Text="BPM · compassos" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding Compassos}" Minimum="1" Maximum="128" FormatString="0" Width="110" Margin="0,0,8,4" />
+        <CheckBox IsChecked="{Binding Laco}" Content="Repete no jogo (laço)" Margin="0,0,12,4" />
+        <TextBlock Text="💡 Ideia pronta:" Margin="0,0,4,4" />
+        <ComboBox ItemsSource="{Binding Estilos}" SelectedItem="{Binding Estilo}" Width="110" Margin="0,0,4,4" />
+        <TextBlock Text="semente" Margin="0,0,4,4" />
+        <NumericUpDown Value="{Binding Semente}" Minimum="1" Maximum="9999" FormatString="0" Width="100" Margin="0,0,4,4" />
+        <Button Classes="acao" Content="💡 Compor a ideia" Command="{Binding IdeiaCommand}"
+                ToolTip.Tip="Uma música pronta do estilo (melodia, harmonia, baixo e bateria) com os compassos de cima, para começar e mexer" />
+      </WrapPanel>
+      <WrapPanel>
+        <Button x:Name="OuvirBotao" Classes="acao" Content="▶ Ouvir" Command="{Binding OuvirCommand}" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" />
+        <Button Classes="acao" Content="⏹ Parar" Command="{Binding PararCommand}" />
+        <Button x:Name="PorNoJogoBotao" Classes="acao" Content="🎮 Pôr no jogo (faixa de CD)" Command="{Binding PorNoJogoCommand}"
+                ToolTip.Tip="Grava o WAV em audio/musicas e põe a faixa no music.json; o build faz a faixa de CD-DA" />
+        <TextBlock Text="⏳ gravando o som..." IsVisible="{Binding Ocupado}" Margin="8,0,0,4" />
+      </WrapPanel>
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" Classes="dica" />
+      <TextBlock x:Name="InfoText" Text="{Binding Info}" Classes="dica" />
+    </StackPanel>
+    <!-- as faixas e a nota -->
+    <ScrollViewer DockPanel.Dock="Left" Width="280" Margin="0,6,8,0">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Faixas (até 8)" Classes="titulo" />
+        <ListBox x:Name="FaixasLista" ItemsSource="{Binding Faixas}" SelectedIndex="{Binding FaixaIndex}" Background="{tm:C 181825}" MaxHeight="220">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FaixaItem">
+              <TextBlock Text="{Binding Texto}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <WrapPanel>
+          <Button Classes="acao" Content="➕ Faixa" Command="{Binding AdicionarFaixaCommand}" />
+          <Button Classes="acao" Content="🗑 Faixa" Command="{Binding RemoverFaixaCommand}" />
+          <Button Classes="acao" Content="🧹 Limpar notas" Command="{Binding LimparFaixaCommand}" />
+        </WrapPanel>
+        <TextBlock Text="Instrumento da faixa" Classes="titulo" />
+        <ComboBox x:Name="InstrumentoCombo" ItemsSource="{Binding Instrumentos}" SelectedIndex="{Binding InstrumentoIndex}" HorizontalAlignment="Stretch"
+                  ToolTip.Tip="Os instrumentos do SoundFont livre FluidR3_GM (o General MIDI); a bateria toca no canal 10" />
+        <Grid ColumnDefinitions="70, *" RowDefinitions="Auto, Auto">
+          <TextBlock Text="volume" />
+          <Slider Grid.Column="1" Minimum="0" Maximum="127" Value="{Binding Volume}" />
+          <TextBlock Grid.Row="1" Text="pan" />
+          <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="127" Value="{Binding Pan}" ToolTip.Tip="0 = esquerda, 64 = meio, 127 = direita" />
+        </Grid>
+        <CheckBox IsChecked="{Binding Mudo}" Content="Mudo (não toca)" />
+        <TextBlock Text="Nota nova" Classes="titulo" />
+        <ComboBox ItemsSource="{Binding Duracoes}" SelectedIndex="{Binding DuracaoIndex}" HorizontalAlignment="Stretch" />
+        <Grid ColumnDefinitions="70, *">
+          <TextBlock Text="força" />
+          <Slider Grid.Column="1" Minimum="1" Maximum="127" Value="{Binding Forca}" />
+        </Grid>
+        <TextBlock Text="Clique no vazio põe a nota; clique numa nota da faixa (ou o botão direito) tira. As notas das outras faixas aparecem apagadas. Cada coluna é uma semicolcheia; as linhas azuis, os compassos." Classes="dica" />
+      </StackPanel>
+    </ScrollViewer>
+    <!-- o piano-roll -->
+    <Border Background="{tm:C 11111B}" CornerRadius="4" Margin="0,6,0,0">
+      <ScrollViewer x:Name="RolagemPiano" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <views:PianoRoll x:Name="Piano" HorizontalAlignment="Left" VerticalAlignment="Top" />
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</UserControl>

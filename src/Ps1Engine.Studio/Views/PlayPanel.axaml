@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:play="using:Ps1Engine.Studio.Play"
+             x:Class="Ps1Engine.Studio.Views.PlayPanel"
+             x:DataType="vm:PlayViewModel"
+             x:CompileBindings="True">
+  <!-- Aba ▶ Jogar: o jogo encaixado, os comandos e os autotestes ao vivo. A regra está no PlayViewModel (MVVM). -->
+  <UserControl.Styles>
+    <Style Selector="Button.cmd">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,340" Margin="6">
+    <WrapPanel Grid.ColumnSpan="2" Margin="0,0,0,6">
+      <Button x:Name="PlayButton" Classes="cmd" Content="▶ Jogar" Background="{tm:C A6E3A1}" Foreground="{tm:C 11111B}" Command="{Binding PlayCommand}" Margin="0,0,4,0" />
+      <Button x:Name="StopButton" Classes="cmd" Content="⏹ Parar" Command="{Binding StopCommand}" Margin="0,0,4,0" />
+      <Button x:Name="UpdateButton" Classes="cmd" Content="↻ Atualizar (F6)" Command="{Binding UpdateCommand}" Margin="0,0,12,0"
+              ToolTip.Tip="Manda a sala, as texturas e os scripts para o jogo sem reiniciar (atualização ao vivo)" />
+      <Button x:Name="RecordButton" Classes="cmd" Content="⏺ Gravar partida" Foreground="{tm:C F38BA8}" Command="{Binding RecordCommand}" Margin="0,0,4,0"
+              ToolTip.Tip="Abre o build de gravação: o controle e o tempo de cada quadro vão para uma fita" />
+      <Button x:Name="StopRecordButton" Classes="cmd" Content="⏹ Parar gravação" Command="{Binding StopRecordingCommand}" Margin="0,0,4,0" />
+      <Button x:Name="ReplayButton" Classes="cmd" Content="🔁 Repetir sem janela" Command="{Binding ReplayCommand}" Margin="0,0,4,0"
+              ToolTip.Tip="Repete a última fita no emulador sem janela, confere o estado (REPLAYTEST) e abre o gráfico do custo por quadro" />
+      <Button x:Name="ChartButton" Classes="cmd" Content="📈 Gráfico" Command="{Binding OpenChartCommand}" Margin="0,0,4,0" />
+      <Button x:Name="DemoButton" Classes="cmd" Content="🎞 Usar como demonstração" Command="{Binding UseAsDemoCommand}"
+              ToolTip.Tip="Põe a última fita no disco (DEMO.BIN): com a tela de início parada (os segundos da aba Estrutura do jogo), o jogo se joga sozinho; qualquer botão volta ao início. Grave a partida a partir da tela de início" />
+    </WrapPanel>
+    <Border Grid.Row="1" Background="{tm:C 000000}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4">
+      <Grid>
+        <TextBlock Text="O jogo aparece aqui (Windows). Em outro sistema, ele abre numa janela própria." Foreground="{tm:C 45475A}" FontSize="11"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsRunning}" />
+        <play:EmulatorHost x:Name="EmulatorHostView" />
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Grid.Column="1" Margin="6,0,0,0" Background="{tm:C 181825}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4" Padding="6">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Autotestes ao vivo" FontWeight="Bold" Foreground="{tm:C 89B4FA}" FontSize="12" />
+          <TextBlock Text="{Binding OkCount, StringFormat='✔ {0}'}" Foreground="{tm:C A6E3A1}" FontSize="11" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding FailCount, StringFormat='✖ {0}'}" Foreground="{tm:C F38BA8}" FontSize="11" VerticalAlignment="Center" />
+        </StackPanel>
+        <ListBox x:Name="LogList" Grid.Row="1" ItemsSource="{Binding Lines}" Background="Transparent" FontFamily="{StaticResource FonteMono}" FontSize="10" Margin="0,4" />
+        <Button Grid.Row="2" Classes="cmd" Content="Limpar" Command="{Binding ClearLogCommand}" HorizontalAlignment="Right" />
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" Foreground="{tm:C A6ADC8}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" />
+  </Grid>
+</UserControl>

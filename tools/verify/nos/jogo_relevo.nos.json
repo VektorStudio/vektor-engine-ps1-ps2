@@ -1,0 +1,24 @@
+{
+  "versao": 1,
+  "alvo": "Ps2Lua",
+  "nome": "",
+  "nos": [
+    { "id": "n1", "tipo": "var", "x": 20, "y": 20, "valores": { "nome": "contagem", "valor": "0" } },
+    { "id": "n2", "tipo": "ao_iniciar", "x": 20, "y": 120, "valores": {} },
+    { "id": "n3", "tipo": "log", "x": 240, "y": 120, "valores": { "texto": "NOSTEST iniciar" } },
+    { "id": "n4", "tipo": "a_cada_n", "x": 20, "y": 240, "valores": { "n": "10" } },
+    { "id": "n5", "tipo": "mudar", "x": 240, "y": 240, "valores": { "nome": "contagem", "expr": "contagem + 1" } },
+    { "id": "n6", "tipo": "no_quadro", "x": 20, "y": 360, "valores": { "n": "40" } },
+    { "id": "n7", "tipo": "se", "x": 240, "y": 360, "valores": { "expr": "contagem == 4" } },
+    { "id": "n8", "tipo": "log_valor", "x": 460, "y": 320, "valores": { "texto": "NOSTEST OK script feito por nos: contagem=", "expr": "contagem" } },
+    { "id": "n9", "tipo": "log_valor", "x": 460, "y": 420, "valores": { "texto": "NOSTEST FAIL contagem=", "expr": "contagem" } }
+  ],
+  "ligacoes": [
+    { "de": "n2", "saida": "seguinte", "para": "n3" },
+    { "de": "n4", "saida": "seguinte", "para": "n5" },
+    { "de": "n6", "saida": "seguinte", "para": "n7" },
+    { "de": "n7", "saida": "sim", "para": "n8" },
+    { "de": "n7", "saida": "nao", "para": "n9" }
+  ],
+  "textoHash": ""
+}

@@ -1,0 +1,570 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:studio="using:Ps1Engine.Studio"
+             xmlns:views="using:Ps1Engine.Studio.Views"
+             x:Class="Ps1Engine.Studio.Views.Ps2CenaPanel"
+             x:DataType="vm:Ps2CenaViewModel"
+             x:CompileBindings="True">
+  <!-- A aba 🏠 Cena do PS2 (item 49b). A regra está no Ps2CenaViewModel e no Ps2Cena do Core.
+       DS8 (20/11/2026): como a Cena do PS1 no DSU8 c, a coluna da esquerda em seções que abrem e fecham (as que se usam
+       sempre abertas; as outras fechadas, para a coluna não virar uma fila sem fim) e a barra do viewport em grupos com o
+       nome pequeno de cada um. Os controles e os nomes são os mesmos de antes; só mudou o lugar. -->
+  <UserControl.Styles>
+    <!-- DS7 (20/11/2026): o texto, a dica e o botão vêm da janela do PS2 e do App.axaml -->
+    <Style Selector="NumericUpDown">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="Width" Value="62" />
+      <Setter Property="FormatString" Value="0.##" />
+    </Style>
+    <Style Selector="Border.grupo Button">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+  </UserControl.Styles>
+  <!-- HE17 (22/11/2026): duas sub-abas: a sala em 3D (a de sempre) e o fundo pré-renderizado com câmera fixa -->
+  <TabControl x:Name="CenaSubAbas" Classes="sub">
+  <TabItem x:Name="AbaCenaSala" Header="🏠 Sala (3D)">
+  <Grid ColumnDefinitions="360,8,*" Margin="6">
+    <ScrollViewer x:Name="CenaScroll" Grid.Column="0">
+      <StackPanel Spacing="6" Margin="0,0,8,0">
+        <!-- (DT-403, 22/10) o mundo que o script monta, só para ver: o mesmo mapa da aba 👾 Spawns -->
+        <ToggleButton x:Name="VerMundoBotao" Classes="acao" Content="🌍 Ver o mundo do jogo (só ver)" IsChecked="{Binding VerMundo}" HorizontalAlignment="Stretch"
+                      ToolTip.Tip="Roda o scripts/jogo.lua no Lua do PC e mostra cada sala como o jogo monta: os objetos, as portas, as criaturas, o começo do jogador e os spawns. Desligue para voltar a editar a sala do cena.json" />
+        <StackPanel Spacing="4" IsVisible="{Binding VerMundo}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="Sala do jogo:" VerticalAlignment="Center" />
+            <ComboBox x:Name="SalaMundoCombo" ItemsSource="{Binding SalasMundo}" SelectedItem="{Binding SalaMundo}" MinWidth="140" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="🎯 Ir para:" VerticalAlignment="Center" />
+            <ComboBox x:Name="IrParaMundoCombo" ItemsSource="{Binding DestinosMundo}" SelectedItem="{Binding DestinoMundo}" MinWidth="200" />
+          </StackPanel>
+          <Button Classes="acao" Content="🔄 Ler o mapa do jogo de novo" Command="{Binding LerMundoCommand}" />
+          <TextBlock x:Name="MundoInfoText" Text="{Binding MundoInfo}" Classes="dica" />
+        </StackPanel>
+
+        <!-- 🏠 Salas -->
+        <StackPanel x:Name="CenaSecaoSalas" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoSalasAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🏠 Salas" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoSalasAbre.IsChecked}">
+            <ListBox x:Name="SalasList" ItemsSource="{Binding Salas}" SelectedIndex="{Binding SalaIndex}" MaxHeight="130" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovaSalaBotao" Classes="acao" Content="➕ Nova sala" Command="{Binding NovaSalaCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar" Command="{Binding ApagarSalaCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBox x:Name="NomeSalaBox" Text="{Binding NomeSala}" Width="180" />
+              <Button Classes="acao" Content="✏ Renomear" Command="{Binding RenomearSalaCommand}" />
+            </StackPanel>
+            <TextBlock Classes="dica" Text="O nome é o que o ps2.ir_para e as portas usam." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🌫 O clima da sala -->
+        <StackPanel x:Name="CenaSecaoClima" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoClimaAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🌫 Neblina, lanterna e música" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoClimaAbre.IsChecked}">
+            <ComboBox x:Name="NeblinaModoCombo" ItemsSource="{x:Static vm:Ps2CenaViewModel.ModosNeblina}" SelectedIndex="{Binding NeblinaModo}" MinWidth="220" />
+            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding NeblinaLigada}">
+              <TextBlock Text="de" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding NeblinaPerto}" Minimum="0" Maximum="200" Increment="0.5" ToolTip.Tip="Onde a neblina começa (metros)" />
+              <TextBlock Text="até" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding NeblinaLonge}" Minimum="0.5" Maximum="400" Increment="0.5" ToolTip.Tip="Onde ela cobre tudo (metros)" />
+              <TextBlock Text="m; cor" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding NeblinaR}" Minimum="0" Maximum="1" Increment="0.05" ToolTip.Tip="Vermelho (0 a 1)" />
+              <NumericUpDown Value="{Binding NeblinaG}" Minimum="0" Maximum="1" Increment="0.05" ToolTip.Tip="Verde (0 a 1)" />
+              <NumericUpDown Value="{Binding NeblinaB}" Minimum="0" Maximum="1" Increment="0.05" ToolTip.Tip="Azul (0 a 1)" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="🔦 Lanterna:" VerticalAlignment="Center" />
+              <ComboBox x:Name="LanternaModoCombo" ItemsSource="{x:Static vm:Ps2CenaViewModel.ModosLanterna}" SelectedIndex="{Binding LanternaModo}" MinWidth="160" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="🎵 Música ao entrar:" VerticalAlignment="Center" />
+              <ComboBox x:Name="MusicaSalaCombo" ItemsSource="{Binding MusicasDaSala}" SelectedItem="{Binding MusicaSala}" MinWidth="160" ToolTip.Tip="Vazio: não mexe; -: para a música; ou a faixa de assets/musica (a mesma que já toca não recomeça)" />
+            </StackPanel>
+            <TextBlock Classes="dica" Text="Valem ao entrar na sala (o jogo pode mudar pelo script: ps2.neblina, ps2.lanterna). A lanterna sai do peito, inclinada, e acende onde bate." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 📦 Os objetos da sala e os do projeto -->
+        <StackPanel x:Name="CenaSecaoObjetos" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoObjetosAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="📦 Objetos" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoObjetosAbre.IsChecked}">
+            <TextBlock Classes="rotulo" Text="NESTA SALA" Margin="0,2,0,0" />
+            <ListBox x:Name="InstanciasList" ItemsSource="{Binding Instancias}" SelectedIndex="{Binding InstanciaIndex}" MaxHeight="130" Background="{tm:C 181825}" />
+            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding TemObjetoEscolhido}">
+              <TextBlock Text="X Y Z" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding ObjX}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding ObjY}" Increment="0.1" FormatString="0.###" />
+              <NumericUpDown Value="{Binding ObjZ}" Increment="0.1" FormatString="0.###" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding TemObjetoEscolhido}">
+              <TextBlock Text="Giro °" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding ObjGiro}" Increment="15" FormatString="0.#" />
+              <TextBlock Text="Escala" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding ObjEscala}" Minimum="0.01" Maximum="100" Increment="0.1" FormatString="0.###" />
+            </StackPanel>
+            <StackPanel x:Name="ObjRealismoPanel" Spacing="3" Margin="0,2,0,2" IsVisible="{Binding TemObjetoEscolhido}">
+              <TextBlock Classes="rotulo" Text="RAYTRACING / GI / MATERIAL GS DESTE OBJETO" />
+              <WrapPanel>
+                <CheckBox x:Name="ObjRecebeGiCheck" Content="Recebe GI (PRT)" IsChecked="{Binding ObjRecebeGi}" Margin="0,0,8,2" Foreground="{tm:C CDD6F4}" ToolTip.Tip="Se ligado, este objeto recebe a luz indireta assada das sondas PRT/SH1 no console PS2 (ps2.objeto_gi)." />
+                <CheckBox x:Name="ObjBloqueiaRaioCheck" Content="Bloqueia raio" IsChecked="{Binding ObjBloqueiaRaio}" Margin="0,0,8,2" Foreground="{tm:C CDD6F4}" ToolTip.Tip="Se ligado, a caixa deste objeto gera sombra e rebote difuso colorido no bake offline PRT." />
+                <CheckBox x:Name="ObjAbafaSomCheck" Content="Abafa som (SPU2)" IsChecked="{Binding ObjAbafaSom}" Margin="0,0,8,2" Foreground="{tm:C CDD6F4}" ToolTip.Tip="Ativa oclusão acústica real ponderada (ps2.objeto_abafa_som) na SPU2 e no filtro passa-baixa do ambiente." />
+                <StackPanel Orientation="Horizontal" Spacing="4" IsEnabled="{Binding ObjAbafaSom}" Margin="0,0,6,2">
+                  <TextBlock Text="Absorção:" FontSize="11" VerticalAlignment="Center" />
+                  <NumericUpDown x:Name="ObjAbafaPesoBox" Value="{Binding ObjAbafaPeso}" Minimum="0.05" Maximum="0.95" Increment="0.05" FormatString="0.00" Width="88" ToolTip.Tip="0.35 = madeira/vidro, 0.60 = parede concreta, 0.85 = porta blindada." />
+                </StackPanel>
+              </WrapPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Material GS:" VerticalAlignment="Center" />
+                <ComboBox x:Name="ObjMaterialGsCombo" ItemsSource="{x:Static vm:Ps2CenaViewModel.MateriaisGsOpcoes}" SelectedItem="{Binding ObjMaterialGs}" MinWidth="175" ToolTip.Tip="Sobrescrita opcional do material declarativo de falsa física do Graphics Synthesizer (vazio = padrão opaco)." />
+              </StackPanel>
+              <TextBlock Classes="rotulo" Text="BLINN-PHONG + BUMP MAPPING (TANGENT-SPACE)" Margin="0,4,0,0" />
+              <WrapPanel>
+                <StackPanel Margin="0,0,6,2">
+                  <TextBlock Text="Especular" FontSize="11" />
+                  <NumericUpDown x:Name="ObjBlinnForcaBox" Value="{Binding ObjBlinnForca}" Minimum="0" Maximum="2" Increment="0.1" FormatString="0.00" Width="96" ToolTip.Tip="Força do brilho especular Blinn-Phong (0 = desligado, até 2.0)." />
+                </StackPanel>
+                <StackPanel Margin="0,0,6,2">
+                  <TextBlock Text="Brilho (n)" FontSize="11" />
+                  <NumericUpDown x:Name="ObjBlinnBrilhoBox" Value="{Binding ObjBlinnBrilho}" Minimum="2" Maximum="128" Increment="4" FormatString="0" Width="96" ToolTip.Tip="Expoente Blinn-Phong (2..128): quanto maior, mais nítido e metálico o reflexo." />
+                </StackPanel>
+                <StackPanel Margin="0,0,6,2">
+                  <TextBlock Text="Bump" FontSize="11" />
+                  <NumericUpDown x:Name="ObjBumpForcaBox" Value="{Binding ObjBumpForca}" Minimum="0" Maximum="2" Increment="0.1" FormatString="0.00" Width="96" ToolTip.Tip="Intensidade da perturbação da normal no espaço tangente (TBN)." />
+                </StackPanel>
+              </WrapPanel>
+              <Button x:Name="GerarBlinnBumpBotao" Classes="acao" Content="✨ Gerar Normal + Matcap 64×64" Command="{Binding GerarBlinnBumpObjetoCommand}" Margin="0,2,0,0" ToolTip.Tip="Gera build/matcap_blinn_64.png (16 KB VRAM GS), build/blinn_bump_ia.h e normal map Sobel 3×3 toroidal da textura do objeto." />
+            </StackPanel>
+            <TextBlock Classes="dica" Text="Os números do jogo (metros, o Y para cima). No PS2 o giro é só em volta do eixo vertical e a escala é igual nos 3 eixos." />
+
+            <TextBlock Classes="rotulo" Text="DO PROJETO" Margin="0,6,0,0" />
+            <ListBox x:Name="ModelosList" ItemsSource="{Binding Modelos}" SelectedIndex="{Binding ModeloIndex}" MaxHeight="160" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="PorModeloBotao" Classes="acao" Content="➕ Pôr na sala" Command="{Binding PorModeloCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="⧉ Duplicar" Command="{Binding DuplicarCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Tirar" Command="{Binding ApagarSelecionadosCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🚶 Passa / bloqueia" Command="{Binding TrocarColisaoCommand}" Margin="0,0,4,4" />
+              <Button x:Name="FolhagemBotao" Classes="acao" Content="🌿 Folhagem..." Click="OnFolhagemClick" Margin="0,0,4,4" ToolTip.Tip="Gera um tufo de cartões cruzados como objeto do projeto e o repete na sala (giro e tamanho de cada um), sem mudar a engine" />
+              <Button x:Name="MaterialBotao" Classes="acao" Content="🎨 Material..." Click="OnMaterialClick" Margin="0,0,4,4" ToolTip.Tip="Material do console do objeto escolhido na lista: a textura como o build a converte para o GS (lado, bits, cores, VRAM), a prévia e a troca da imagem" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ComboBox x:Name="FormaCombo" ItemsSource="{x:Static vm:Ps2CenaViewModel.FormasProntas}" SelectedIndex="{Binding FormaIndex}" MinWidth="120" />
+              <Button x:Name="AdicionarFormaBotao" Classes="acao" Content="➕ Forma pronta" Command="{Binding AdicionarFormaCommand}" ToolTip.Tip="Cria um cubo, plano, esfera... com poucos triângulos e a textura de UV, como objeto do projeto" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBox x:Name="NomePrefabBox" Text="{Binding NomePrefab}" Watermark="nome do prefab" Width="130" />
+              <Button Classes="acao" Content="📦 Salvar prefab" Command="{Binding SalvarPrefabEscolhidoCommand}" ToolTip.Tip="Guarda os objetos escolhidos na sala como um grupo (prefabs/ do projeto)" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ComboBox x:Name="PrefabsCombo" ItemsSource="{Binding Prefabs}" SelectedIndex="{Binding PrefabIndex}" MinWidth="130" />
+              <Button Classes="acao" Content="📥 Inserir" Command="{Binding InserirPrefabEscolhidoCommand}" />
+            </StackPanel>
+            <!-- GP2 (16/11/2026): espalhar objetos pela sala por regra (Ps2Espalhar) -->
+            <Expander x:Name="EspalharExpander" Header="🌱 Espalhar objetos pela sala" Margin="0,0,0,4" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="dica" TextWrapping="Wrap" Text="Os objetos vão para lugares sorteados pela semente, no chão do terreno, longe das portas, dos lugares planos e da estrada do terreno e dos objetos da sala. A sala leva até 64 objetos ao todo. Ctrl+Z tira todos de uma vez." />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBox x:Name="EspModelosBox" Text="{Binding EspModelos}" Watermark="arvore, pedra, arvore" MinWidth="200" />
+                  <Button Classes="acao" Content="➕ o escolhido" Command="{Binding EspAdicionarModeloCommand}" ToolTip.Tip="Junta o objeto escolhido na lista do projeto (repetir um nome aumenta a chance dele)" />
+                </StackPanel>
+                <WrapPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Quantos" /><NumericUpDown Value="{Binding EspQuantidade}" Minimum="1" Maximum="64" Increment="1" FormatString="0" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Distância (m)" /><NumericUpDown Value="{Binding EspDistancia}" Minimum="0" Maximum="50" Increment="0.5" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Inclinação máx. (°)" /><NumericUpDown Value="{Binding EspInclinacao}" Minimum="0" Maximum="89" Increment="1" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Longe da estrada (m)" /><NumericUpDown Value="{Binding EspLongeEstrada}" Minimum="0" Maximum="50" Increment="0.5" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Altura mín. (m)" /><TextBox Text="{Binding EspAlturaMin}" Watermark="qualquer" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Altura máx. (m)" /><TextBox Text="{Binding EspAlturaMax}" Watermark="qualquer" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Escala mín." /><NumericUpDown Value="{Binding EspEscalaMin}" Minimum="0.1" Maximum="10" Increment="0.05" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Escala máx." /><NumericUpDown Value="{Binding EspEscalaMax}" Minimum="0.1" Maximum="10" Increment="0.05" Width="110" /></StackPanel>
+                  <StackPanel Margin="0,0,8,4"><TextBlock Text="Semente" /><NumericUpDown Value="{Binding EspSemente}" Minimum="0" Maximum="2000000000" Increment="1" FormatString="0" Width="110" /></StackPanel>
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <CheckBox Content="O jogador esbarra" IsChecked="{Binding EspColide}" ToolTip.Tip="Desligado: o jogador passa por dentro (o mato, a folhagem)" />
+                  <Button x:Name="EspalharBotao" Classes="acao" Content="🌱 Espalhar" Command="{Binding EspalharCommand}" />
+                  <Button Classes="acao" Content="🔀 Semente nova" Command="{Binding EspSementeNovaCommand}" />
+                  <!-- GP9 (20/11/2026): só os espalhados (marcados no cena.json) -->
+                  <Button x:Name="EspRefazerBotao" Classes="acao" Content="♻ Refazer os espalhados" Command="{Binding EspRefazerCommand}" ToolTip.Tip="Tira os objetos que o Espalhar pôs nesta sala e espalha de novo com as regras acima; os postos à mão ficam." />
+                  <Button x:Name="EspTirarBotao" Classes="acao" Content="🧹 Tirar os espalhados" Command="{Binding EspTirarEspalhadosCommand}" ToolTip.Tip="Tira só os objetos que o Espalhar pôs nesta sala (Ctrl+Z volta)." />
+                </StackPanel>
+              </StackPanel>
+            </Expander>
+            <TextBlock Classes="dica" Text="No viewport: clique para escolher; G move, R gira (só em volta do eixo vertical no PS2), S muda o tamanho; X/Y/Z prendem num eixo; Enter confirma, Esc cancela; Ctrl+Z desfaz. Shift+Tab liga e desliga o encaixe (as paredes se juntam e as guias aparecem). Botão do meio gira a vista." />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🚪 Portas -->
+        <StackPanel x:Name="CenaSecaoPortas" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoPortasAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🚪 Portas" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoPortasAbre.IsChecked}">
+            <ListBox x:Name="PortasList" ItemsSource="{Binding Portas}" SelectedIndex="{Binding PortaIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovaPortaBotao" Classes="acao" Content="➕ Nova porta" Command="{Binding NovaPortaCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar porta" Command="{Binding ApagarPortaCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha uma porta na lista acima ou toque em ➕ Nova porta para editar os campos dela." IsVisible="{Binding !TemPortaEscolhida}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemPortaEscolhida}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Leva para" VerticalAlignment="Center" />
+                <TextBox x:Name="PortaDestinoBox" Text="{Binding PortaDestino}" Width="150" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="A caixa da porta no jogo (metros, Y para cima): mínimo e máximo" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding PortaMinX}" /><NumericUpDown Value="{Binding PortaMinY}" /><NumericUpDown Value="{Binding PortaMinZ}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding PortaMaxX}" /><NumericUpDown Value="{Binding PortaMaxY}" /><NumericUpDown Value="{Binding PortaMaxZ}" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Onde o jogador chega na outra sala (X Y Z e o giro em graus) e a marca que tranca (0 = aberta)" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding ChegadaX}" /><NumericUpDown Value="{Binding ChegadaY}" /><NumericUpDown Value="{Binding ChegadaZ}" />
+                <NumericUpDown Value="{Binding ChegadaGiroGraus}" /><NumericUpDown Value="{Binding PortaMarca}" FormatString="0" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="A chave: o número do item que destranca (0 = só a marca) e as mensagens de trancada e de aberta" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <NumericUpDown x:Name="PortaChaveBox" Value="{Binding PortaChave}" FormatString="0" Minimum="0" Maximum="32767" />
+                <CheckBox Content="A chave some ao abrir" IsChecked="{Binding PortaGastaChave}" Foreground="{tm:C CDD6F4}" />
+                <Button x:Name="TrancarComChaveBotao" Classes="acao" Content="🔒 Trancar com chave" Command="{Binding TrancarComChaveCommand}" />
+              </StackPanel>
+              <TextBox Text="{Binding PortaMsgTrancada}" Watermark="Mensagem de trancada (ex.: Está trancada.)" />
+              <TextBox Text="{Binding PortaMsgAbriu}" Watermark="Mensagem ao abrir (ex.: A chave serviu.)" />
+              <TextBlock Classes="dica" Text="A folha da porta: o objeto que gira 90 graus na troca de sala (vazio = sem). Lugar X Y Z, giro em graus e escala" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox x:Name="PortaFolhaBox" ItemsSource="{Binding Modelos}" SelectedItem="{Binding PortaFolha}" MinWidth="150" />
+                <Button x:Name="PorFolhaBotao" Classes="acao" Content="🚪 Folha da porta" Command="{Binding PorFolhaNaPortaCommand}" ToolTip.Tip="O objeto escolhido na lista de cima vira a folha, de pé no meio da porta" />
+                <Button x:Name="NovoCadeadoBotao" Classes="acao" Content="🔐 Cadeado" Command="{Binding NovoCadeadoCommand}" ToolTip.Tip="Um gatilho de cadeado na porta: abre com as chaves no X e destranca a porta" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding PortaFolhaX}" /><NumericUpDown Value="{Binding PortaFolhaY}" /><NumericUpDown Value="{Binding PortaFolhaZ}" />
+                <NumericUpDown Value="{Binding PortaFolhaGiroGraus}" /><NumericUpDown Value="{Binding PortaFolhaEscala}" Increment="0.1" Minimum="0.01" Maximum="100" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox Content="Dobradiça na outra ponta" IsChecked="{Binding PortaDobradicaNoFim}" Foreground="{tm:C CDD6F4}" />
+                <CheckBox Content="Abre para o outro lado" IsChecked="{Binding PortaAbreAoContrario}" Foreground="{tm:C CDD6F4}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🔑 Itens -->
+        <StackPanel x:Name="CenaSecaoItens" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoItensAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🔑 Itens no chão" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoItensAbre.IsChecked}">
+            <TextBlock Classes="dica" Text="O jogador pega com um botão." />
+            <ListBox x:Name="ItensList" ItemsSource="{Binding Itens}" SelectedIndex="{Binding ItemIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovoItemBotao" Classes="acao" Content="🔑 Novo item" Command="{Binding NovoItemCommand}" Margin="0,0,4,4" ToolTip.Tip="Usa o objeto escolhido na lista de cima como o desenho do item" />
+              <Button Classes="acao" Content="🗑 Apagar item" Command="{Binding ApagarItemCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha um item na lista acima ou toque em 🔑 Novo item." IsVisible="{Binding !TemItemEscolhido}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemItemEscolhido}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Desenho" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Modelos}" SelectedItem="{Binding ItemModelo}" MinWidth="150" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Posição no jogo (X Y Z) e o raio em metros para pegar" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding ItemX}" /><NumericUpDown Value="{Binding ItemY}" /><NumericUpDown Value="{Binding ItemZ}" /><NumericUpDown Value="{Binding ItemRaio}" Increment="0.1" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="O número do item no inventário, a quantidade, a marca (guarda que foi pego) e o botão" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding ItemNumero}" FormatString="0" Minimum="1" Maximum="32767" /><NumericUpDown Value="{Binding ItemQuantidade}" FormatString="0" Minimum="1" Maximum="999" />
+                <NumericUpDown Value="{Binding ItemMarca}" FormatString="0" Minimum="0" Maximum="32767" />
+                <ComboBox ItemsSource="{x:Static vm:Ps2CenaViewModel.BotoesItem}" SelectedItem="{Binding ItemBotao}" Width="100" />
+              </StackPanel>
+              <TextBox Text="{Binding ItemMensagem}" Watermark="Mensagem ao pegar (ex.: Pegou a chave do porão.)" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ⚡ Gatilhos -->
+        <StackPanel x:Name="CenaSecaoGatilhos" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoGatilhosAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="⚡ Gatilhos de área" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoGatilhosAbre.IsChecked}">
+            <TextBlock Classes="dica" Text="Disparam ao entrar na caixa ou no botão." />
+            <ListBox x:Name="GatilhosList" ItemsSource="{Binding Gatilhos}" SelectedIndex="{Binding GatIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovoGatilhoBotao" Classes="acao" Content="⚡ Novo gatilho" Command="{Binding NovoGatilhoCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar gatilho" Command="{Binding ApagarGatilhoCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha um gatilho na lista acima ou toque em ⚡ Novo gatilho." IsVisible="{Binding !TemGatilhoEscolhido}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemGatilhoEscolhido}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox ItemsSource="{x:Static vm:Ps2CenaViewModel.AcoesGatilho}" SelectedItem="{Binding GatAcao}" Width="110" />
+                <TextBox Text="{Binding GatValor}" Watermark="o texto, o som, a marca, o vídeo ou a sala" MinWidth="180" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="O centro (X e Z), o chão (Y) e o tamanho (L A P) em metros" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding GatX}" /><NumericUpDown Value="{Binding GatY}" /><NumericUpDown Value="{Binding GatZ}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding GatL}" /><NumericUpDown Value="{Binding GatA}" /><NumericUpDown Value="{Binding GatP}" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="A marca (uma vez só; 0 = a cada entrada) e o item exigido (0 = nenhum)" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding GatMarca}" FormatString="0" Minimum="0" Maximum="32767" /><NumericUpDown Value="{Binding GatRequer}" FormatString="0" Minimum="0" Maximum="32767" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="No ir_para: onde o jogador chega na outra sala (X Y Z)" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding GatChegadaX}" /><NumericUpDown Value="{Binding GatChegadaY}" /><NumericUpDown Value="{Binding GatChegadaZ}" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="O botão (vazio = ao entrar) e a palavra do aviso na tela (vazio = EXAMINAR ou USAR)" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox x:Name="GatBotaoBox" ItemsSource="{x:Static vm:Ps2CenaViewModel.BotoesGatilho}" SelectedItem="{Binding GatBotao}" Width="100" />
+                <TextBox Text="{Binding GatAviso}" Watermark="EXAMINAR" Width="120" MaxLength="16" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="No cadeado: as chaves (os números dos itens, como 5, 6), se somem ao abrir e a mensagem de aberto (o valor é a de faltar chave)" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBox x:Name="GatChavesBox" Text="{Binding GatChaves}" Watermark="5, 6" Width="100" />
+                <CheckBox Content="As chaves somem" IsChecked="{Binding GatGastaChaves}" Foreground="{tm:C CDD6F4}" />
+              </StackPanel>
+              <TextBox Text="{Binding GatAbriu}" Watermark="Mensagem ao abrir o cadeado (ex.: O cadeado abriu.)" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 💡 Luz e som da sala -->
+        <StackPanel x:Name="CenaSecaoLuzSom" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoLuzSomAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="💡 Lâmpadas e sons de ambiente" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoLuzSomAbre.IsChecked}">
+            <TextBlock Classes="rotulo" Text="LÂMPADAS (A LUZ PRÉ-CALCULADA)" Margin="0,2,0,0" />
+            <ListBox x:Name="LuzesList" ItemsSource="{Binding Luzes}" SelectedIndex="{Binding LuzIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovaLuzBotao" Classes="acao" Content="💡 Nova lâmpada" Command="{Binding NovaLuzCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar lâmpada" Command="{Binding ApagarLuzCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha uma lâmpada na lista acima ou toque em 💡 Nova lâmpada." IsVisible="{Binding !TemLuzEscolhida}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemLuzEscolhida}">
+              <TextBlock Classes="dica" Text="Posição no jogo (X Y Z), a cor (R G B, 1 = a do objeto) e o alcance em metros" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding LuzX}" /><NumericUpDown Value="{Binding LuzY}" /><NumericUpDown Value="{Binding LuzZ}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding LuzR}" Increment="0.05" /><NumericUpDown Value="{Binding LuzG}" Increment="0.05" /><NumericUpDown Value="{Binding LuzB}" Increment="0.05" />
+                <NumericUpDown Value="{Binding LuzAlcance}" Increment="0.5" />
+              </StackPanel>
+              <CheckBox Content="Faz sombra (os objetos que bloqueiam tapam a luz)" IsChecked="{Binding LuzSombra}" Foreground="{tm:C CDD6F4}" />
+            </StackPanel>
+            <CheckBox x:Name="PreviaLuzBox" Content="Prévia da luz no viewport (a conta do jogo)" IsChecked="{Binding PreviaLuz}" Foreground="{tm:C CDD6F4}" />
+
+            <TextBlock Classes="rotulo" Text="ZONAS DE CÂMERA (FIXA OU TRILHO)" Margin="0,6,0,0" />
+            <ListBox x:Name="CamerasList" ItemsSource="{Binding Cameras}" SelectedIndex="{Binding CameraIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovaCameraBotao" Classes="acao" Content="🎥 Nova zona de câmera" Command="{Binding NovaCameraCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar a zona" Command="{Binding ApagarCameraCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding TemCameraEscolhida}">
+              <ComboBox x:Name="CameraTipoBox" SelectedIndex="{Binding CameraTipoIndex}">
+                <ComboBoxItem Content="Fixa: a câmera parada no ponto" />
+                <ComboBoxItem Content="Trilho: a câmera corre pelos pontos" />
+              </ComboBox>
+              <TextBlock Classes="dica" Text="A caixa onde o jogador liga a câmera: de (x y z) até (x y z), em metros do jogo" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBox Text="{Binding CameraMin}" Width="120" /><TextBox Text="{Binding CameraMax}" Width="120" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="O ponto da câmera (x y z); no trilho, de 2 a 16 pontos separados por ; (x y z; x y z)" />
+              <TextBox x:Name="CameraPontosBox" Text="{Binding CameraPontos}" />
+            </StackPanel>
+
+            <TextBlock Classes="rotulo" Text="SONS DE AMBIENTE (EM LAÇO: A ZONA OU O PONTO)" Margin="0,6,0,0" />
+            <ListBox x:Name="AmbientesList" ItemsSource="{Binding Ambientes}" SelectedIndex="{Binding AmbIndex}" MaxHeight="100" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovoAmbienteBotao" Classes="acao" Content="🌧 Novo som de ambiente" Command="{Binding NovoAmbienteCommand}" Margin="0,0,4,4" />
+              <Button Classes="acao" Content="🗑 Apagar o som" Command="{Binding ApagarAmbienteCommand}" Margin="0,0,4,4" />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha um som de ambiente na lista acima ou ponha um novo." IsVisible="{Binding !TemAmbienteEscolhido}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemAmbienteEscolhido}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <ComboBox ItemsSource="{x:Static vm:Ps2CenaViewModel.TiposAmbiente}" SelectedItem="{Binding AmbTipo}" Width="80" />
+                <ComboBox x:Name="AmbienteSomCombo" ItemsSource="{Binding SonsDoProjeto}" SelectedItem="{Binding AmbSom}" MinWidth="150" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="O centro (X e Z), o chão (Y); na zona, o tamanho (L A P) e a borda em metros onde o som some; no ponto, o alcance. O volume vai de 0 a 100." />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding AmbX}" /><NumericUpDown Value="{Binding AmbY}" /><NumericUpDown Value="{Binding AmbZ}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding AmbL}" /><NumericUpDown Value="{Binding AmbA}" /><NumericUpDown Value="{Binding AmbP}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown Value="{Binding AmbVolume}" Increment="5" FormatString="0" /><NumericUpDown Value="{Binding AmbBorda}" Increment="0.5" /><NumericUpDown Value="{Binding AmbAlcance}" Increment="0.5" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="dica" Text="Reverb dentro da zona (vazio = o da sala)" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{x:Static vm:Ps2CenaViewModel.ReverbsAmbiente}" SelectedItem="{Binding AmbReverb}" MinWidth="100" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 🌐 Sondas manuais GI/PRT (SH1) e Bake de Raytracing Offline -->
+        <StackPanel x:Name="CenaSecaoSondas" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoSondasAbre" Classes="secao" IsChecked="False">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="🌐 Raytracing Híbrido (Sondas PRT Manuais)" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoSondasAbre.IsChecked}">
+            <TextBlock Classes="dica" TextWrapping="Wrap" Text="Defina exatamente onde as sondas de luz indireta (rebote colorido + AO) ficam nesta sala. O bake roda no PC e o console PS2 só interpola SH1 sem custo de raio." />
+            <ListBox x:Name="SondasList" ItemsSource="{Binding Sondas}" SelectedIndex="{Binding SondaIndex}" MaxHeight="110" Background="{tm:C 181825}" />
+            <WrapPanel>
+              <Button x:Name="NovaSondaBotao" Classes="acao" Content="➕ Nova sonda" Command="{Binding NovaSondaCommand}" Margin="0,0,4,4" />
+              <Button x:Name="GradeSondasBotao" Classes="acao" Content="⚡ Grade inicial" Command="{Binding GerarGradeSondasCommand}" Margin="0,0,4,4" ToolTip.Tip="Cria 3 sondas editáveis (centro, leste e oeste) baseadas nos objetos/lâmpadas da sala." />
+              <Button x:Name="ApagarSondaBotao" Classes="acao" Content="🗑 Apagar sonda" Command="{Binding ApagarSondaCommand}" Margin="0,0,4,4" />
+              <Button x:Name="AssarGiPrtBotao" Classes="acao" Content="🔥 Assar GI PRT" Command="{Binding AssarGiPrtCommand}" Margin="0,0,4,4" Background="{tm:C F9E2AF}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" ToolTip.Tip="Salva o cena.json e executa raytracing hemisférico real (sombras, AO e 1 rebote colorido) respeitando as sondas manuais e a flag Bloqueia raio." />
+            </WrapPanel>
+            <TextBlock Classes="dica" Text="Escolha uma sonda acima, crie com ➕ Nova sonda ou gere a grade inicial." IsVisible="{Binding !TemSondaEscolhida}" />
+            <StackPanel Spacing="4" IsVisible="{Binding TemSondaEscolhida}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Nome:" VerticalAlignment="Center" />
+                <TextBox x:Name="SondaNomeBox" Text="{Binding SondaNome}" Width="140" MaxLength="31" />
+                <TextBlock Text="Raio (m):" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="SondaRaioBox" Value="{Binding SondaRaio}" Minimum="0.25" Maximum="64" Increment="0.5" FormatString="0.#" Width="95" />
+              </StackPanel>
+              <TextBlock Classes="dica" Text="Posição da sonda no jogo (X Y Z em metros, Y para cima)" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <NumericUpDown x:Name="SondaXBox" Value="{Binding SondaX}" Increment="0.25" FormatString="0.##" />
+                <NumericUpDown x:Name="SondaYBox" Value="{Binding SondaY}" Increment="0.25" FormatString="0.##" />
+                <NumericUpDown x:Name="SondaZBox" Value="{Binding SondaZ}" Increment="0.25" FormatString="0.##" />
+              </StackPanel>
+              <WrapPanel>
+                <CheckBox x:Name="SondaReboteCheck" Content="Rebote colorido (color bleeding)" IsChecked="{Binding SondaUsaRebote}" Margin="0,0,10,2" Foreground="{tm:C CDD6F4}" />
+                <CheckBox x:Name="SondaAoCheck" Content="Oclusão de ambiente (AO)" IsChecked="{Binding SondaUsaAo}" Foreground="{tm:C CDD6F4}" />
+              </WrapPanel>
+            </StackPanel>
+            <TextBlock x:Name="SondasStatusText" Text="{Binding SondasStatus}" Classes="dica" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 📊 O orçamento e o robô de QA -->
+        <StackPanel x:Name="CenaSecaoConferir" Classes="secao">
+          <ToggleButton x:Name="CenaSecaoConferirAbre" Classes="secao" IsChecked="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="▾" IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="▸" IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+              <TextBlock Text="📊 Orçamento e robô de QA" />
+            </StackPanel>
+          </ToggleButton>
+          <StackPanel Spacing="6" Margin="4,4,0,2" IsVisible="{Binding #CenaSecaoConferirAbre.IsChecked}">
+            <TextBlock Classes="rotulo" Text="OS LIMITES DA ENGINE NESTA SALA" Margin="0,2,0,0" />
+            <TextBlock x:Name="OrcamentoText" Text="{Binding Orcamento}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+            <TextBlock Classes="rotulo" Text="🤖 O MAPA DE CALOR DO ROBÔ" Margin="0,6,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <CheckBox x:Name="RoboCheck" Content="Mostrar a sala" Click="OnRoboClick" ToolTip.Tip="Os pontos onde o robô de QA do gate ps2 andou (o cache/robo_qa.txt): verde = 60 quadros por segundo com folga, amarelo = o EE perto do limite do quadro, vermelho = um quadro acima de 20 ms ou a colisão falhou" />
+              <ComboBox x:Name="RoboSalaCombo" MinWidth="120" SelectionChanged="OnRoboSalaMudou" />
+            </StackPanel>
+            <TextBlock x:Name="RoboText" Classes="dica" />
+            <TextBlock Classes="rotulo" Text="📈 A TELEMETRIA DO JOGO (PRDS)" Margin="0,6,0,0" />
+            <CheckBox x:Name="TelemCheck" Content="Mostrar o registro nesta sala" Click="OnTelemClick" ToolTip.Tip="As linhas PRDS:POS e PRDS:EVT que a versão de teste do jogo escreve (o build/ps2engine.log do ps2client ou o build/REGISTRO.TXT do pendrive): o caminho com o tempo do quadro e os eventos (queda, preso, salto, lento) em vermelho" />
+            <ListBox x:Name="TelemEventos" MaxHeight="160" SelectionChanged="OnTelemEvento" ToolTip.Tip="Clique num evento: a Cena abre a sala dele e enquadra o ponto" />
+            <TextBlock x:Name="TelemText" Classes="dica" />
+          </StackPanel>
+        </StackPanel>
+
+        <Button x:Name="SalvarCenaBotao" Classes="acao" Content="💾 Salvar o cena.json" Command="{Binding SalvarCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                Background="{tm:C 89B4FA}" Foreground="{tm:C 11111B}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Status}" Classes="dica" />
+        <TextBlock Text="{Binding Validacao}" Classes="dica" FontFamily="{StaticResource FonteMono}" />
+      </StackPanel>
+    </ScrollViewer>
+    <DockPanel Grid.Column="2">
+      <!-- 07/11 (V1, o porte da barra do Viewport do PS1); DS8 (20/11): em grupos, cada um com o nome pequeno -->
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <TextBlock Classes="rotulo" Text="Ferramenta" />
+            <Button x:Name="FerrSelecionarBotao" Content="🖱 Selecionar" Click="OnFerramentaClick" Tag="Select" ToolTip.Tip="Escolher (Q)" />
+            <Button x:Name="FerrMoverBotao" Content="✥ Mover" Click="OnFerramentaClick" Tag="Move" ToolTip.Tip="Mover pelo gizmo (G)" />
+            <Button x:Name="FerrGirarBotao" Content="⟳ Girar" Click="OnFerramentaClick" Tag="Rotate" ToolTip.Tip="Girar (R): no PS2, só em volta do eixo vertical" />
+            <Button x:Name="FerrEscalarBotao" Content="⤢ Escalar" Click="OnFerramentaClick" Tag="Scale" ToolTip.Tip="Mudar o tamanho (S): no PS2, igual nos 3 eixos" />
+          </StackPanel>
+        </Border>
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <TextBlock Classes="rotulo" Text="Desenho" />
+            <Button Content="◼ Sólido" Click="OnSombraClick" Tag="Solid" />
+            <Button Content="▢ Arame" Click="OnSombraClick" Tag="Wireframe" />
+            <Button Content="◩ Sólido + arame" Click="OnSombraClick" Tag="SolidWire" />
+          </StackPanel>
+        </Border>
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <TextBlock Classes="rotulo" Text="Vista" />
+            <Button Content="Frente" Click="OnVistaPresetClick" Tag="Front" />
+            <Button Content="Direita" Click="OnVistaPresetClick" Tag="Right" />
+            <Button Content="Topo" Click="OnVistaPresetClick" Tag="Top" />
+            <Button Content="Orto" Click="OnOrtoClick" ToolTip.Tip="Liga e desliga a vista ortográfica" />
+            <Button Content="⌖ Enquadrar" Click="OnEnquadrarClick" />
+            <Button x:Name="QuatroVistasBotao" Content="▦ 4 vistas" Click="OnQuatroVistasClick" ToolTip.Tip="Tela em 4 vistas (Ctrl+Alt+Q, como no Blender): Topo, Frente e Direita, que não giram, e a vista livre" />
+          </StackPanel>
+        </Border>
+        <Border Classes="grupo">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <TextBlock Classes="rotulo" Text="Editar" />
+            <Button x:Name="DesfazerBotao" Content="↶ Desfazer" Click="OnDesfazerClick" ToolTip.Tip="Desfazer (Ctrl+Z)" />
+            <Button x:Name="RefazerBotao" Content="↷ Refazer" Click="OnRefazerClick" ToolTip.Tip="Refazer (Ctrl+Shift+Z)" />
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+      <Border Background="{tm:C 11111B}" CornerRadius="6" ClipToBounds="True">
+        <studio:Viewport3DControl x:Name="Vista" Focusable="True" />
+      </Border>
+    </DockPanel>
+  </Grid>
+  </TabItem>
+  <TabItem x:Name="AbaFundo" Header="🖼 Fundo pré-renderizado">
+    <!-- o DataContext (Ps2FundoViewModel) vem da janela do PS2 (precisa da pasta do repositório para a IA) -->
+    <views:Ps2FundoPanel x:Name="FundoPanel" DataContext="{x:Null}" />
+  </TabItem>
+  <!-- HE16 (22/11/2026): o modo de sala do RenderWare (os .dff/.bsp e .txd da sala, as cópias e o rw_gerado.lua) -->
+  <TabItem x:Name="AbaRwSala" Header="🧱 Sala RenderWare">
+    <!-- o DataContext (Ps2RwSalaViewModel) vem da janela do PS2 -->
+    <views:Ps2RwSalaPanel x:Name="RwSalaPanel" DataContext="{x:Null}" />
+  </TabItem>
+  </TabControl>
+</UserControl>

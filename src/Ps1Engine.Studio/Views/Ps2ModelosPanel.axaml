@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.Ps2ModelosPanel"
+             x:DataType="vm:Ps2ProjetoViewModel"
+             x:CompileBindings="True">
+  <!-- 🧱 Modelos 3D (aval de 2026-10-16): todos os modelos do jogo num lugar só. A lista à esquerda, o modelo aberto
+       no meio (como o PS2 mostra, Y para cima) e as ações à direita. A regra é o Ps2ProjetoViewModel e o Ps2Previa. -->
+  <UserControl.Styles>
+    <!-- DS7 (20/11/2026): a cor do texto, a dica e o botão vêm da janela do PS2 e do App.axaml; aqui, os botões na
+         largura da coluna -->
+    <Style Selector="Button.acao">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="230,*,250" Margin="4">
+    <!-- a lista -->
+    <DockPanel Grid.Column="0" Margin="0,0,6,0">
+      <TextBlock DockPanel.Dock="Top" Text="Objetos do jogo" FontWeight="Bold" />
+      <TextBlock DockPanel.Dock="Top" Classes="dica" Text="Clique para abrir; ⛔ = fora do jogo." Margin="0,0,0,4" />
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="🧍 Jogador" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button x:Name="VerJogadorBotao" Classes="acao" Content="👁 Ver na vista" Click="OnVerJogadorClick" Padding="6,2"
+                  ToolTip.Tip="Abre o personagem do jogador (assets/personagem/personagem.glb) na vista 3D" />
+        </StackPanel>
+        <TextBlock x:Name="PersonagemInfoText" Text="{Binding PersonagemInfo}" Classes="dica" />
+        <!-- os clipes da mistura do jogador (DT-193): gravados no ps2projeto.json ("mistura") e levados para o jogo -->
+        <TextBlock Text="Clipes da mistura" FontWeight="Bold" Margin="0,4,0,0"
+                   ToolTip.Tip="Qual clipe do personagem é o correr (acima de 3 m/s, ps2.velocidade) e os lados (andando de lado com a mira, ps2.mirar)" />
+        <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Text="Correr" VerticalAlignment="Center" FontSize="12" />
+          <ComboBox x:Name="MisturaCorrerCombo" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ClipesMistura}"
+                    SelectedIndex="{Binding MisturaCorrerIndex}" />
+          <TextBlock Grid.Row="1" Text="Esquerda" VerticalAlignment="Center" FontSize="12" />
+          <ComboBox x:Name="MisturaEsquerdoCombo" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ClipesMistura}"
+                    SelectedIndex="{Binding MisturaEsquerdoIndex}" />
+          <TextBlock Grid.Row="2" Text="Direita" VerticalAlignment="Center" FontSize="12" />
+          <ComboBox x:Name="MisturaDireitoCombo" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ClipesMistura}"
+                    SelectedIndex="{Binding MisturaDireitoIndex}" />
+        </Grid>
+        <TextBlock x:Name="MisturaInfoText" Text="{Binding MisturaInfo}" Classes="dica" />
+        <TextBlock Text="👾 Atores animados" FontWeight="Bold" Margin="0,6,0,0" ToolTip.Tip="Inimigos e NPCs com esqueleto" />
+        <ListBox x:Name="AtoresList" ItemsSource="{Binding Atores}" SelectedIndex="{Binding AtorIndex}" MinHeight="40" MaxHeight="110" Background="{tm:C 181825}" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <ComboBox x:Name="AtorProntoCombo" ItemsSource="{x:Static vm:Ps2ProjetoViewModel.AtoresProntos}" SelectedIndex="{Binding AtorProntoIndex}" Width="120"
+                    ToolTip.Tip="Um personagem pronto do Studio como ator" />
+          <TextBox x:Name="AtorNomeBox" Text="{Binding AtorNome}" Width="100" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button x:Name="AdicionarAtorBotao" Classes="acao" Content="➕ Ator pronto" Command="{Binding AdicionarAtorCommand}" />
+          <Button Classes="acao" Content="🗑 Remover" Command="{Binding RemoverAtorCommand}" />
+        </StackPanel>
+      </StackPanel>
+      <ListBox x:Name="ObjetosList" ItemsSource="{Binding Objetos}" Background="{tm:C 181825}" SelectionChanged="OnObjetoEscolhido" DoubleTapped="OnPreviaDuplo" />
+    </DockPanel>
+    <!-- o modelo aberto -->
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Background="{tm:C 11111B}" CornerRadius="6" Padding="6" Margin="0,6,0,0">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" x:Name="QuatroVistasBotao" Content="▦ 4 vistas" Click="OnQuatroVistasClick" Margin="6,0,0,0" ToolTip.Tip="Tela em 4 vistas (Ctrl+Alt+Q, como no Blender): Topo, Frente e Direita, que não giram, e a vista livre" />
+          <TextBlock x:Name="ModeloInfoText" Text="Escolha um objeto na lista (ou importe um) para abrir o modelo." TextWrapping="Wrap" FontSize="12" />
+        </DockPanel>
+      </Border>
+      <Border Background="{tm:C 11111B}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4">
+        <studio:Viewport3DControl x:Name="ModeloVista" Focusable="True" />
+      </Border>
+    </DockPanel>
+    <!-- as ações -->
+    <ScrollViewer Grid.Column="2" Margin="6,0,0,0">
+      <StackPanel Spacing="6">
+        <Button x:Name="ImportarBotao" Classes="acao" Content="📥 Importar modelo..." Click="OnImportarClick" />
+        <TextBlock Classes="dica" Text=".obj, .fbx, .gltf, .glb, .ply ou .dff (com as texturas ao lado). Também dá para arrastar o arquivo para a janela. Com esqueleto, o Studio pergunta se é o jogador, um ator ou um objeto parado." />
+        <Button x:Name="PreviaPcsx2Botao" Classes="acao" Content="🎮 Ver no PCSX2..." Click="OnPreviaPcsx2Click" />
+        <TextBlock Classes="dica" Text="Um modelo visto como o PS2 mostra, sem entrar no jogo: um projeto novo só com ele (em <TEMP_DIR>) é compilado e aberto no PCSX2, com o relatório da textura, da colisão e do orçamento." />
+        <Button x:Name="BibliotecaBotao" Classes="acao" Content="📚 Da biblioteca..." Click="OnBibliotecaClick" />
+        <TextBlock Classes="dica" Text="Um modelo da biblioteca da engine (a mesma do PS1, biblioteca/pacotes), com as texturas originais do pacote e o tamanho dele. A licença do pacote é conferida e o crédito vai para o creditos_biblioteca.json do jogo." />
+        <Button x:Name="PreviaBotao" Classes="acao" Content="🔍 Textura, UV e aprovar..." Click="OnPreviaClick" />
+        <TextBlock Classes="dica" Text="A textura como o GS guarda (4 ou 8 bits), abrir em UV e pintar, aprovar ou tirar do jogo." />
+        <Button x:Name="ForaBotao" Classes="acao" Content="⛔ Tirar ou ♻ trazer de volta" Click="OnForaClick" />
+        <Button x:Name="OtimizarBotao" Classes="acao" Content="➖ Reduzir e editar..." Click="OnOtimizarClick" />
+        <TextBlock Classes="dica" Text="Reduzir as faces, editar no Blender ou no MeshLab: abre a sub-aba 📐 Criar e otimizar com este objeto." />
+        <Button x:Name="AbrirPastaModeloBotao" Classes="acao" Content="📂 Abrir a pasta do objeto" Click="OnAbrirPastaObjetoClick" />
+        <Button Classes="acao" Content="🔄 Atualizar a lista" Command="{Binding AtualizarConteudoCommand}" />
+        <Expander Header="📦 VertCompacto20 (−68.8%)" HorizontalAlignment="Stretch" Margin="0,4,0,0">
+          <StackPanel Spacing="4" Margin="0,4,0,0">
+            <TextBlock x:Name="VertCompactoInfoText" Classes="dica" Text="Abra um modelo para calcular a economia de RAM/DMA (64 B → 20 B por vértice)." />
+            <Button x:Name="CopiarVertCompactoBotao" Classes="acao" Content="📋 Copiar C99 (VertCompacto20)" Click="OnCopiarVertCompactoClick" />
+          </StackPanel>
+        </Expander>
+        <Expander Header="🧱 Colisor OBB (2 fases)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="4" Margin="0,4,0,0">
+            <TextBlock Classes="dica" Text="Gera código Obb3D (Esfera → SAT 15 eixos) com as dimensões do modelo aberto." />
+            <Grid ColumnDefinitions="56,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Text="Centro" FontSize="11" VerticalAlignment="Center" />
+              <TextBox Grid.Row="0" Grid.Column="1" x:Name="ObbCentroBox" Text="0, 0.5, 0" FontSize="11" Margin="0,1" LostFocus="OnObbCamposChanged" />
+              <TextBlock Grid.Row="1" Text="Meias" FontSize="11" VerticalAlignment="Center" />
+              <TextBox Grid.Row="1" Grid.Column="1" x:Name="ObbMeiasBox" Text="0.5, 0.5, 0.5" FontSize="11" Margin="0,1" LostFocus="OnObbCamposChanged" />
+              <TextBlock Grid.Row="2" Text="Yaw (°)" FontSize="11" VerticalAlignment="Center" />
+              <TextBox Grid.Row="2" Grid.Column="1" x:Name="ObbYawBox" Text="0" FontSize="11" Margin="0,1" LostFocus="OnObbCamposChanged" />
+              <TextBlock Grid.Row="3" Text="Modo" FontSize="11" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="3" Grid.Column="1" x:Name="ObbModoCombo" SelectedIndex="0" HorizontalAlignment="Stretch" FontSize="11" Margin="0,1" SelectionChanged="OnObbModoChanged">
+                <ComboBoxItem Content="C99 (obb_ps2.h)" />
+                <ComboBoxItem Content="Lua (ps2.obb_colisao)" />
+              </ComboBox>
+            </Grid>
+            <TextBox x:Name="ObbCodigoBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" FontFamily="{StaticResource FonteMono}" FontSize="10" />
+            <Button x:Name="CopiarObbBotao" Classes="acao" Content="📋 Copiar colisor OBB" Click="OnCopiarObbClick" />
+          </StackPanel>
+        </Expander>
+        <TextBlock Classes="dica" Margin="0,8,0,0"
+                   Text="Arraste com o botão esquerdo (ou o do meio) para girar a vista, Shift + botão do meio para mover e a roda para aproximar. Os objetos entram no jogo no próximo build; para pôr num lugar fixo da sala, use 🗺 Mundo → 🏠 Cena." />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

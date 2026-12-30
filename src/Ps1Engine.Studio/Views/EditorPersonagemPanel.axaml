@@ -1,0 +1,188 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:tm="using:Ps1Engine.Studio.Temas"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ps1Engine.Studio.ViewModels"
+             xmlns:studio="using:Ps1Engine.Studio"
+             x:Class="Ps1Engine.Studio.Views.EditorPersonagemPanel"
+             x:DataType="vm:EditorPersonagemViewModel"
+             x:CompileBindings="True">
+  <!-- 🧍 Editor de personagem (item 53, aval de 2026-10-17): abre um personagem, toca numa parte (no Viewport ou na lista)
+       e a conversa muda só a malha ou só a textura dela; os encaixes, a aparência, as expressões, as variações de NPC e a
+       biblioteca; o histórico; e grava para o console desta janela. A regra é o Core (Producao/Editor). -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+    </Style>
+    <Style Selector="TextBlock.dica">
+      <Setter Property="Foreground" Value="{tm:C A6ADC8}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="0,8,0,2" />
+    </Style>
+    <Style Selector="Button.acao">
+      <Setter Property="Background" Value="{tm:C 313244}" />
+      <Setter Property="Foreground" Value="{tm:C CDD6F4}" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="230,*,320" RowDefinitions="Auto,*,Auto" Margin="4">
+    <!-- abrir, salvar, desfazer -->
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+      <ComboBox x:Name="EditorPersonagemCombo" ItemsSource="{Binding Personagens}" SelectedIndex="{Binding PersonagemIndex}" Width="220"
+                ToolTip.Tip="Um personagem pronto do Studio, um personagem por IA da Produção IA ou um já editado" />
+      <Button x:Name="EditorAbrirButton" Classes="acao" Content="📂 Abrir" Command="{Binding AbrirCommand}" />
+      <Button x:Name="EditorAbrirArquivoButton" Classes="acao" Content="📂 Abrir arquivo…" Click="OnAbrirArquivo" IsVisible="{Binding Ps2}"
+              ToolTip.Tip="Um .glb, .gltf, .fbx ou .dff com esqueleto para editar; sem esqueleto, ele vai para 📦 Modelos" />
+      <Button x:Name="EditorDemoButton" Classes="acao" Content="✨ Demonstração" Command="{Binding DemoCommand}"
+              ToolTip.Tip="O Humano editado por todas as partes do editor (rosto, cores por faixa, cabelo, cavanhaque, espada)" />
+      <Button x:Name="EditorSalvarButton" Classes="acao" Content="💾 Salvar" Command="{Binding SalvarCommand}" />
+      <Button x:Name="EditorDesfazerButton" Classes="acao" Content="↶ Desfazer" Command="{Binding DesfazerCommand}" IsEnabled="{Binding PodeDesfazer}" />
+      <Button x:Name="EditorRefazerButton" Classes="acao" Content="↷ Refazer" Command="{Binding RefazerCommand}" IsEnabled="{Binding PodeRefazer}" />
+      <CheckBox x:Name="EditorAntesCheck" Content="Ver o antes" IsChecked="{Binding MostrarAntes}" Foreground="{tm:C CDD6F4}"
+                ToolTip.Tip="Mostra o personagem de antes da última mudança (o antes/depois)" />
+      <Button Classes="acao" Content="🔄" Command="{Binding RecarregarCommand}" ToolTip.Tip="Refazer as listas" />
+    </StackPanel>
+
+    <!-- as partes e o histórico -->
+    <DockPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,0">
+      <TextBlock DockPanel.Dock="Top" Text="Partes e regiões" FontWeight="Bold" />
+      <TextBlock DockPanel.Dock="Top" Classes="dica" Text="Toque no Viewport ou escolha aqui. As regiões (bíceps, nariz...) não são ossos: mudam só os vértices delas." />
+      <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
+        <TextBlock Text="Histórico" FontWeight="Bold" />
+        <ListBox x:Name="EditorPassosList" ItemsSource="{Binding Passos}" MaxHeight="140" Background="{tm:C 181825}" />
+      </StackPanel>
+      <ListBox x:Name="EditorAlvosList" ItemsSource="{Binding Alvos}" SelectedIndex="{Binding AlvoIndex}" Background="{tm:C 181825}" />
+    </DockPanel>
+
+    <!-- o personagem -->
+    <DockPanel Grid.Row="1" Grid.Column="1" Margin="4,0,0,0">
+      <Border DockPanel.Dock="Bottom" Background="{tm:C 11111B}" CornerRadius="6" Padding="6" Margin="0,6,0,0">
+        <StackPanel Spacing="2">
+          <TextBlock x:Name="EditorResumoText" Text="{Binding Resumo}" TextWrapping="Wrap" FontSize="12" />
+          <TextBlock x:Name="EditorOrcamentoText" Text="{Binding Orcamento}" TextWrapping="Wrap" FontSize="12" />
+        </StackPanel>
+      </Border>
+      <Border Background="{tm:C 11111B}" BorderBrush="{tm:C 313244}" BorderThickness="1" CornerRadius="4">
+        <studio:Viewport3DControl x:Name="EditorViewport" Focusable="True" />
+      </Border>
+    </DockPanel>
+
+    <!-- as ações -->
+    <ScrollViewer Grid.Row="1" Grid.Column="2" Margin="6,0,0,0">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="titulo" Text="💬 A conversa (só a parte escolhida)" Margin="0,0,0,2" />
+        <TextBox x:Name="EditorPedidoBox" Text="{Binding Pedido}" Watermark="engrossa o bíceps / camisa rasgada" TextWrapping="Wrap" AcceptsReturn="False" />
+        <Grid ColumnDefinitions="*,*">
+          <Button x:Name="EditorMalhaButton" Grid.Column="0" Classes="acao" Content="🧱 Mudar a malha" Command="{Binding PedirMalhaCommand}"
+                  ToolTip.Tip="O Qwen escreve uma lista de operações que o editor confere e mostra antes de aplicar" />
+          <Button x:Name="EditorTexturaButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="🎨 Repintar" Command="{Binding RepintarCommand}"
+                  ToolTip.Tip="A IA de imagem repinta só a textura da parte (a máscara sai do UV dela)" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="Força da repintura" VerticalAlignment="Center" FontSize="11" />
+          <Slider x:Name="EditorForcaSlider" Minimum="0.2" Maximum="1" Value="{Binding ForcaTextura}" Width="140" />
+        </StackPanel>
+        <ListBox x:Name="EditorOpsList" ItemsSource="{Binding OpsPropostas}" MaxHeight="110" Background="{tm:C 181825}" />
+        <Grid ColumnDefinitions="*,*,*">
+          <Button x:Name="EditorAplicarButton" Grid.Column="0" Classes="acao" Content="✔ Aplicar" Command="{Binding AplicarCommand}" IsEnabled="{Binding TemProposta}" />
+          <Button x:Name="EditorEspelharButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="⇄ Outro lado" Command="{Binding EspelharCommand}" />
+          <Button x:Name="EditorReduzirButton" Grid.Column="2" Margin="4,0,0,0" Classes="acao" Content="✂ Caber" Command="{Binding ReduzirParaCaberCommand}"
+                  ToolTip.Tip="Reduz o corpo para caber no orçamento do console" />
+        </Grid>
+        <TextBlock x:Name="EditorStatusText" Text="{Binding Status}" Classes="dica" />
+
+        <TextBlock Classes="titulo" Text="📎 Encaixes (arraste uma peça no Viewport até outro, ou um objeto da lista para cima do personagem)" />
+        <ComboBox x:Name="EditorEncaixeCombo" ItemsSource="{Binding Encaixes}" SelectedIndex="{Binding EncaixeIndex}" HorizontalAlignment="Stretch" />
+        <ComboBox x:Name="EditorObjetoCombo" ItemsSource="{Binding Objetos}" SelectedIndex="{Binding ObjetoIndex}" HorizontalAlignment="Stretch"
+                  ToolTip.Tip="Um objeto da Produção IA (uma arma, um chapéu...)" />
+        <ComboBox x:Name="EditorEsperaCombo" ItemsSource="{Binding Esperas}" SelectedIndex="{Binding EsperaIndex}" HorizontalAlignment="Stretch" IsVisible="{Binding Ps2}"
+                  ToolTip.Tip="A arma na mão: gera os clipes parado_arma_baixa e parado_arma_pronta ao gravar; a escolhida vira o parado" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Ps2}">
+          <CheckBox x:Name="EditorOlharLadosCheck" Content="Olhar para os lados" IsChecked="{Binding OlharLados}" Foreground="{tm:C CDD6F4}" />
+          <CheckBox x:Name="EditorDuasMaosCheck" Content="2 mãos" IsChecked="{Binding DuasMaos}" Foreground="{tm:C CDD6F4}"
+                    ToolTip.Tip="A outra mão vai à arma (o IK do braço de apoio)" />
+        </StackPanel>
+        <Button x:Name="EditorPrenderButton" Classes="acao" Content="📎 Prender no encaixe" Command="{Binding PrenderCommand}" />
+        <ListBox x:Name="EditorObjetosArrastar" ItemsSource="{Binding Objetos}" MaxHeight="90" Background="{tm:C 181825}"
+                 ToolTip.Tip="Arraste um objeto da Produção IA para cima do personagem no Viewport: ele cai no encaixe mais perto" />
+        <ListBox x:Name="EditorPecasList" ItemsSource="{Binding Pecas}" MaxHeight="90" Background="{tm:C 181825}" />
+        <Button x:Name="EditorTirarButton" Classes="acao" Content="🗑 Tirar a peça escolhida" Click="OnTirarPeca" />
+
+        <TextBlock Classes="titulo" Text="💇 Aparência" />
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorCabeloCombo" ItemsSource="{Binding EstilosCabelo}" SelectedIndex="{Binding CabeloIndex}" HorizontalAlignment="Stretch" />
+          <TextBox x:Name="EditorCorCabeloBox" Grid.Column="1" Margin="4,0,0,0" Text="{Binding CorCabelo}" Width="70" ToolTip.Tip="A cor do cabelo e dos pelos (RRGGBB)" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="Comprimento" FontSize="11" VerticalAlignment="Center" />
+          <Slider x:Name="EditorComprimentoSlider" Minimum="0.02" Maximum="0.8" Value="{Binding Comprimento}" Width="80" />
+          <TextBlock Text="Volume" FontSize="11" VerticalAlignment="Center" />
+          <Slider x:Name="EditorVolumeSlider" Minimum="0.5" Maximum="2.5" Value="{Binding Volume}" Width="80" />
+        </StackPanel>
+        <Button x:Name="EditorCabeloButton" Classes="acao" Content="Pôr o cabelo" Command="{Binding PorCabeloCommand}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorBarbaCombo" ItemsSource="{Binding EstilosBarba}" SelectedIndex="{Binding BarbaIndex}" HorizontalAlignment="Stretch" />
+          <Button x:Name="EditorBarbaButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="Barba" Command="{Binding PorBarbaCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorSobrancelhaCombo" ItemsSource="{Binding EstilosSobrancelha}" SelectedIndex="{Binding SobrancelhaIndex}" HorizontalAlignment="Stretch" />
+          <Button x:Name="EditorSobrancelhaButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="Sobrancelhas" Command="{Binding PorSobrancelhasCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorRostoCombo" ItemsSource="{Binding ControlesRosto}" SelectedIndex="{Binding RostoIndex}" HorizontalAlignment="Stretch" />
+          <Button x:Name="EditorRostoButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="Rosto" Command="{Binding AplicarRostoCommand}" />
+        </Grid>
+        <Slider x:Name="EditorRostoSlider" Minimum="-1" Maximum="1" Value="{Binding ValorRosto}" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="Idade (rugas)" FontSize="11" VerticalAlignment="Center" />
+          <Slider x:Name="EditorIdadeSlider" Minimum="0" Maximum="1" Value="{Binding Idade}" Width="120" />
+          <Button x:Name="EditorIdadeButton" Classes="acao" Content="Aplicar" Command="{Binding AplicarIdadeCommand}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="Altura no jogo (m)" FontSize="11" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="EditorAlturaBox" Minimum="0.1" Maximum="20" Increment="0.05" FormatString="0.00" Value="{Binding AlturaMetros}" Width="110" />
+          <Button x:Name="EditorAlturaButton" Classes="acao" Content="Aplicar" Command="{Binding AplicarAlturaCommand}" />
+        </StackPanel>
+        <TextBlock Classes="dica" Text="A altura muda o personagem inteiro (o passo das animações e as peças presas também). No PS2, o ator fica com esta altura no jogo (o jogador fica sempre em 1,70 m); o atores.json pode trocar com &quot;altura&quot;." />
+        <TextBlock Classes="dica" Text="As cores por faixa trocam só a paleta (a CLUT no PS2; a cor da faixa no desenho do PS1): pele, olhos, cabelo e pelos, roupa 1 e roupa 2." />
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <ComboBox x:Name="EditorFaixaCombo" ItemsSource="{Binding Faixas}" SelectedIndex="{Binding FaixaIndex}" HorizontalAlignment="Stretch" />
+          <TextBox x:Name="EditorCorFaixaBox" Grid.Column="1" Margin="4,0,0,0" Text="{Binding CorFaixa}" Width="70" />
+          <Button x:Name="EditorCorFaixaButton" Grid.Column="2" Margin="4,0,0,0" Classes="acao" Content="Cor" Command="{Binding TrocarCorFaixaCommand}" />
+        </Grid>
+
+        <TextBlock Classes="titulo" Text="🙂 Expressões, variações e biblioteca" />
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorExpressaoCombo" ItemsSource="{Binding ExpressoesProntas}" SelectedIndex="{Binding ExpressaoIndex}" HorizontalAlignment="Stretch" />
+          <Button x:Name="EditorExpressaoButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="Criar" Command="{Binding CriarExpressaoCommand}"
+                  ToolTip.Tip="Vira um alvo de morph (ps2.morph_pesos no PS2); no PS1 a boca mexe pela mandíbula" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <NumericUpDown x:Name="EditorVariacoesN" Value="{Binding VariacoesN}" Minimum="1" Maximum="32" Width="110" FormatString="0" />
+          <Button x:Name="EditorVariacoesButton" Classes="acao" Content="👥 Variações de NPC" Command="{Binding GerarVariacoesCommand}" />
+        </StackPanel>
+        <Button x:Name="EditorGuardarParteButton" Classes="acao" Content="📚 Guardar a parte na biblioteca" Command="{Binding GuardarParteCommand}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox x:Name="EditorBibliotecaCombo" ItemsSource="{Binding PecasBiblioteca}" SelectedIndex="{Binding BibliotecaIndex}" HorizontalAlignment="Stretch" />
+          <Button x:Name="EditorPorBibliotecaButton" Grid.Column="1" Margin="4,0,0,0" Classes="acao" Content="Pôr" Command="{Binding PorDaBibliotecaCommand}" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- gravar para o console -->
+    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+      <ComboBox x:Name="EditorDestinoCombo" ItemsSource="{Binding Destinos}" SelectedIndex="{Binding DestinoIndex}" Width="260" />
+      <TextBox x:Name="EditorNomeAtorBox" Text="{Binding NomeAtor}" Width="100" ToolTip.Tip="O nome do ator (no PS2)" />
+      <TextBlock Text="Variações de cor" VerticalAlignment="Center" />
+      <NumericUpDown x:Name="EditorCoresN" Value="{Binding CoresN}" Minimum="0" Maximum="7" Width="100" FormatString="0" />
+      <CheckBox x:Name="EditorRostoCheck" Content="Rosto com textura (PS1)" IsChecked="{Binding ComRosto}" Foreground="{tm:C CDD6F4}"
+                ToolTip.Tip="No PS1 o rosto ganha uma textura de 4 bits com uma célula por expressão (a neutra e as do editor); trocar de expressão é só mudar o U. Só no PS1 (o PS2 usa o morph)" />
+      <CheckBox x:Name="EditorDedosCheck" Content="Dedos animados" IsChecked="{Binding ComDedos}" Foreground="{tm:C CDD6F4}"
+                ToolTip.Tip="Os dedos dobram nos clipes (o punho no ataque, a mão relaxada no resto) e os clipes fechar_mao e apontar. PS2: +6 ossos (até 30); PS1: +2 peças (os 4 dedos de cada mão juntos)" />
+      <Button x:Name="EditorGravarButton" Classes="acao" Content="🎮 Gravar no projeto" Command="{Binding GravarCommand}" HorizontalAlignment="Left" />
+    </StackPanel>
+  </Grid>
+</UserControl>
