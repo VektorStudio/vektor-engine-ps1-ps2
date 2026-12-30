@@ -1,12 +1,15 @@
 {
   "name": "vektor-engine-blueprint",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://vektorstudios.blogspot.com/",
+  "funding": "https://livepix.gg/vektorstudios",
   "description": "Manifesto de dependencias externas, toolchains e repositorios de referencia para montagem manual ou por agentes de IA (Claude, Gemini, Codex, etc.).",
   "githubLimitsNote": {
     "gitFileLimitMB": 100,
     "gitFileWarningMB": 50,
     "recommendedOver100MB": [
       "Git LFS (arquivos binarios versionados ate 2 GB por arquivo no plano gratuito)",
-      "GitHub Releases (executaveis, PDFs comerciais ou toolchains compactadas ate 2 GB por anexo, sem inflar git clone)"
+      "GitHub Releases (executaveis, APKs compilados ou toolchains compactadas ate 2 GB por anexo, sem inflar git clone)"
     ]
   },
   "prerequisites": [
@@ -33,47 +36,44 @@
     {
       "id": "ps1-toolchain",
       "target": "PS1 (MIPS R3000A)",
+      "repo": "https://github.com/Lameguy64/PSn00bSDK",
       "notes": "Compilador mipsel-none-elf-gcc + PSn00bSDK (sdk/ ja contem os arquivos clean-room base; toolchain binaria fica fora do Git em tools/toolchains/)."
     },
     {
       "id": "ps2-toolchain",
       "target": "PS2 (EE / IOP / VU)",
-      "notes": "ps2dev/ps2sdk (ee-gcc, iop-gcc). Instalar fora do Git (Docker ps2dev ou WSL/toolchain local) para manter o repositorio abaixo de 100 MB."
+      "repo": "https://github.com/ps2dev/ps2dev",
+      "notes": "ps2dev/ps2sdk (ee-gcc, iop-gcc). Instalar fora do Git (Docker ps2dev ou WSL/toolchain local) para manter o repositorio leve."
     }
   ],
   "referenceRepos": [
     {
       "name": "AthenaEnv",
+      "url": "https://github.com/DanielSant0s/AthenaEnv.git",
       "localDir": "engines/ps2/terceiros/referencias/AthenaEnv-main",
-      "note": "Referencia PS2 (script/engine Lua/JS)"
+      "note": "Referencia PS2 (script/engine)"
     },
     {
       "name": "OpenKh",
+      "url": "https://github.com/OpenKh/OpenKh.git",
       "localDir": "engines/ps2/terceiros/referencias/OpenKh-master",
-      "note": "Referencia de formatos/docs PS2 (pesado, manter fora do Git)"
+      "note": "Referencia de formatos/docs PS2 (grande, manter fora do Git)"
     },
     {
       "name": "ps2-tim2-tool",
+      "url": "https://github.com/PS2HomeDeveloper/ps2-tim2-tool.git",
       "localDir": "engines/ps2/terceiros/referencias/ps2-tim2-tool-main",
       "note": "Referencia de conversao TIM2"
     },
     {
-      "name": "PS2Docs",
-      "localDir": "engines/ps2/terceiros/referencias/PS2Docs-main",
-      "note": "Documentacao tecnica de hardware PS2"
-    },
-    {
       "name": "ps2sdk-ports",
+      "url": "https://github.com/ps2dev/ps2sdk-ports.git",
       "localDir": "engines/ps2/terceiros/referencias/ps2sdk-ports-master",
       "note": "Bibliotecas auxiliares PS2SDK"
     },
     {
-      "name": "TM2Toolkit",
-      "localDir": "engines/ps2/terceiros/referencias/TM2Toolkit-main",
-      "note": "Ferramenta/referencia de texturas TM2"
-    },
-    {
       "name": "tyra",
+      "url": "https://github.com/h4570/tyra.git",
       "localDir": "engines/ps2/terceiros/referencias/tyra-master",
       "note": "Engine PS2 open-source de referencia"
     }
@@ -81,8 +81,9 @@
   "excludedByDesign": [
     "*.pdf (manuais comerciais vendidos separadamente)",
     "bios/, *.BIN, SCPH* (BIOS da Sony — restricao legal)",
-    "VektorEngineLite/ (saidas publicadas Avalonia/.exe — usar GitHub Releases se necessario)",
-    "tools/toolchains/, tools/bin/, tools/blender/, tools/ffmpeg/ (decenas de GB)",
+    "VektorEngineLite/ (saidas publicadas Avalonia/.exe — usar GitHub Releases)",
+    "tools/toolchains/, tools/bin/, tools/blender/, tools/ffmpeg/ (dezenas de GB)",
+    "tools/ps2_captura_android/app/src/main/assets/*.task e *.apk (baixar modelos via baixar_modelos.sh ou GitHub Releases)",
     ".claude/, codigo_fonte_completo_engine.txt, codigo_fonte_partes/ (caches e dumps locais)"
   ]
 }

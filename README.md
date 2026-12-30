@@ -27,14 +27,22 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 .
 ├── README.md                  # Este guia (humanos e IAs)
 ├── LICENSE                    # Licença GNU GPL v3.0 (modelo comunitário / self-hosted)
+├── CONTRIBUTING.md            # Guia de contribuição e regras técnicas
+├── SECURITY.md                # Política de segurança e privacidade de rede local
+├── .gitattributes             # Padronização de finais de linha (LF/CRLF)
 ├── AGENTS.md                  # Contrato agnóstico de regras para agentes de IA
 ├── CLAUDE.md / GEMINI.md      # Ponteiros curtos para AGENTS.md
-├── deps.manifest.json         # Manifesto de dependências, toolchains e repos de referência
+├── deps.manifest.json         # Manifesto de dependências, toolchains e repos oficiais
 ├── .github/
 │   ├── FUNDING.yml            # Botão oficial de apoio no GitHub
+│   ├── workflows/ci.yml       # CI automático (.NET 8 build + auditoria de segurança)
 │   └── assets/                # Imagens oficiais do projeto e QR code de apoio
 ├── scripts/
-│   └── bootstrap.ps1          # Verifica ambiente, lista referências e restaura .NET
+│   ├── bootstrap.ps1          # Bootstrap Windows (com -CloneRefs opcional)
+│   └── bootstrap.sh           # Bootstrap Linux/macOS (com --clone-refs opcional)
+├── examples/
+│   ├── hello_ps1/             # Esqueleto mínimo de projeto PlayStation 1
+│   └── hello_ps2/             # Esqueleto mínimo de projeto PlayStation 2 (Lua 5.4)
 ├── Ps1EngineStudio.sln        # Solução .NET (Core + Studio UI + Testes)
 ├── Directory.Build.props      # Configurações compartilhadas de build .NET
 ├── Makefile                   # Alvos de build do runtime PS1
@@ -43,7 +51,9 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 ├── sdk/                       # PSn00bSDK clean-room
 ├── engines/                   # Engines nativas (marca, nucleo2d, ps1, ps2)
 ├── tests/                     # Testes automatizados (.NET / xUnit)
-├── tools/verify/              # Scripts de verificação (gates)
+├── tools/
+│   ├── verify/                # Scripts de verificação (gates)
+│   └── ps2_captura_android/   # Código-fonte Kotlin/Gradle do app Android (sem modelos/APK)
 ├── docs/                      # Documentação técnica em Markdown (sem PDFs)
 ├── skills/                    # Skills auxiliares para agentes
 └── _reversa_sdd/              # Especificações SDD em texto
@@ -54,13 +64,17 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 ## Início rápido (humanos ou IA)
 
 1. **Verificar pré-requisitos e restaurar pacotes .NET:**
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
-   ```
-2. **Opcional — consultar as toolchains e repositórios de referência PS2** (devem ficar em `engines/ps2/terceiros/referencias/` e `tools/toolchains/`, ignorados pelo Git):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1 -ShowRefs
-   ```
+   - Windows:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
+     ```
+   - Linux / macOS:
+     ```bash
+     ./scripts/bootstrap.sh
+     ```
+2. **Opcional — baixar os repositórios open-source de referência PS2** (clonagem `--depth 1` em `engines/ps2/terceiros/referencias/`, ignorada pelo Git):
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1 -CloneRefs`
+   - Linux / macOS: `./scripts/bootstrap.sh --clone-refs`
 3. **Compilar a solução .NET:**
    ```powershell
    dotnet build Ps1EngineStudio.sln -c Release

@@ -1,0 +1,9 @@
+# Exemplo minimo de eventos (VM de scripts da Vektor Engine PS1)
+# Veja docs/SCRIPTS.md para a lista completa de comandos.
+
+quando entrar_sala 1
+  se_flag 1
+    parar
+  fim
+  ligar_flag 1
+  mensagem "Bem-vindo a Vektor Engine PS1!"

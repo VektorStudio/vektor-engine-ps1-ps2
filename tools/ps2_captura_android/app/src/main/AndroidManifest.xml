@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- a câmera, o microfone (o Bluetooth ou a lapela), a rede local (o envio ao PC) e a tela acesa durante a sessão -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- para instalar a atualização do próprio app enviada pelo PC na rede local -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:usesCleartextTraffic="true">
+        <!-- a abertura (item 57): os dois botões grandes, Modelo 3D e Filme 3D -->
+        <activity
+            android:name=".InicioActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ModoActivity" android:exported="false" android:screenOrientation="portrait" />
+        <!-- o Modelo 3D: o jeito 2 (o tripé, a tela de captura de antes) e o jeito 1 (alguém anda em volta, com o ARCore) -->
+        <activity android:name=".MainActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ModeloVoltaActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ManualActivity" android:exported="false" android:label="Manual" />
+        <activity android:name=".ChecklistActivity" android:exported="false" android:label="Checklist" />
+        <!-- o Filme 3D (item 54b): a câmera traseira com o ARCore; "optional" deixa o app instalar nos celulares sem ARCore -->
+        <!-- (05/11/2026) as fotos e o vídeo livres: a traseira ou a selfie, na qualidade máxima, com o temporizador -->
+        <activity android:name=".CapturaLivreActivity" android:exported="false" android:label="Fotos e vídeo" android:screenOrientation="portrait" />
+        <activity android:name=".Filme3dActivity" android:exported="false" android:label="Filme 3D" android:screenOrientation="portrait" />
+        <!-- o Estúdio Completo: captura de movimentos, animações, rosto, mãos, áudio, câmera e envio ao vivo em um bloco só -->
+        <activity android:name=".EstudioCompletoActivity" android:exported="false" android:label="Estúdio Completo" android:screenOrientation="portrait" />
+        <!-- a Câmera Virtual (VCam 60 fps): ARCore sem MediaPipe -->
+        <activity android:name=".VCamActivity" android:exported="false" android:label="Câmera Virtual" android:screenOrientation="portrait" />
+        <!-- o ADR Facial & Voz em close (50 cm): só FaceLandmarker + WAV -->
+        <activity android:name=".AdrFacialActivity" android:exported="false" android:label="ADR Facial" android:screenOrientation="portrait" />
+        <!-- Replay instantâneo e corte In/Out antes de mandar ao PC -->
+        <activity android:name=".ReplayActivity" android:exported="false" android:label="Replay" android:screenOrientation="portrait" />
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="br.ps2engine.captura.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/arquivos" />
+        </provider>
+    </application>
+</manifest>

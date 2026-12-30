@@ -2,16 +2,20 @@
 .SYNOPSIS
   Bootstrap do ambiente Vektor Engine (PS1 & PS2) a partir do blueprint.
 .DESCRIPTION
-  Verifica pre-requisitos (.NET, Python, Git), opcionalmente orienta/baixa
-  referencias externas e executa dotnet restore na solucao.
+  Verifica pre-requisitos (.NET, Python, Git), cria pastas ignoradas,
+  opcionalmente clona os repositorios open-source de referencia (-CloneRefs)
+  e executa dotnet restore na solucao.
 .PARAMETER SkipRestore
   Nao executa dotnet restore.
 .PARAMETER ShowRefs
-  Lista os repositorios de referencia e toolchains definidas em deps.manifest.json.
+  Lista as toolchains e repositorios de referencia definidas em deps.manifest.json.
+.PARAMETER CloneRefs
+  Clona (shallow --depth 1) os repositorios de referencia com URL em deps.manifest.json.
 #>
 param(
     [switch]$SkipRestore,
-    [switch]$ShowRefs
+    [switch]$ShowRefs,
+    [switch]$CloneRefs
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,14 +24,13 @@ Set-Location $root
 
 Write-Host "=== Vektor Engine Blueprint Bootstrap ===" -ForegroundColor Cyan
 
-# 1. Ler manifesto
 $manifestPath = Join-Path $root "deps.manifest.json"
 if (-not (Test-Path $manifestPath)) {
     throw "deps.manifest.json nao encontrado em $root"
 }
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 
-# 2. Verificar pre-requisitos
+# 1. Verificar pre-requisitos
 $missing = @()
 foreach ($req in $manifest.prerequisites) {
     $cmd = ($req.checkCommand -split ' ')[0]
@@ -55,7 +58,7 @@ foreach ($req in $manifest.prerequisites) {
     }
 }
 
-# 3. Criar diretorios locais ignorados pelo Git (se ainda nao existirem)
+# 2. Criar diretorios locais ignorados pelo Git
 foreach ($d in @("build","output","logs","engines/ps2/terceiros/referencias","tools/toolchains")) {
     $full = Join-Path $root $d
     if (-not (Test-Path $full)) {
@@ -63,21 +66,27 @@ foreach ($d in @("build","output","logs","engines/ps2/terceiros/referencias","to
     }
 }
 
-# 4. Listar referencias externas e toolchains
-if ($ShowRefs -or $true) {
+# 3. Toolchains e referencias
+if ($ShowRefs -or $CloneRefs -or $true) {
     Write-Host "`n--- Toolchains externas (fora do Git) ---" -ForegroundColor Cyan
     foreach ($tc in $manifest.externalToolchains) {
-        Write-Host "  * $($tc.id) [$($tc.target)]: $($tc.notes)"
+        Write-Host "  * $($tc.id) [$($tc.target)]: $($tc.repo) — $($tc.notes)"
     }
     Write-Host "`n--- Repositorios de referencia opcionais ---" -ForegroundColor Cyan
     foreach ($r in $manifest.referenceRepos) {
-        $exists = Test-Path (Join-Path $root $r.localDir)
+        $dest = Join-Path $root $r.localDir
+        $exists = (Test-Path $dest) -and ((Get-ChildItem $dest -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
+        if ($CloneRefs -and (-not $exists) -and $r.url) {
+            Write-Host "  [CLONE] $($r.name) <- $($r.url)" -ForegroundColor Cyan
+            git clone --depth 1 $r.url $dest
+            $exists = $true
+        }
         $status = if ($exists) { "presente" } else { "ausente" }
         Write-Host "  * $($r.name) ($status) -> $($r.localDir)"
     }
 }
 
-# 5. Restaurar pacotes .NET
+# 4. Restaurar pacotes .NET
 if (-not $SkipRestore -and (Get-Command dotnet -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $root "Ps1EngineStudio.sln"))) {
     Write-Host "`nRestaurando pacotes .NET..." -ForegroundColor Cyan
     dotnet restore Ps1EngineStudio.sln

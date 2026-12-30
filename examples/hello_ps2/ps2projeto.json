@@ -1,0 +1,10 @@
+{
+  "plataforma": "PS2",
+  "tipo": "3D",
+  "nome": "HelloPs2",
+  "modelo": "modelo3d",
+  "fonte": "pacote:pressstart2p/PressStart2P-Regular.ttf",
+  "fonteTamanho": 16,
+  "desenho": "vu1",
+  "video": "mpeg"
+}

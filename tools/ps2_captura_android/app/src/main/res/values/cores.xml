@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- o fundo do ícone adaptativo: o azul-escuro do canto da arte -->
+    <color name="icone_fundo">#10122B</color>
+</resources>

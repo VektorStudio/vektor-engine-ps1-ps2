@@ -1,0 +1,11 @@
+local.properties
+.gradle/
+build/
+app/build/
+*.apk
+app/src/main/assets/*.task
+app/src/main/assets/*.tflite
+app/src/main/assets/*.zip
+app/src/main/assets/model-pt/
+cache/
+app/src/main/assets/manual.pdf

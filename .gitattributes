@@ -1,0 +1,57 @@
+# Padronizacao de finais de linha (Windows / Linux / macOS)
+* text=auto
+
+# Codigo-fonte, scripts POSIX, configuracoes e docs em LF
+*.c text eol=lf
+*.h text eol=lf
+*.s text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.sln text eol=lf
+*.axaml text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+*.py text eol=lf
+*.lua text eol=lf
+*.ps1s text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+*.patch text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Scripts Windows em CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Arquivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.glb binary
+*.fbx binary
+*.txd binary
+*.dff binary
+*.anm binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.vag binary
+*.tim binary
+*.tmd binary
+*.tm2 binary

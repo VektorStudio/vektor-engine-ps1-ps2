@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- o .zip da sessão que o app manda pelo Quick Share ou pelo Bluetooth (o Android escolhe pelo menu de compartilhar) -->
+<paths>
+    <cache-path name="envio" path="envio/" />
+    <cache-path name="atualizacao" path="atualizacao/" />
+</paths>

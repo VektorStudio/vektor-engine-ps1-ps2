@@ -54,8 +54,16 @@ codigo_fonte_completo_engine.txt
 codigo_fonte_partes/
 .claude/
 
-# Executaveis e DLLs
+# Executaveis, DLLs e pacotes Android
 *.exe
 *.EXE
 *.dll
 *.pdb
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+tools/ps2_captura_android/.gradle/
+tools/ps2_captura_android/**/build/
+tools/ps2_captura_android/app/src/main/assets/
