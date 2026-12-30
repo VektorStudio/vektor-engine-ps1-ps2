@@ -1078,7 +1078,7 @@ def main() -> int:
     sys.modules.setdefault("verify", sys.modules[__name__])
     import gate_trava  # noqa: E402  (29/11: lê o %TEMP% das travas antes da troca do TEMP logo abaixo)
     # regra 28 (21/11/2026): os temporários dos gates no <TEMP_DIR> (o C: está com pouco espaço); sem o D:, o de sempre
-    temp_d = Path("D:/PSX_TEMP/verify")
+    temp_d = Path("<TEMP_DIR>/verify")
     if Path("D:/").exists():
         try:
             temp_d.mkdir(parents=True, exist_ok=True)

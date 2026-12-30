@@ -1,0 +1,45 @@
+{
+  "fps": 6,
+  "animacoes": [
+    {
+      "nome": "andar",
+      "ini": 0,
+      "n": 2,
+      "fps": 6,
+      "laco": true
+    },
+    {
+      "nome": "dano",
+      "ini": 2,
+      "n": 1,
+      "fps": 1,
+      "laco": true
+    }
+  ],
+  "caixas": [
+    {
+      "quadro": 0,
+      "tipo": "corpo",
+      "x": -6,
+      "y": -14,
+      "w": 12,
+      "h": 12
+    },
+    {
+      "quadro": 1,
+      "tipo": "corpo",
+      "x": -6,
+      "y": -14,
+      "w": 12,
+      "h": 12
+    },
+    {
+      "quadro": 2,
+      "tipo": "corpo",
+      "x": -6,
+      "y": -14,
+      "w": 12,
+      "h": 12
+    }
+  ]
+}

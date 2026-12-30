@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "EDICAO",
+  "name": "Nova edi\u00E7\u00E3o",
+  "width": 320,
+  "height": 240,
+  "fps": 15,
+  "audioRate": 37800,
+  "stereo": true,
+  "background": "AAAA",
+  "tracks": [
+    {
+      "kind": "Video",
+      "name": "V\u00EDdeo 1",
+      "muted": false,
+      "clips": [
+        {
+          "source": "edits/media/Oakhaven_game_trailer_1080p_20261012145712.mp4",
+          "start": 0.25,
+          "duration": 10,
+          "in": 0,
+          "volume": 100,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "fit": "Encaixar",
+          "text": "",
+          "style": "",
+          "x": 160,
+          "y": 100,
+          "end": 10.25
+        }
+      ]
+    },
+    {
+      "kind": "Imagem",
+      "name": "Imagem 1",
+      "muted": false,
+      "clips": []
+    },
+    {
+      "kind": "Audio",
+      "name": "Som 1",
+      "muted": false,
+      "clips": []
+    },
+    {
+      "kind": "Audio",
+      "name": "Som 2",
+      "muted": false,
+      "clips": []
+    },
+    {
+      "kind": "Legenda",
+      "name": "Legenda",
+      "muted": false,
+      "clips": []
+    },
+    {
+      "kind": "Titulo",
+      "name": "T\u00EDtulo",
+      "muted": false,
+      "clips": []
+    }
+  ],
+  "duration": 10.25,
+  "frameCount": 154
+}

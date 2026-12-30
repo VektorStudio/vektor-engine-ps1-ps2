@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "slots": {
+    "TIRO": {
+      "sample": "sintese:tiro",
+      "volume": 90,
+      "rate": 22050,
+      "maxSeconds": 0.5
+    },
+    "PASSO": {
+      "sample": "sintese:passo",
+      "volume": 55,
+      "rate": 22050,
+      "maxSeconds": 0.2
+    },
+    "JDANO": {
+      "sample": "percussion_human/aaahh.wav",
+      "volume": 90,
+      "rate": 22050,
+      "maxSeconds": 1
+    },
+    "JMORTE": {
+      "sample": "sampler:Vozes e coros/E-mu Emax/MALE_CHOIR/SAMPLE 1.wav",
+      "volume": 100,
+      "rate": 11025,
+      "maxSeconds": 2.5
+    },
+    "IDANO": {
+      "sample": "percussion_strange/shocked.wav",
+      "volume": 80,
+      "rate": 22050,
+      "maxSeconds": 0.6
+    },
+    "IMORTE": {
+      "sample": "percussion_strange/insect death.wav",
+      "volume": 90,
+      "rate": 22050,
+      "maxSeconds": 1.2,
+      "abafar": true
+    },
+    "CAO": {
+      "sample": "sound effect_musical/horrid.wav",
+      "volume": 90,
+      "rate": 22050,
+      "maxSeconds": 1
+    },
+    "CORVO": {
+      "sample": "sound effect_animal/squawk.wav",
+      "volume": 85,
+      "rate": 22050,
+      "maxSeconds": 0.8
+    },
+    "ARANHA": {
+      "sample": "sound effect_animal/reso cricket.wav",
+      "volume": 80,
+      "rate": 22050,
+      "maxSeconds": 0.8
+    },
+    "ESTRAN": {
+      "sample": "percussion_human/vocal rev 1.wav",
+      "volume": 85,
+      "rate": 22050,
+      "maxSeconds": 1
+    },
+    "IATACA": {
+      "sample": "percussion_strange/hard hit.wav",
+      "volume": 85,
+      "rate": 22050,
+      "maxSeconds": 0.6
+    },
+    "PERIGO": {
+      "sample": "percussion_strange/sub zapp.wav",
+      "volume": 70,
+      "rate": 22050,
+      "maxSeconds": 0.6
+    },
+    "PORTA": {
+      "sample": "sampler:Efeitos sonoros/E-mu Emulator II/House Goes Crazy/Creak 2 -0S.wav",
+      "volume": 80,
+      "rate": 22050,
+      "maxSeconds": 1.2
+    },
+    "MENUMV": {
+      "sample": "percussion_human/finger click 1.wav",
+      "volume": 70,
+      "rate": 22050,
+      "maxSeconds": 0.2
+    },
+    "MENUOK": {
+      "sample": "sampler:Sinos e mallets/E-mu Emax/DIGICHIME/SAMPLE 1.wav",
+      "volume": 80,
+      "rate": 22050,
+      "maxSeconds": 0.5
+    },
+    "CORRER": {
+      "sample": "sintese:corrida",
+      "volume": 70,
+      "rate": 22050,
+      "maxSeconds": 0.2
+    },
+    "ITEM": {
+      "sample": "sintese:item",
+      "volume": 75,
+      "rate": 22050,
+      "maxSeconds": 0.4
+    }
+  }
+}

@@ -24,10 +24,10 @@ from pathlib import Path
 
 PASTA_PCSX2_VAR, PASTA_PCSX2 = "PS1ENGINE_PCSX2_DADOS", "pcsx2_dados_hl2"
 
-PROJETO_PADRAO = Path("D:/HL2_PS2/2_JOGOS_TESTE/hl2_teste")
-FOTOS = Path("D:/HL2_PS2/1_EXTRACAO/05_CONFERENCIA/gate_rapido")
-TEMP = Path("D:/PSX_TEMP/verify/hl2_rapido")
-SAIDA = Path("D:/HL2_PS2/2_JOGOS_TESTE/saida")
+PROJETO_PADRAO = Path("<LOCAL_PORT_DIR>/2_JOGOS_TESTE/hl2_teste")
+FOTOS = Path("<LOCAL_PORT_DIR>/1_EXTRACAO/05_CONFERENCIA/gate_rapido")
+TEMP = Path("<TEMP_DIR>/verify/hl2_rapido")
+SAIDA = Path("<LOCAL_PORT_DIR>/2_JOGOS_TESTE/saida")
 
 
 def _projeto(a) -> Path:

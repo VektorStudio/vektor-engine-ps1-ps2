@@ -109,7 +109,7 @@ def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--so", default="")
-    ap.add_argument("--saida", type=Path, default=Path("D:/PSX_TEMP/auditoria_ps2/cppcheck"))
+    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/auditoria_ps2/cppcheck"))
     a = ap.parse_args(argv)
     ps = [p for p in au.projetos() if not a.so or p.nome in a.so.split(",")]
     acs, tab = etapa_cppcheck(ps, a.saida)

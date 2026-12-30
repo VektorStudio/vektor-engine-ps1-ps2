@@ -140,9 +140,9 @@ python -c "import sys;sys.path.insert(0,'tools/verify');import host_c,pathlib;ho
 **O commit com a linha da fila:**
 - **Por que não editar a fila no disco:** o arquivo tem mudanças de outras sessões que não podem entrar no commit.
 - **Como montar o blob:**
-  1. `git show HEAD:docs/FILA_MEGAPROMPT_2026-11-10.md > D:/PSX_TEMP/fila_head.md`.
+  1. `git show HEAD:docs/FILA_MEGAPROMPT_2026-11-10.md > <TEMP_DIR>/fila_head.md`.
   2. Acrescente a linha nova no fim, mantendo o fim de linha CRLF do arquivo.
-  3. `h=$(git hash-object -w D:/PSX_TEMP/fila_head.md)`.
+  3. `h=$(git hash-object -w <TEMP_DIR>/fila_head.md)`.
   4. `git update-index --cacheinfo 100644,$h,docs/FILA_MEGAPROMPT_2026-11-10.md`.
 - **Arquivo com mudanças suas e de outro item:** faça o mesmo com o `git show HEAD:` mais só a sua mudança. Nunca
   commite um estado que não compila.

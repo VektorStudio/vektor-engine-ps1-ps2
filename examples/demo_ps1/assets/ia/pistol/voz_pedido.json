@@ -1,0 +1,12 @@
+{
+  "voz": "pm_alex",
+  "idioma": "pt-br",
+  "velocidade": 1,
+  "saida": "<REPO_ROOT>\\projects\\MeuJogoPS1\\assets\\ia\\pistol\\voz_ia",
+  "falas": [
+    {
+      "id": "fala1",
+      "texto": "Aqui está sua arma."
+    }
+  ]
+}

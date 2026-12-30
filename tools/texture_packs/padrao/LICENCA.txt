@@ -1,0 +1,2 @@
+Texturas padrão do Studio: geradas por código próprio do projeto (src/Ps1Engine.Core/Textures/TexturasPadrao.cs),
+por ruído periódico, sem imagem de terceiros e sem IA. Licença: a do próprio projeto.

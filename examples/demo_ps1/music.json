@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "TEMA",
+      "title": "Menu Downtempo (drifting & saturated)",
+      "source": "audio/musicas/menu_downtempo.mp3",
+      "order": 14,
+      "genre": "Terror",
+      "style": "Downtempo saturado",
+      "mode": "Menu",
+      "loop": true,
+      "volume": 100,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "VHS",
+      "title": "Vanity VHS Intro",
+      "source": "audio/musicas/vanity_vhs_intro.mp3",
+      "order": 22,
+      "genre": "Terror",
+      "style": "Vinheta VHS",
+      "mode": "Abertura",
+      "loop": false,
+      "volume": 100,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "PERSEG",
+      "title": "Shifting Creatures",
+      "source": "audio/musicas/shifting_creatures.mp3",
+      "order": 21,
+      "genre": "Terror",
+      "style": "Tensão crescente",
+      "mode": "Perseguicao",
+      "loop": true,
+      "volume": 100,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "FINAL",
+      "title": "Remember That Horror Synth",
+      "source": "audio/musicas/remember_that_horror_synth.mp3",
+      "order": 20,
+      "genre": "Terror",
+      "style": "Synth retrô de terror",
+      "mode": "Final",
+      "loop": true,
+      "volume": 100,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "MORTE",
+      "title": "Dusty Tension Loop 1",
+      "source": "audio/musicas/dusty_tension_loop_1.mp3",
+      "order": 12,
+      "genre": "Terror",
+      "style": "Tensão",
+      "mode": "Tensao",
+      "loop": true,
+      "volume": 100,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "HALL",
+      "title": "Nasty Drone Ambience",
+      "source": "audio/musicas/nasty_drone_ambience.mp3",
+      "order": 15,
+      "genre": "Terror",
+      "style": "Drone / espaço liminar",
+      "mode": "Exploracao",
+      "loop": true,
+      "volume": 90,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "CORRED",
+      "title": "Decayed Liminal Entities",
+      "source": "audio/musicas/decayed_liminal_entities.mp3",
+      "order": 8,
+      "genre": "Terror",
+      "style": "Drone / espaço liminar",
+      "mode": "Exploracao",
+      "loop": true,
+      "volume": 90,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    },
+    {
+      "id": "CIDADE",
+      "title": "Dead City Ambience",
+      "source": "audio/musicas/dead_city_ambience.mp3",
+      "order": 6,
+      "genre": "Terror",
+      "style": "Ambiente urbano noturno",
+      "mode": "Exploracao",
+      "loop": true,
+      "volume": 90,
+      "start": 0,
+      "length": 0,
+      "fadeIn": 0,
+      "fadeOut": 2,
+      "soundTest": true
+    }
+  ],
+  "uses": {
+    "Inicio": "TEMA",
+    "Menu": "TEMA",
+    "Abertura": "VHS",
+    "Perseguicao": "PERSEG",
+    "Final": "FINAL",
+    "Creditos": "FINAL",
+    "FimDeJogo": "MORTE"
+  },
+  "rooms": {
+    "1": {
+      "music": "HALL",
+      "ambience": "audio/ambientes/clock_room.wav",
+      "ambienceVolume": 45,
+      "volume": 100,
+      "tenseMusic": "PERSEG"
+    },
+    "2": {
+      "music": "CORRED",
+      "ambience": "audio/ambientes/night_respiration.wav",
+      "ambienceVolume": 50,
+      "volume": 80
+    },
+    "3": {
+      "music": "CIDADE",
+      "ambience": "audio/ambientes/rain-street-01.wav",
+      "ambienceVolume": 70,
+      "volume": 110
+    },
+    "4": {
+      "music": "CIDADE",
+      "ambience": "audio/ambientes/rain-street-01.wav",
+      "ambienceVolume": 70,
+      "volume": 120
+    }
+  },
+  "scares": [
+    {
+      "id": "TROVAO",
+      "name": "Trovão forte na rua",
+      "source": "audio/sustos/trovao_forte_03.wav",
+      "room": 3,
+      "kind": "Aleatorio",
+      "min": [
+        -1,
+        -3,
+        -1
+      ],
+      "max": [
+        1,
+        0,
+        1
+      ],
+      "minSeconds": 15,
+      "maxSeconds": 40,
+      "chance": 70,
+      "once": false,
+      "volume": 95,
+      "clip": 4,
+      "rate": 11025,
+      "flash": true
+    },
+    {
+      "id": "TROVA2",
+      "name": "Trovão forte na avenida",
+      "source": "audio/sustos/trovao_forte_05.wav",
+      "room": 4,
+      "kind": "Aleatorio",
+      "min": [
+        -1,
+        -3,
+        -1
+      ],
+      "max": [
+        1,
+        0,
+        1
+      ],
+      "minSeconds": 20,
+      "maxSeconds": 45,
+      "chance": 70,
+      "once": false,
+      "volume": 95,
+      "clip": 4,
+      "rate": 11025,
+      "flash": true
+    },
+    {
+      "id": "SINO",
+      "name": "Sino fantasma no meio do corredor",
+      "source": "audio/sustos/ghost_in_a_bell.wav",
+      "room": 2,
+      "kind": "Area",
+      "min": [
+        -1.5,
+        -3,
+        3
+      ],
+      "max": [
+        1.5,
+        0,
+        5
+      ],
+      "minSeconds": 0,
+      "maxSeconds": 0,
+      "chance": 100,
+      "once": true,
+      "volume": 90,
+      "clip": 4,
+      "rate": 11025,
+      "flash": false,
+      "vibrato": true
+    },
+    {
+      "id": "CAIXA",
+      "name": "Caixinha de música no hall",
+      "source": "audio/sustos/haunted_music_box.wav",
+      "room": 1,
+      "kind": "AoEntrar",
+      "min": [
+        -1,
+        -3,
+        -1
+      ],
+      "max": [
+        1,
+        0,
+        1
+      ],
+      "minSeconds": 8,
+      "maxSeconds": 15,
+      "chance": 60,
+      "once": false,
+      "volume": 80,
+      "clip": 4,
+      "rate": 11025,
+      "flash": false
+    },
+    {
+      "id": "PASSOS",
+      "name": "Passo molhado atrás do jogador",
+      "source": "audio/sustos/wet_step.wav",
+      "room": 2,
+      "kind": "Aleatorio",
+      "min": [
+        -1,
+        -3,
+        -1
+      ],
+      "max": [
+        1,
+        0,
+        1
+      ],
+      "minSeconds": 20,
+      "maxSeconds": 50,
+      "chance": 50,
+      "once": false,
+      "volume": 85,
+      "clip": 1.7,
+      "rate": 22050,
+      "flash": false
+    },
+    {
+      "id": "BAU",
+      "name": "Rangido ao examinar o baú",
+      "source": "audio/sustos/factory1_scree.wav",
+      "room": 1,
+      "kind": "AoExaminar",
+      "min": [
+        0.55,
+        -2,
+        3.75
+      ],
+      "max": [
+        3.45,
+        0,
+        6.25
+      ],
+      "minSeconds": 0,
+      "maxSeconds": 0,
+      "chance": 100,
+      "once": true,
+      "volume": 90,
+      "clip": 2.5,
+      "rate": 22050,
+      "flash": false
+    }
+  ],
+  "chaseCalmSeconds": 5,
+  "format": "Xa"
+}

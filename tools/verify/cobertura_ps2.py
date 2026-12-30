@@ -116,7 +116,7 @@ def relatorio(res: dict, saida: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--saida", type=Path, default=Path("D:/PSX_TEMP/cobertura_ps2") / time.strftime("%Y%m%d_%H%M%S"))
+    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/cobertura_ps2") / time.strftime("%Y%m%d_%H%M%S"))
     a = ap.parse_args(argv)
     a.saida.mkdir(parents=True, exist_ok=True)
     base, fluxo, problemas = compilar_e_rodar(a.saida)

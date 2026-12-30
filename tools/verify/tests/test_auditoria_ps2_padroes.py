@@ -69,7 +69,7 @@ def vsm(instrucoes: int) -> str:
 
 class PadroesPlantadosTests(unittest.TestCase):
     def rodar(self, n_vsm: int) -> list[au.Achado]:
-        tmp = Path(tempfile.mkdtemp(dir="D:/PSX_TEMP" if Path("D:/").exists() else None))
+        tmp = Path(tempfile.mkdtemp(dir="<TEMP_DIR>" if Path("D:/").exists() else None))
         self.addCleanup(shutil.rmtree, tmp, True)
         src = tmp / "src"
         src.mkdir()

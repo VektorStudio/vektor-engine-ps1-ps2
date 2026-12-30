@@ -31,7 +31,7 @@ class TesteTroca(unittest.TestCase):
         return subprocess.run([self.py, *args], capture_output=True, text=True, timeout=900, env=self.env)
 
     def test_troca_vai_para_o_alvo_e_recusa_sem_consentimento(self) -> None:
-        with tempfile.TemporaryDirectory(dir="D:/PSX_TEMP" if os.path.isdir("D:/PSX_TEMP") else None) as t:
+        with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as t:
             d = Path(t)
             pedido = d / "dora.json"
             pedido.write_text(json.dumps({"voz": "pf_dora", "idioma": "pt-br", "saida": str(d / "dora"), "falas": [

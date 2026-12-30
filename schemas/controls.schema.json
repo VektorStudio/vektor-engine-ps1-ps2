@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vektor Engine PS1 Controls (controls.json)",
+  "type": "object",
+  "properties": {
+    "confirm": { "type": "string" },
+    "cancel": { "type": "string" },
+    "pause": { "type": "string" },
+    "interact": { "type": "string" },
+    "run": { "type": "string" }
+  },
+  "additionalProperties": true
+}

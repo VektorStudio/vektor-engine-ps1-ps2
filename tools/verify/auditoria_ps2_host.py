@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--so", default="modelo3d")
-    ap.add_argument("--saida", type=Path, default=Path("D:/PSX_TEMP/auditoria_ps2/host"))
+    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/auditoria_ps2/host"))
     ap.add_argument("--sem-valgrind", action="store_true", help="só o ASan e o UBSan")
     a = ap.parse_args(argv)
     ps = [p for p in au.projetos() if p.nome in a.so.split(",")]

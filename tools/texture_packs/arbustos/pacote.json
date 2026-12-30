@@ -1,0 +1,50 @@
+{
+  "Id": "arbustos",
+  "Title": "Arbustos",
+  "License": "CC0 1.0 (dom\u00EDnio p\u00FAblico)",
+  "Author": "Nobiax",
+  "Source": "modelos_e_engines/3d e texturas/3d_e_texturas/bushes",
+  "Textures": [
+    {
+      "Name": "ab01",
+      "Label": "arbusto 01",
+      "Original": "01/diffuse.tga",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 8
+    },
+    {
+      "Name": "ab02",
+      "Label": "arbusto 02",
+      "Original": "02/diffuse.tga",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 8
+    },
+    {
+      "Name": "ab03",
+      "Label": "arbusto 03",
+      "Original": "03/diffuse.tga",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 8
+    },
+    {
+      "Name": "ab04",
+      "Label": "arbusto 04",
+      "Original": "04/diffuse.tga",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 8
+    },
+    {
+      "Name": "ab05",
+      "Label": "arbusto 05",
+      "Original": "05/diffuse.tga",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 8
+    }
+  ],
+  "VramBytes": 23040
+}

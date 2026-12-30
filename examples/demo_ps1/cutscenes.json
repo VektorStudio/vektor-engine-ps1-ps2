@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "cutscenes": [
+    {
+      "id": "SAIDA",
+      "name": "Saindo da cidade",
+      "room": 4,
+      "trigger": "AntesDoFinal",
+      "areaMin": [-1, -2, -1],
+      "areaMax": [1, 0, 1],
+      "once": true,
+      "skippable": true,
+      "letterbox": true,
+      "duration": 4.5,
+      "camera": [
+        { "time": 0, "position": [2.5, -1.4, 15.5], "yaw": -20, "pitch": -6, "ease": "Suave" },
+        { "time": 3, "position": [1.2, -1.8, 17.5], "yaw": -8, "pitch": -4, "ease": "Suave" },
+        { "time": 4.5, "position": [0.8, -2.0, 18.5], "yaw": 0, "pitch": -2, "ease": "Linear" }
+      ],
+      "actor": [
+        { "time": 0, "position": [0, 0, 19], "yaw": 0, "clip": "andar", "ease": "Linear" },
+        { "time": 3.2, "position": [0, 0, 22.5], "yaw": 0, "clip": "parado", "ease": "Linear" }
+      ],
+      "texts": [
+        { "start": 0.4, "end": 3.0, "speaker": "", "lines": ["A NEBLINA FICA PARA TRAS."] }
+      ],
+      "sounds": [
+        { "time": 3.3, "sound": "PORTA" }
+      ],
+      "fades": [
+        { "start": 3.4, "end": 4.5, "kind": "ParaPreto" }
+      ],
+      "shakes": [
+        { "time": 3.3, "amount": 0.5 }
+      ]
+    }
+  ]
+}

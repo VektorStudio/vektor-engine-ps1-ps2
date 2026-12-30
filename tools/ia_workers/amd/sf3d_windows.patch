@@ -1,0 +1,22 @@
+diff --git a/texture_baker/setup.py b/texture_baker/setup.py
+index d0fbf09..4fc7cae 100644
+--- a/texture_baker/setup.py
++++ b/texture_baker/setup.py
+@@ -127,5 +127,5 @@ setup(
+     long_description=open("README.md").read(),
+     long_description_content_type="text/markdown",
+     url="https://github.com/Stability-AI/texture_baker",
+-    cmdclass={"build_ext": BuildExtension},
++    cmdclass={"build_ext": BuildExtension.with_options(use_ninja=False)},
+ )
+diff --git a/uv_unwrapper/setup.py b/uv_unwrapper/setup.py
+index 7e2dc68..79cd9b8 100644
+--- a/uv_unwrapper/setup.py
++++ b/uv_unwrapper/setup.py
+@@ -76,5 +76,5 @@ setup(
+     description="Box projection based UV unwrapper",
+     long_description=open("README.md").read(),
+     long_description_content_type="text/markdown",
+-    cmdclass={"build_ext": BuildExtension},
++    cmdclass={"build_ext": BuildExtension.with_options(use_ninja=False)},
+ )

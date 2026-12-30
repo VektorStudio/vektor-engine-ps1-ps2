@@ -1,0 +1,16 @@
+{
+  "voz": "pf_dora",
+  "idioma": "pt-br",
+  "velocidade": 1,
+  "saida": "<REPO_ROOT>\\projects\\MeuJogoPS1\\assets\\ia\\pistol_3\\voz_ia",
+  "falas": [
+    {
+      "id": "fala1",
+      "texto": "O que é isso?"
+    },
+    {
+      "id": "fala2",
+      "texto": "É uma arma, para disparar balas."
+    }
+  ]
+}

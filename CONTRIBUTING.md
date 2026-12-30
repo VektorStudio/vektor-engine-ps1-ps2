@@ -27,7 +27,7 @@ Obrigado pelo interesse em contribuir com a **Vektor Engine**! Todo o código de
 - Manuais comerciais em **PDF** (`*.pdf`).
 - **BIOS da Sony** (`bios/`, `*.BIN`, `SCPH*`) ou assets proprietários de terceiros sem licença compatível.
 - Binários pré-compilados (`*.exe`, `*.dll`, `*.apk`, `*.iso`, `*.o`, `*.a`, `*.elf`).
-- Caminhos absolutos locais (`C:\Users\...`), `local.properties`, IPs reais da sua rede pessoal ou chaves/tokens.
+- Caminhos absolutos locais (`<USER_HOME>`), `local.properties`, IPs reais da sua rede pessoal ou chaves/tokens.
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) verifica automaticamente higiene de segurança e build `.NET 8` em cada PR.
 

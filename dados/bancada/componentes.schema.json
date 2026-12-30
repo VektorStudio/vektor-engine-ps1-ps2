@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dados/bancada/componentes.schema.json",
+  "title": "Base de bancada (P75): famílias, sintomas e componentes com fonte e confiança",
+  "description": "Uma fonte da verdade para as bancadas de diagnóstico do PS1/PSone e do PS2. O tools/bancada/gerar_base.py valida estas regras (inclusive as que o JSON Schema não expressa: número sem fonte só com a_confirmar, procedimento que começa por medir, o verbo proibido) e gera o C das duas engines e o CATALOGO_DE_BANCADA.TXT.",
+  "type": "object",
+  "required": ["versao", "familias", "sintomas", "componentes", "identificacao_ps2"],
+  "additionalProperties": false,
+  "properties": {
+    "versao": { "type": "integer", "minimum": 1 },
+    "observacao": { "type": "string" },
+    "familias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "console", "nome", "modelos", "placas", "fonte", "confianca"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "console": { "enum": ["ps1", "ps2"] },
+          "nome": { "type": "string" },
+          "modelos": { "type": "array", "items": { "type": "string" } },
+          "placas": { "type": "array", "items": { "type": "string" } },
+          "fonte": { "type": "string" },
+          "confianca": { "$ref": "#/$defs/confianca" }
+        }
+      }
+    },
+    "sintomas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "nome", "descricao", "como_detecta", "tecnico_confirma"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "nome": { "type": "string" },
+          "descricao": { "type": "string" },
+          "como_detecta": { "type": "string" },
+          "tecnico_confirma": { "type": "string" },
+          "melhora": { "enum": ["menor", "maior", "nenhum"] }
+        }
+      }
+    },
+    "componentes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "designador", "familias", "placas", "categoria", "procedimento", "sintomas", "fonte", "confianca"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "designador": { "type": "string" },
+          "familias": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "placas": { "type": "array", "items": { "type": "string" } },
+          "categoria": { "enum": ["fusivel", "link_protetor", "termistor", "ci_driver", "regulador", "unidade_optica", "chave", "capacitor", "conector", "bateria"] },
+          "marcacao": { "type": "string" },
+          "codigo_peca": { "type": "string" },
+          "tensao_mV": { "type": "integer", "minimum": 0 },
+          "corrente_mA": { "type": "integer", "minimum": 0 },
+          "bobina_mOhm": {
+            "type": "object", "required": ["min", "max"], "additionalProperties": false,
+            "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+          },
+          "malha": { "type": "string" },
+          "topologia": { "type": "string" },
+          "topologia_confianca": { "$ref": "#/$defs/confianca" },
+          "procedimento": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "sintomas": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["id", "peso"], "additionalProperties": false,
+              "properties": { "id": { "type": "string" }, "peso": { "enum": [1, 2, 3] } }
+            }
+          },
+          "fonte": { "type": "string" },
+          "confianca": { "$ref": "#/$defs/confianca" },
+          "nota": { "type": "string" },
+          "foto": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" }
+        }
+      }
+    },
+    "identificacao_ps2": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["regra", "mecha_major", "mecha_minor_min", "mecha_minor_max", "familia", "chassi", "fonte", "confianca"],
+        "additionalProperties": false,
+        "properties": {
+          "regra": { "type": "string" },
+          "mecha_major": { "type": "integer", "description": "BM5 (28/11/2026): 0 é o curinga, vale para o major de 1 a 4 (Bancada_FamiliaPs2PorMechacon); de 5 em diante, o major exato" },
+          "mecha_minor_min": { "type": "integer" },
+          "mecha_minor_max": { "type": "integer" },
+          "familia": { "type": "string" },
+          "chassi": { "type": "string" },
+          "fonte": { "type": "string" },
+          "confianca": { "$ref": "#/$defs/confianca" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "confianca": { "enum": ["manual", "comunidade", "a_confirmar"] }
+  }
+}

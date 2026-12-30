@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vektor Engine PS2 Project (ps2projeto.json)",
+  "type": "object",
+  "required": ["plataforma", "tipo", "nome", "modelo"],
+  "properties": {
+    "plataforma": { "type": "string", "const": "PS2" },
+    "tipo": { "type": "string", "enum": ["2D", "3D"] },
+    "nome": { "type": "string", "minLength": 1 },
+    "modelo": { "type": "string", "enum": ["modelo2d", "modelo3d"] },
+    "fonte": { "type": "string", "description": "Caminho ou pacote:pressstart2p/PressStart2P-Regular.ttf" },
+    "fonteTamanho": { "type": "integer", "minimum": 8, "maximum": 64 },
+    "desenho": { "type": "string", "enum": ["vu1", "cpu"] },
+    "video": { "type": "string", "enum": ["mpeg", "nenhum"] },
+    "semMarcaEngine": { "type": "boolean" },
+    "fps_alvo": { "type": "integer", "enum": [30, 60] }
+  },
+  "additionalProperties": true
+}

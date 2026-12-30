@@ -1,0 +1,80 @@
+{
+  "pontomorto_tom": {
+    "descricao": "O Tom do Ponto Morto (PS2): o corpo inteiro do TRELLIS.2, 19 ossos, os 7 clipes do jogador (o rig de projects_ps2/PontoMorto/tools/rigar_trellis.py)",
+    "script": "projects_ps2/PontoMorto/tools/rigar_trellis.py",
+    "args": [
+      1.8,
+      "tom"
+    ],
+    "limites": {
+      "triangulos_max": 3850,
+      "ossos_max": 30,
+      "textura_lado_max": 256,
+      "textura_cores_max": 256,
+      "clipes": [
+        "parado",
+        "andar",
+        "correr",
+        "pular",
+        "mancar",
+        "cair",
+        "levantar"
+      ]
+    },
+    "ps1": {
+      "base": "projects/ValeDoEspinho/ferramentas/base_jogador.json",
+      "altura": 1.8,
+      "triangulos": 500,
+      "textura": "ptom",
+      "lado": 128,
+      "bits": 8,
+      "rodadas": 0,
+      "limites": {
+        "triangulos_max": 1500,
+        "clipes": [
+          "parado",
+          "andar",
+          "correr"
+        ]
+      }
+    }
+  },
+  "pontomorto_sineiro": {
+    "descricao": "O Sineiro do Ponto Morto (PS2): o mesmo caminho, com as proporções e os 5 clipes do monstro",
+    "script": "projects_ps2/PontoMorto/tools/rigar_trellis.py",
+    "args": [
+      2.35,
+      "sineiro"
+    ],
+    "limites": {
+      "triangulos_max": 3850,
+      "ossos_max": 30,
+      "textura_lado_max": 256,
+      "textura_cores_max": 256,
+      "clipes": [
+        "parado",
+        "andar",
+        "correr",
+        "atacar",
+        "dano"
+      ]
+    },
+    "ps1": {
+      "base": "projects/ValeDoEspinho/ferramentas/base_pessoa.json",
+      "altura": 2.35,
+      "triangulos": 500,
+      "textura": "psin",
+      "lado": 128,
+      "bits": 8,
+      "rodadas": 0,
+      "limites": {
+        "triangulos_max": 1500,
+        "clipes": [
+          "parado",
+          "andar",
+          "correr"
+        ]
+      }
+    }
+  }
+}

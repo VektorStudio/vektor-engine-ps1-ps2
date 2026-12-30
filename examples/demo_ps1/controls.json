@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "bindings": {
+    "FRENTE": [
+      "CIMA"
+    ],
+    "TRAS": [
+      "BAIXO"
+    ],
+    "GIRAR_ESQ": [
+      "ESQUERDA"
+    ],
+    "GIRAR_DIR": [
+      "DIREITA"
+    ],
+    "LADO_ESQ": [
+      "L1"
+    ],
+    "LADO_DIR": [
+      "R1"
+    ],
+    "CORRER": [
+      "CIRCULO"
+    ],
+    "MIRAR": [
+      "R2"
+    ],
+    "ATIRAR": [
+      "XIS"
+    ],
+    "SALVAR": [
+      "START",
+      "TRIANGULO"
+    ],
+    "CARREGAR": [
+      "START",
+      "QUADRADO"
+    ],
+    "TITULO": [
+      "START",
+      "SELECT"
+    ],
+    "HUD_ESTILO": [
+      "SELECT"
+    ],
+    "INTERAGIR": [
+      "QUADRADO"
+    ]
+  },
+  "analog": {
+    "enabled": true,
+    "deadzonePercent": 25,
+    "leftX": "Girar",
+    "leftY": "Andar",
+    "rightX": "Lado",
+    "rightY": "Nada",
+    "runAtEdge": true
+  },
+  "fireNeedsAim": true
+}

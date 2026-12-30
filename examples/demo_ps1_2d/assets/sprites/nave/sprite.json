@@ -1,0 +1,30 @@
+{
+  "fps": 12,
+  "animacoes": [
+    {
+      "nome": "parado",
+      "ini": 0,
+      "n": 2,
+      "fps": 12,
+      "laco": true
+    }
+  ],
+  "caixas": [
+    {
+      "quadro": 0,
+      "tipo": "corpo",
+      "x": -8,
+      "y": -12,
+      "w": 16,
+      "h": 8
+    },
+    {
+      "quadro": 1,
+      "tipo": "corpo",
+      "x": -8,
+      "y": -12,
+      "w": 16,
+      "h": 8
+    }
+  ]
+}

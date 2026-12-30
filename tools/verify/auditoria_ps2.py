@@ -719,7 +719,7 @@ def relatorio(saida: Path, achados: list[Achado], inv: list[dict], resumo_inv: d
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    temp = Path("D:/PSX_TEMP") if Path("D:/").exists() else Path(os.environ.get("TEMP", "."))
+    temp = Path("<TEMP_DIR>") if Path("D:/").exists() else Path(os.environ.get("TEMP", "."))
     ap.add_argument("--saida", type=Path, default=temp / "auditoria_ps2" / time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--gravar-base", action="store_true", help="grava os achados de agora como a base (aceitos)")
     ap.add_argument("--sem-analyzer", action="store_true", help="sem o -fanalyzer (mais rápido)")

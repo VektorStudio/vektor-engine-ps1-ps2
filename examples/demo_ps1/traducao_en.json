@@ -1,0 +1,205 @@
+{
+  "versao": 1,
+  "textos": [
+    {
+      "pt": "VOCE ATRAVESSOU A NEBLINA",
+      "en": "YOU CROSSED THE MIST"
+    },
+    {
+      "pt": "E SAIU DA CIDADE.",
+      "en": "AND LEFT THE CITY."
+    },
+    {
+      "pt": "FEITO COM A VEKTOR ENGINE",
+      "en": "MADE WITH VEKTOR ENGINE"
+    },
+    {
+      "pt": "MANSAO (EXEMPLO)",
+      "en": "MANSAO (EXAMPLE)"
+    },
+    {
+      "pt": "APERTE START",
+      "en": "PRESS START"
+    },
+    {
+      "pt": "VEKTOR ENGINE 2026",
+      "en": "VEKTOR ENGINE 2026"
+    },
+    {
+      "pt": "NOVO JOGO",
+      "en": "NEW GAME"
+    },
+    {
+      "pt": "CONTINUAR",
+      "en": "CONTINUE"
+    },
+    {
+      "pt": "CREDITOS",
+      "en": "CREDITS"
+    },
+    {
+      "pt": "SALA DE SOM",
+      "en": "SOUND ROOM"
+    },
+    {
+      "pt": "ESTA TRANCADA.",
+      "en": "ITS LOCKED."
+    },
+    {
+      "pt": "UM BAU VELHO.",
+      "en": "AN OLD CHEST."
+    },
+    {
+      "pt": "ESTA FECHADO.",
+      "en": "ITS CLOSED."
+    },
+    {
+      "pt": "Cão monstro",
+      "en": "MONSTER DOG"
+    },
+    {
+      "pt": "Corvo",
+      "en": "Raven"
+    },
+    {
+      "pt": "Pessoa estranha",
+      "en": "Strange person"
+    },
+    {
+      "pt": "Aranha gigante",
+      "en": "Giant spider"
+    },
+    {
+      "pt": "Hall Principal",
+      "en": "Main Hall"
+    },
+    {
+      "pt": "Corredor",
+      "en": "Hallway"
+    },
+    {
+      "pt": "Rua",
+      "en": "Street"
+    },
+    {
+      "pt": "Avenida",
+      "en": "Avenue"
+    },
+    {
+      "pt": "sorriso",
+      "en": "smile"
+    },
+    {
+      "pt": "A NEBLINA FICA PARA TRAS.",
+      "en": "THE MIST STAYS BEHIND."
+    },
+    {
+      "pt": "VEKTOR ENGINE",
+      "en": "VEKTOR ENGINE"
+    },
+    {
+      "pt": "Criado para Sony PlayStation 1",
+      "en": "Created for Sony PlayStation 1"
+    },
+    {
+      "pt": "PRODUCAO EXECUTIVA",
+      "en": "EXECUTIVE PRODUCTION"
+    },
+    {
+      "pt": "Antigravity Games Studio",
+      "en": "Antigravity Games Studio"
+    },
+    {
+      "pt": "DIRECAO E ENGENHARIA DE SILICIO",
+      "en": "SILO CONSTRUCTION AND ENGINEERING"
+    },
+    {
+      "pt": "Samuel Lucas & Equipe MIPS",
+      "en": "Samuel Lucas & MIPS Team"
+    },
+    {
+      "pt": "ARTE 3D E TEXTURAS TIM",
+      "en": "3D ART AND TEXTURES TIM"
+    },
+    {
+      "pt": "Equipe de Modelagem Retro",
+      "en": "Retro Modeling Team"
+    },
+    {
+      "pt": "TRILHA SONORA E SPU ADPCM",
+      "en": "SONIC TRAIL AND SPU ADPCM"
+    },
+    {
+      "pt": "Compositores de CD-Audio 44.1kHz",
+      "en": "CD-Audio Composers 44.1kHz"
+    },
+    {
+      "pt": "GARANTIA DE QUALIDADE DE SILICIO",
+      "en": "SILO QUALITY GUARANTEE"
+    },
+    {
+      "pt": "Esteira Automatizada de 64 Camadas",
+      "en": "64 Layer Automated Conveyor"
+    },
+    {
+      "pt": "AGRADECIMENTOS ESPECIAIS",
+      "en": "SPECIAL THANKS"
+    },
+    {
+      "pt": "Comunidade PlayStation 1 Homebrew",
+      "en": "PlayStation 1 Homebrew Community"
+    },
+    {
+      "pt": "Emuladores DuckStation e PCSX2",
+      "en": "DuckStation and PCSX2 Emulators"
+    },
+    {
+      "pt": "OBRIGADO POR JOGAR!",
+      "en": "THANK YOU FOR PLAYING!"
+    },
+    {
+      "pt": "(C) 2026 TODOS OS DIREITOS RESERVADOS",
+      "en": "(C) 2026 ALL RIGHTS RESERVED"
+    },
+    {
+      "pt": "Menu Downtempo (drifting & saturated)",
+      "en": "Downtempo Menu (drifting & saturated)"
+    },
+    {
+      "pt": "Remember That Horror Synth",
+      "en": "Remember That Horror Synth"
+    },
+    {
+      "pt": "Dusty Tension Loop 1",
+      "en": "Dusty Tension Loop 1"
+    },
+    {
+      "pt": "Vanity VHS Intro",
+      "en": "Vanity VHS Intro"
+    },
+    {
+      "pt": "Shifting Creatures",
+      "en": "Shifting Creatures"
+    },
+    {
+      "pt": "Nasty Drone Ambience + clock_room",
+      "en": "Nasty Drone Ambience + clock_room"
+    },
+    {
+      "pt": "Decayed Liminal Entities + night_respiration",
+      "en": "Decayed Liminal Entities + night_respiration"
+    },
+    {
+      "pt": "Dead City Ambience + rain-street-01",
+      "en": "Dead City Ambience + rain-street-01"
+    },
+    {
+      "pt": "Shifting Creatures + clock_room",
+      "en": ""
+    },
+    {
+      "pt": "RUMBLE DEX ENGINE",
+      "en": ""
+    }
+  ]
+}

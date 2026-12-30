@@ -1,0 +1,48 @@
+# Compila o SDK binário 2D do PS2 para a Vektor Engine Lite (lib/ee/libvektor_ps2_2d.a).
+# Deve ser invocado com ROOT, PS2DEV e PS2SDK em caminhos curtos (8.3 no Windows).
+.DEFAULT_GOAL := all
+LITE_PS2_2D_MK := $(lastword $(MAKEFILE_LIST))
+
+ROOT ?= ../../..
+ENGINE_2D_SRC := $(ROOT)/engines/ps2/modelo2d/src
+OUT_DIR ?= $(ROOT)/VektorEngineLite/PS2
+BUILD_DIR ?= D:/PSX_TEMP/vektor_lite_ps2_2d_sdk
+EE_LIB_DIR := $(OUT_DIR)/lib/ee
+INC_2D_DIR := $(OUT_DIR)/include/engine_2d
+EE_AR_OUT := $(EE_LIB_DIR)/libvektor_ps2_2d.a
+
+ENGINE_2D_C := main2d tela2d_ps2 nucleo2d nucleo2d_teste script2d arena fps controle texto \
+	cartao video2d tela_video video som_video ogg_leitor
+
+EE_CFLAGS := -Wall -Wextra -Werror -I$(ENGINE_2D_SRC) -fsingle-precision-constant -Wdouble-promotion \
+	-ffunction-sections -fdata-sections -fmacro-prefix-map=$(ENGINE_2D_SRC)/= \
+	-DLUA_USE_PS2 -DPS2_FPS
+EE_INCS := -I$(PS2SDK)/ports/include
+
+OBJS := $(ENGINE_2D_C:%=$(BUILD_DIR)/%.o)
+
+.PHONY: all headers clean
+all: headers $(EE_AR_OUT)
+
+headers:
+	mkdir -p "$(INC_2D_DIR)"
+	cp -f $(ENGINE_2D_SRC)/*.h "$(INC_2D_DIR)/"
+
+$(BUILD_DIR):
+	mkdir -p "$(BUILD_DIR)"
+
+$(BUILD_DIR)/%.o: $(ENGINE_2D_SRC)/%.c | $(BUILD_DIR)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
+
+$(BUILD_DIR)/tela_video.o $(BUILD_DIR)/video.o $(BUILD_DIR)/som_video.o $(BUILD_DIR)/ogg_leitor.o: EE_CFLAGS += -include quadro.h
+
+$(EE_AR_OUT): $(OBJS)
+	mkdir -p "$(EE_LIB_DIR)"
+	rm -f $@
+	$(EE_AR) rcs $@ $^
+
+clean:
+	rm -rf "$(BUILD_DIR)"
+
+include $(PS2SDK)/samples/Makefile.pref
+include $(PS2SDK)/samples/Makefile.eeglobal

@@ -1,0 +1,26 @@
+# Vektor Engine (PS1 & PS2) — llms.txt
+
+> Repositório open-source (GNU GPL v3.0) das engines nativas de PlayStation 1 e PlayStation 2, Studio Desktop em C#/Avalonia (.NET 8), app complementar Android (Kotlin) e pipelines de produção.
+> Site oficial: https://vektorstudios.blogspot.com/
+> Apoio: https://livepix.gg/vektorstudios
+
+## Leitura obrigatória para agentes de IA
+- [AGENTS.md](AGENTS.md): Regras de ouro, limites de hardware PS1/PS2 e proibições de segurança.
+- [AI_CONTEXT.md](AI_CONTEXT.md): Mapa de subsistemas, pontos de entrada, APIs e comandos de build/teste.
+- [ARQUITETURA_DO_PROJETO.md](ARQUITETURA_DO_PROJETO.md): Arquitetura detalhada de pastas e camadas.
+- [GATES.md](GATES.md): Contratos de verificação real (`tools/verify/verify.py`).
+- [deps.manifest.json](deps.manifest.json): Toolchains externas e repositórios open-source de referência.
+
+## Schemas e receitas prontas
+- [schemas/ps2projeto.schema.json](schemas/ps2projeto.schema.json): Schema de projeto PS2 (`ps2projeto.json`).
+- [schemas/controls.schema.json](schemas/controls.schema.json): Schema de controles PS1 (`controls.json`).
+- [schemas/game_flow.schema.json](schemas/game_flow.schema.json): Schema de fluxo PS1 (`game_flow.json`).
+- [schemas/config.schema.json](schemas/config.schema.json): Schema de configuração do ambiente (`config.json`).
+- [prompts/README.md](prompts/README.md): Prompts prontos para criar jogos PS1/PS2, telas do Studio e builds de entrega.
+
+## Exemplos reais de referência
+- [examples/hello_ps1/](examples/hello_ps1/): Esqueleto mínimo PS1.
+- [examples/hello_ps2/](examples/hello_ps2/): Esqueleto mínimo PS2 (Lua 5.4).
+- [examples/demo_ps1/](examples/demo_ps1/): Projeto de referência PS1 3D (código e JSONs).
+- [examples/demo_ps1_2d/](examples/demo_ps1_2d/): Projeto de referência PS1 2D.
+- [examples/demo_ps2/](examples/demo_ps2/): Projeto de referência PS2 3D com scripts Lua e fontes C.

@@ -1,0 +1,110 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_w4a8.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "prompt": "Edit <image1>: rotate the character 90 degrees to show the exact right side profile view (the character faces the right edge of the image, we see his right side), orthographic. Keep exactly the same character: same messy black hair, pale skin, olive green suit jacket open over a black t-shirt, olive green trousers, black shoes, same proportions, same A-pose with arms angled down. Full body, same scale and same vertical position as <image1>: head to feet filling 90% of the image height, feet fully visible, centered. Pure solid black background, no floor, no shadow, no text. Same clean soft 3D-friendly shading and even studio lighting, crisp silhouette, character turnaround sheet.",
+   "negative_prompt": "",
+   "vae": [
+    "3",
+    0
+   ],
+   "resolution": 1024,
+   "images.image_1": [
+    "101",
+    0
+   ]
+  }
+ },
+ "8": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "5",
+    2
+   ],
+   "seed": 7,
+   "steps": 25,
+   "cfg": 1,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1
+  }
+ },
+ "9": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "8",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "10": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "9",
+    0
+   ],
+   "filename_prefix": "psx/fumante_direita"
+  }
+ },
+ "101": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "psx/fumante_frente_00001_.png"
+  }
+ }
+}

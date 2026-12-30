@@ -1,0 +1,778 @@
+{
+  "Id": "estradas",
+  "Title": "Estradas",
+  "License": "CC0 1.0 (dom\u00EDnio p\u00FAblico)",
+  "Author": "Kenney (www.kenney.nl)",
+  "Source": "modelos_e_engines/3d e texturas/3d_e_texturas/kenney_roadTextures_2",
+  "Textures": [
+    {
+      "Name": "rd01",
+      "Label": "roadTexture 01",
+      "Original": "PNG/Default/roadTexture_01.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd02",
+      "Label": "roadTexture 02",
+      "Original": "PNG/Default/roadTexture_02.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd03",
+      "Label": "roadTexture 03",
+      "Original": "PNG/Default/roadTexture_03.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd04",
+      "Label": "roadTexture 04",
+      "Original": "PNG/Default/roadTexture_04.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd05",
+      "Label": "roadTexture 05",
+      "Original": "PNG/Default/roadTexture_05.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd06",
+      "Label": "roadTexture 06",
+      "Original": "PNG/Default/roadTexture_06.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd07",
+      "Label": "roadTexture 07",
+      "Original": "PNG/Default/roadTexture_07.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd08",
+      "Label": "roadTexture 08",
+      "Original": "PNG/Default/roadTexture_08.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd09",
+      "Label": "roadTexture 09",
+      "Original": "PNG/Default/roadTexture_09.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd10",
+      "Label": "roadTexture 10",
+      "Original": "PNG/Default/roadTexture_10.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd11",
+      "Label": "roadTexture 11",
+      "Original": "PNG/Default/roadTexture_11.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd12",
+      "Label": "roadTexture 12",
+      "Original": "PNG/Default/roadTexture_12.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd13",
+      "Label": "roadTexture 13",
+      "Original": "PNG/Default/roadTexture_13.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd14",
+      "Label": "roadTexture 14",
+      "Original": "PNG/Default/roadTexture_14.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd15",
+      "Label": "roadTexture 15",
+      "Original": "PNG/Default/roadTexture_15.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd16",
+      "Label": "roadTexture 16",
+      "Original": "PNG/Default/roadTexture_16.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd17",
+      "Label": "roadTexture 17",
+      "Original": "PNG/Default/roadTexture_17.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd18",
+      "Label": "roadTexture 18",
+      "Original": "PNG/Default/roadTexture_18.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd19",
+      "Label": "roadTexture 19",
+      "Original": "PNG/Default/roadTexture_19.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd20",
+      "Label": "roadTexture 20",
+      "Original": "PNG/Default/roadTexture_20.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd21",
+      "Label": "roadTexture 21",
+      "Original": "PNG/Default/roadTexture_21.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd22",
+      "Label": "roadTexture 22",
+      "Original": "PNG/Default/roadTexture_22.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd23",
+      "Label": "roadTexture 23",
+      "Original": "PNG/Default/roadTexture_23.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd24",
+      "Label": "roadTexture 24",
+      "Original": "PNG/Default/roadTexture_24.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd25",
+      "Label": "roadTexture 25",
+      "Original": "PNG/Default/roadTexture_25.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd26",
+      "Label": "roadTexture 26",
+      "Original": "PNG/Default/roadTexture_26.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd27",
+      "Label": "roadTexture 27",
+      "Original": "PNG/Default/roadTexture_27.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd28",
+      "Label": "roadTexture 28",
+      "Original": "PNG/Default/roadTexture_28.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd29",
+      "Label": "roadTexture 29",
+      "Original": "PNG/Default/roadTexture_29.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd30",
+      "Label": "roadTexture 30",
+      "Original": "PNG/Default/roadTexture_30.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd31",
+      "Label": "roadTexture 31",
+      "Original": "PNG/Default/roadTexture_31.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd32",
+      "Label": "roadTexture 32",
+      "Original": "PNG/Default/roadTexture_32.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd33",
+      "Label": "roadTexture 33",
+      "Original": "PNG/Default/roadTexture_33.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd34",
+      "Label": "roadTexture 34",
+      "Original": "PNG/Default/roadTexture_34.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd35",
+      "Label": "roadTexture 35",
+      "Original": "PNG/Default/roadTexture_35.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd36",
+      "Label": "roadTexture 36",
+      "Original": "PNG/Default/roadTexture_36.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd37",
+      "Label": "roadTexture 37",
+      "Original": "PNG/Default/roadTexture_37.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd38",
+      "Label": "roadTexture 38",
+      "Original": "PNG/Default/roadTexture_38.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd39",
+      "Label": "roadTexture 39",
+      "Original": "PNG/Default/roadTexture_39.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd40",
+      "Label": "roadTexture 40",
+      "Original": "PNG/Default/roadTexture_40.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd41",
+      "Label": "roadTexture 41",
+      "Original": "PNG/Default/roadTexture_41.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd42",
+      "Label": "roadTexture 42",
+      "Original": "PNG/Default/roadTexture_42.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd43",
+      "Label": "roadTexture 43",
+      "Original": "PNG/Default/roadTexture_43.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd44",
+      "Label": "roadTexture 44",
+      "Original": "PNG/Default/roadTexture_44.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd45",
+      "Label": "roadTexture 45",
+      "Original": "PNG/Default/roadTexture_45.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd46",
+      "Label": "roadTexture 46",
+      "Original": "PNG/Default/roadTexture_46.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd47",
+      "Label": "roadTexture 47",
+      "Original": "PNG/Default/roadTexture_47.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd48",
+      "Label": "roadTexture 48",
+      "Original": "PNG/Default/roadTexture_48.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd49",
+      "Label": "roadTexture 49",
+      "Original": "PNG/Default/roadTexture_49.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd50",
+      "Label": "roadTexture 50",
+      "Original": "PNG/Default/roadTexture_50.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd51",
+      "Label": "roadTexture 51",
+      "Original": "PNG/Default/roadTexture_51.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd52",
+      "Label": "roadTexture 52",
+      "Original": "PNG/Default/roadTexture_52.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd53",
+      "Label": "roadTexture 53",
+      "Original": "PNG/Default/roadTexture_53.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd54",
+      "Label": "roadTexture 54",
+      "Original": "PNG/Default/roadTexture_54.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd55",
+      "Label": "roadTexture 55",
+      "Original": "PNG/Default/roadTexture_55.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd56",
+      "Label": "roadTexture 56",
+      "Original": "PNG/Default/roadTexture_56.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd57",
+      "Label": "roadTexture 57",
+      "Original": "PNG/Default/roadTexture_57.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd58",
+      "Label": "roadTexture 58",
+      "Original": "PNG/Default/roadTexture_58.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd59",
+      "Label": "roadTexture 59",
+      "Original": "PNG/Default/roadTexture_59.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd60",
+      "Label": "roadTexture 60",
+      "Original": "PNG/Default/roadTexture_60.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd61",
+      "Label": "roadTexture 61",
+      "Original": "PNG/Default/roadTexture_61.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd62",
+      "Label": "roadTexture 62",
+      "Original": "PNG/Default/roadTexture_62.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd63",
+      "Label": "roadTexture 63",
+      "Original": "PNG/Default/roadTexture_63.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd64",
+      "Label": "roadTexture 64",
+      "Original": "PNG/Default/roadTexture_64.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd65",
+      "Label": "roadTexture 65",
+      "Original": "PNG/Default/roadTexture_65.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd66",
+      "Label": "roadTexture 66",
+      "Original": "PNG/Default/roadTexture_66.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd67",
+      "Label": "roadTexture 67",
+      "Original": "PNG/Default/roadTexture_67.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd68",
+      "Label": "roadTexture 68",
+      "Original": "PNG/Default/roadTexture_68.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd69",
+      "Label": "roadTexture 69",
+      "Original": "PNG/Default/roadTexture_69.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd70",
+      "Label": "roadTexture 70",
+      "Original": "PNG/Default/roadTexture_70.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd71",
+      "Label": "roadTexture 71",
+      "Original": "PNG/Default/roadTexture_71.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd72",
+      "Label": "roadTexture 72",
+      "Original": "PNG/Default/roadTexture_72.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd73",
+      "Label": "roadTexture 73",
+      "Original": "PNG/Default/roadTexture_73.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd74",
+      "Label": "roadTexture 74",
+      "Original": "PNG/Default/roadTexture_74.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd75",
+      "Label": "roadTexture 75",
+      "Original": "PNG/Default/roadTexture_75.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd76",
+      "Label": "roadTexture 76",
+      "Original": "PNG/Default/roadTexture_76.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd77",
+      "Label": "roadTexture 77",
+      "Original": "PNG/Default/roadTexture_77.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd78",
+      "Label": "roadTexture 78",
+      "Original": "PNG/Default/roadTexture_78.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd79",
+      "Label": "roadTexture 79",
+      "Original": "PNG/Default/roadTexture_79.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd80",
+      "Label": "roadTexture 80",
+      "Original": "PNG/Default/roadTexture_80.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd81",
+      "Label": "roadTexture 81",
+      "Original": "PNG/Default/roadTexture_81.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd82",
+      "Label": "roadTexture 82",
+      "Original": "PNG/Default/roadTexture_82.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd83",
+      "Label": "roadTexture 83",
+      "Original": "PNG/Default/roadTexture_83.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd84",
+      "Label": "roadTexture 84",
+      "Original": "PNG/Default/roadTexture_84.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd85",
+      "Label": "roadTexture 85",
+      "Original": "PNG/Default/roadTexture_85.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd86",
+      "Label": "roadTexture 86",
+      "Original": "PNG/Default/roadTexture_86.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd87",
+      "Label": "roadTexture 87",
+      "Original": "PNG/Default/roadTexture_87.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd88",
+      "Label": "roadTexture 88",
+      "Original": "PNG/Default/roadTexture_88.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd89",
+      "Label": "roadTexture 89",
+      "Original": "PNG/Default/roadTexture_89.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd90",
+      "Label": "roadTexture 90",
+      "Original": "PNG/Default/roadTexture_90.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd91",
+      "Label": "roadTexture 91",
+      "Original": "PNG/Default/roadTexture_91.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd92",
+      "Label": "roadTexture 92",
+      "Original": "PNG/Default/roadTexture_92.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd93",
+      "Label": "roadTexture 93",
+      "Original": "PNG/Default/roadTexture_93.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd94",
+      "Label": "roadTexture 94",
+      "Original": "PNG/Default/roadTexture_94.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd95",
+      "Label": "roadTexture 95",
+      "Original": "PNG/Default/roadTexture_95.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "rd96",
+      "Label": "roadTexture 96",
+      "Original": "PNG/Default/roadTexture_96.png",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    }
+  ],
+  "VramBytes": 199680
+}

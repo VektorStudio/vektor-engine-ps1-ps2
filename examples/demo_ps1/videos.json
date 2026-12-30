@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "videos": [
+    {
+      "id": "ABERTURA",
+      "name": "Abertura da Vektor Engine",
+      "source": "gerado:cartela",
+      "width": 320,
+      "height": 240,
+      "fps": 15,
+      "audioRate": 37800,
+      "stereo": true,
+      "skippable": true
+    },
+    {
+      "id": "EDICAO",
+      "name": "Nova edi\u00E7\u00E3o",
+      "source": "edicao:EDICAO",
+      "width": 320,
+      "height": 240,
+      "fps": 15,
+      "audioRate": 37800,
+      "stereo": true,
+      "skippable": true
+    }
+  ]
+}

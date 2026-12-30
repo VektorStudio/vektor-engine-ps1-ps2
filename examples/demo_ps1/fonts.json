@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "fonts": [
+    {
+      "id": "PIXEL",
+      "name": "Press Start 2P (pixel)",
+      "source": "pacote:pressstart2p/PressStart2P-Regular.ttf",
+      "size": 8,
+      "bold": false,
+      "smooth": false,
+      "outline": 1,
+      "outlineColor": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "TERROR",
+      "name": "Creepster (t\u00EDtulo)",
+      "source": "pacote:creepster/Creepster-Regular.ttf",
+      "size": 28,
+      "bold": false,
+      "smooth": true,
+      "outline": 1,
+      "outlineColor": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "TERMINAL",
+      "name": "VT323 (legendas)",
+      "source": "pacote:vt323/VT323-Regular.ttf",
+      "size": 16,
+      "bold": false,
+      "smooth": false,
+      "outline": 1,
+      "outlineColor": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "styles": [
+    {
+      "id": "DICA",
+      "name": "Dica (bot\u00E3o)",
+      "font": "PIXEL",
+      "color": [
+        255,
+        236,
+        190
+      ],
+      "gradient": false,
+      "color2": [
+        255,
+        255,
+        255
+      ],
+      "shadow": false,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Centro",
+      "letterSpacing": -1,
+      "lineSpacing": 0,
+      "scale": 1,
+      "effect": "Nenhum",
+      "speed": 0
+    },
+    {
+      "id": "MENSAGEM",
+      "name": "Mensagem (caixa)",
+      "font": "PIXEL",
+      "color": [
+        240,
+        236,
+        210
+      ],
+      "gradient": false,
+      "color2": [
+        240,
+        236,
+        210
+      ],
+      "shadow": false,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Esquerda",
+      "letterSpacing": -1,
+      "lineSpacing": 4,
+      "scale": 1,
+      "effect": "MaquinaDeEscrever",
+      "speed": 40
+    },
+    {
+      "id": "TITULO",
+      "name": "T\u00EDtulo (terror)",
+      "font": "TERROR",
+      "color": [
+        255,
+        90,
+        70
+      ],
+      "gradient": true,
+      "color2": [
+        110,
+        0,
+        0
+      ],
+      "shadow": true,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Centro",
+      "letterSpacing": 1,
+      "lineSpacing": 0,
+      "scale": 1,
+      "effect": "Aparecer",
+      "speed": 1200
+    },
+    {
+      "id": "START",
+      "name": "Aperte START",
+      "font": "PIXEL",
+      "color": [
+        255,
+        220,
+        120
+      ],
+      "gradient": false,
+      "color2": [
+        255,
+        220,
+        120
+      ],
+      "shadow": false,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Centro",
+      "letterSpacing": 0,
+      "lineSpacing": 0,
+      "scale": 1,
+      "effect": "Piscar",
+      "speed": 500
+    },
+    {
+      "id": "RODAPE",
+      "name": "Rodap\u00E9",
+      "font": "PIXEL",
+      "color": [
+        150,
+        150,
+        160
+      ],
+      "gradient": false,
+      "color2": [
+        150,
+        150,
+        160
+      ],
+      "shadow": false,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Centro",
+      "letterSpacing": -1,
+      "lineSpacing": 2,
+      "scale": 1,
+      "effect": "Nenhum",
+      "speed": 0
+    },
+    {
+      "id": "LEGENDA",
+      "name": "Legenda das cenas",
+      "font": "TERMINAL",
+      "color": [
+        255,
+        255,
+        255
+      ],
+      "gradient": false,
+      "color2": [
+        255,
+        255,
+        255
+      ],
+      "shadow": true,
+      "shadowColor": [
+        0,
+        0,
+        0
+      ],
+      "align": "Esquerda",
+      "letterSpacing": 0,
+      "lineSpacing": -2,
+      "scale": 1,
+      "effect": "MaquinaDeEscrever",
+      "speed": 30
+    },
+    {
+      "id": "FINAL",
+      "name": "Tela do final",
+      "font": "TERMINAL",
+      "color": [
+        230,
+        210,
+        150
+      ],
+      "gradient": false,
+      "color2": [
+        230,
+        210,
+        150
+      ],
+      "shadow": true,
+      "shadowColor": [
+        40,
+        20,
+        0
+      ],
+      "align": "Centro",
+      "letterSpacing": 0,
+      "lineSpacing": 0,
+      "scale": 1,
+      "effect": "Aparecer",
+      "speed": 1500
+    }
+  ],
+  "uses": {
+    "Titulo": "TITULO",
+    "AperteStart": "START",
+    "Rodape": "RODAPE",
+    "Mensagem": "MENSAGEM",
+    "Dica": "DICA",
+    "Legenda": "LEGENDA",
+    "Final": "FINAL",
+    "Abertura": "RODAPE"
+  }
+}

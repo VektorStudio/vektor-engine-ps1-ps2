@@ -1,0 +1,21 @@
+2|1|Air Glow-Theme of CD, emphasis on
+3|2|1KHz Sine Wave, 0 dB, L & R, emphasis off
+4|3|20Hz Sine Wave, 0 dB, L & R, emphasis off
+5|4|100Hz Sine Wave, 0 dB, L & R, emphasis off
+6|5|10KHz Sine Wave, 0 dB, L & R, emphasis off
+7|6|20KHz Sine Wave, 0 dB, L & R, emphasis off
+8|7|Infinity dB, L & R, emphasis off
+9|8|1KHz Sine Wave, 0 dB, L, emphasis off
+10|9|10KHz Sine Wave, 0 dB, L, emphasis off
+11|10|1KHz Sine Wave, 0 dB, R, emphasis off
+12|11|10KHz Sine Wave, 0 dB, R, emphasis off
+13|12|5KHz Sine Wave, -4.53 dB, L & R, emphasis on
+14|13|16KHz Sine Wave, -9.04 dB, L & R, emphasis on
+15|14|100Hz Sine Wave, -20 dB, L & R, emphasis off
+16|15|1KHz Sine Wave, -20 dB, L & R, emphasis off
+17|16|10KHz Sine Wave, -20 dB, L & R, emphasis off
+18|17|1KHz Sine Wave, -60 dB, L & R, emphasis off
+19|18|Paganini- Cantabile, Op. 17, emphasis on
+20|20|Chopin- Nocturne No.2 in E-flat minor, Op.9-2, emphasis off
+21|21|SL Sound, emphasis off
+22|22|[Vitimae Paschali] Cantus Gregorianus, emphasis off

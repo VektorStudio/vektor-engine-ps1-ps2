@@ -1,0 +1,147 @@
+{
+  "_leia": "Os parâmetros do porte do HL2 que mudam ao longo do desenvolvimento (docs/ps2/HL2_PROMPT_MESTRE.md, seção 4). Cada mudança entra no mesmo commit com o percurso que a justificou. Número sem medida fica com medido=false.",
+  "fps_alvo": 30,
+  "percurso": { "media_minima_fps": 28, "quadro_maximo_ms": 50 },
+  "escopo_do_teste": { "mapa": "d1_trainstation_01", "areas": [14, 10], "_leia": "Decisão do usuário (20/11): só o vagão e o pátio, para ver se o porte é possível." },
+  "entrega": { "elf": true, "emulador": true, "console_opl": true, "_leia": "Os testes em .elf rodam no emulador e no PS2 do usuário pelo pendrive (OPL)." },
+  "tela": {
+    "modo": "480p", "largura": "16:9", "filtro_textura": "bilinear",
+    "cor_bits": 32, "z_bits": 32, "vram_livre_bytes": 753664,
+    "_leia": "480p em 16:9, o filtro bilinear e a tela de 32 bits, lisa (usuário, 20/11). Sobram ~0,75 MB para as texturas (VRAMTEST, medido); se faltar com os NPCs, testar o Z de 16 (opção C da seção 12 da pesquisa)."
+  },
+  "neblina": {
+    "fonte": "a do próprio mapa (worldspawn e env_fog_controller)",
+    "original_worldspawn": { "cor": [220, 221, 196], "inicio_pol": 2048, "fim_pol": 7900 },
+    "original_controle": { "cor": [214, 196, 135], "inicio_pol": 1000, "fim_pol": 7500, "ligada": false },
+    "fim_m": null,
+    "_leia": "A neblina não é artificial: o mapa já tem (52 a 200 m, bege; o controle alaranjado, desligado no início). O fim do porte pode chegar mais perto para cortar o que fica longe; o número sai do percurso (medido=false)."
+  },
+  "longe_inalcancavel": { "textura_lado_px": 32, "bits": 4, "_leia": "Prédios e morros fora do alcance do mapa fechado: textura mínima e malha simples, atrás da neblina (o jeito do GTA). O GS não tem 2 bits." },
+  "controle": { "andar": "analogico_esquerdo", "mirar": "analogico_direito", "atirar": "gatilhos", "mira_assistida": true },
+  "npcs": {
+    "no_mapa_original": { "npc_citizen": 14, "npc_metropolice": 10, "npc_cscanner": 3, "npc_combine_camera": 3 },
+    "maximo_visiveis": null,
+    "ondas": {"maximo_inicial": 4, "tentar_mais": true, "reduzido_so_com": ["falas", "andar", "mover", "mirar", "atirar", "esconder", "jogar_coisas"], "_leia": "Decisão do usuário (21/11) para a fuga pelos telhados: os inimigos do Xbox em ondas, só alguns vivos por vez. A engine mede se cabem mais de 4 com cada inimigo extra reduzido ao essencial; se não couber, fica em 4. Os inimigos não são cortados do encontro, só espaçados."},
+    "remover_para_manter_fps": true,
+    "_leia": "Regra do usuário (20/11): tirar NPCs até o percurso fechar os 30 fps. O máximo sai da medida (medido=false)."
+  },
+  "esteira": {
+    "orcamento_triangulos": 9000, "memoria_kb": 3584, "objetos_max": 512, "max_pecas": 6, "_max_pecas": "De 4 para 6 em 22/11: o pátio da 01 (a área 10) tem 49 mil triângulos no nível mais simples e com 4 faixas saíam 19.657 de props (os trens, os carrinhos); com 6 cabe quase tudo.", "beirada_m": 4.0, "celula_m": 0,
+    "niveis": [
+      {"nome": "normal"},
+      {"nome": "lod1", "lod": "primeiro_menor"},
+      {"nome": "lodmin", "lod": "menor", "erro_luz": 48},
+      {"nome": "minimo", "lod": "menor", "erro_luz": 64}
+    ],
+    "excluir_areas": {"d1_trainstation_01": [14]},
+    "_leia": "tools/hl2/esteira.py (22/11, o beta do usuário pela sessão da engine): 9.000 triângulos por sala (a engine aceita 30.000 vértices), ~3,5 MB de memória por sala (estimativa), 512 objetos somados em todas as salas (o modelosMax). A redução: (a) faixas, até max_pecas, com a beirada da vizinha; (b) os níveis: o LOD menor dos props (do próprio .xbox.vtx) e a luz com 48 e 64 tons; (c) o que passa fica de fora, anotado. A área 14 da 01 é a cópia do vagão do script_intro (fora do porte desde 21/11)."
+  },
+  "armas": {
+    "juntar_ossos": [], "poses_por_segundo": 30, "fov_graus": 54,
+    "_leia": "HL15 (21/11): as armas da primeira pessoa (tools/hl2/armas.py). Nenhum osso juntado (o v_crowbar do Xbox tem 3 ossos com vértice e o v_pistol 18, dentro dos 32 da VU1; as mãos vêm dentro de cada arma; o v_hands, 36 ossos, não aparece no jogo e fica fora) e 30 poses por segundo, porque a arma fica sempre na tela e custa pouco. O campo de visão da arma é o do Source (viewmodel_fov 54 em 4:3; no 16:9 a altura fica e a horizontal vira 68,4°, armas.fov_16_9), separado dos 70° do mundo; com 54° na horizontal o 16:9 cortava a mão da pistola (medido=false: conferir na foto do xemu)."
+  },
+  "figurantes": {
+    "juntar_a_mais": ["Toe", "Spine1", "Spine4", "Clavicle", "Neck", "forward", "Anim_Attachment"],
+    "poses_por_segundo": 10,
+    "_leia": "Decisão do usuário (21/11): os cidadãos parados ou sentados viram figurantes leves (tools/hl2/figurantes.py): o laço do próprio scripted_sequence, sem IA, com o esqueleto de 16 ossos (os 23 do cidadão sem o dedão do pé, a coluna do meio, as clavículas, o pescoço e os ossos de anexo, que não levam vértice) e 10 poses por segundo. Quem fala ou anda numa cena ou num scripted_sequence fica inteiro. Os olhos seguem o jogador nos dois (tools/hl2/olhos.py)."
+  },
+  "animacao_npc": {
+    "boca": "parada", "expressoes": false, "ossos_max": 32, "ossos_por_vertice": 2, "poses_por_segundo": 15,
+    "juntar_ossos": ["Finger", "Bicep", "Elbow", "Ulna", "Wrist", "Shoulder", "Trapezius", "Latt", "Pectoral", "index2", "index3"], "_juntar_vortigaunt": "21/11, HL14: o vortigaunt chama os dedos de index1, index2 e index3 (não Finger), e ficava em 33 ossos. As pontas (index2 e index3) vão para a base do dedo (index1): 33 para 29, dentro dos 32 da VU1, e os dois dedos grandes ainda dobram na base. Conferido que nenhum outro personagem do capítulo 1 muda (o policial, o Combine, a Alyx, o Barney, o Kleiner, o Breen, o Eli, a Mossman, o G-Man, os cidadãos e o monge seguem com 22 a 24). O cachorro (dog, 50 ossos) não está no capítulo 1.", "_juntar_auxiliares": "21/11, HL14: os ossos auxiliares do Source (o bíceps, o cotovelo, a ulna, o punho, o ombro, o trapézio, a dorsal e o peitoral, que só suavizam a dobra da pele) vão para o osso principal. Medido: o Kleiner de 65 para 23, a Alyx de 69 para 23, o Breen de 65 para 23, o Mossman de 69 para 23, o G-Man de 67 para 23, a cidadã female_01 de 57 para 23, o Barney de 53 para 23, o Eli de 52 para 22; todos dentro dos 32 da VU1. O vortigaunt fica em 29 (ver _juntar_vortigaunt).","_juntar_ossos": "Os dedos vão para o osso da mão (tools/hl2/mdl.py juntar_ossos). Medido em 21/11: o policial usa 41 ossos e fica com 23, o soldado Combine 42 e fica com 24, o cidadão male_07 41 e fica com 23 (o limite da VU1 é 32). O terceiro peso de um vértice (68 vértices no policial, 146 no Combine, 180 no cidadão) vai para os dois maiores.",
+    "_leia": "Animação reduzida e natural, sem expressões nem boca (usuário, 20/11). 32 ossos e 2 por vértice são o limite do skin da VU1 da engine; as 15 poses por segundo são ponto de partida, não medidas."
+  },
+  "reducao_ate_caber": {
+    "ordem": [
+      "o NPC fora da tela sem animação e com a lógica pelas faixas de distância (REGRAS_DO_PS2, seção 7)",
+      "o LOD do modelo mais cedo (lod_padrao.distancias_m menor)",
+      "menos poses por segundo (15, 12, 10)",
+      "menos ossos (32 para 20 e 16, juntando dedos, rosto e acessórios)",
+      "menos NPCs visíveis ao mesmo tempo (npcs.maximo_visiveis)"
+    ],
+    "_leia": "Regra do usuário (20/11): o que interferir nos 30 fps é reduzido nesta ordem até o percurso passar (28 fps de média, nenhum quadro acima de 50 ms), e cada redução entra aqui com o número medido no mesmo commit."
+  },
+  "carregamento": { "tela_de_loading": true, "zonas_extras_se_preciso": true, "_leia": "Tela de carregamento como no Xbox; zonas a mais só se a memória pedir." },
+  "audio": {
+    "efeitos_e_vozes_hz": 22050, "musica_hz": 44100, "musica_pelo_disco": true, "curtos_ou_graves_hz": [11025, 16000],
+    "_leia": "Escolha do usuário (20/11). Efeitos e vozes na SPU2 (2 MB); a música em fluxo do disco."
+  },
+  "legendas": { "vozes": "originais em inglês", "legenda": "pt-BR" },
+  "save": { "memory_card": true, "menu": true, "_leia": "Save pequeno: o estado do jogo em poucos KB e um ícone simples; a medida sai do teste." },
+  "lod_padrao": {
+    "distancias_m": [4.0],
+    "_leia": "Regra de partida do porte: LOD 0 até 4 m, o LOD seguinte depois disso. As distâncias do próprio modelo (abaixo, em unidades do Source) ficam como referência."
+  },
+  "modelos": {
+    "police": {
+      "medido": true,
+      "fonte": "tools/hl2/mdl.py em 20/11/2026 (police.xbox.vtx + police.vvd)",
+      "triangulos_por_lod": [3232, 3232, 2536, 1652, 948, 284, 662],
+      "distancia_troca_source": [0, 12, 18, 42, 55, 80, -1],
+      "_leia": "LOD 6 com distância -1 é o LOD de sombra do Source. O acessório (parte 1, modelo 1) tem 398 triângulos e fica fora do objeto padrão. O LOD 1 é igual ao 0 (mesma malha no arquivo)."
+    },
+    "props_c17/bench01a": {
+      "medido": true,
+      "fonte": "tools/hl2/mdl.py em 20/11/2026",
+      "triangulos_por_lod": [332, 332, 332, 230, 152],
+      "distancia_troca_source": [0, 30, 40, 50, 90]
+    }
+  },
+  "cenas": {
+    "estacao_inteira": {
+      "mapa": "d1_trainstation_01", "areas": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      "_leia": "A d1_trainstation_01 inteira, sem a sala isolada do script_intro (a área 14): o pátio com o trem do jogador (10), o saguão (3), a alfândega (5, 12, 13), a sala da praça (2) e as salas pequenas. Montada no loop da noite de 21/11."
+    },
+    "trem_2_na_estacao": {
+      "mapa": "d1_trainstation_01", "areas": [10],
+      "_leia": "O vagão de verdade: o intro_train_2 (a casca *123 com 326 faces e os filhos presos nele: os bancos, os bagageiros, as luminárias, a porta, os cidadãos) já está no pátio (área 10), parado no lugar do editor (-5360, -1856, -31). O caminho inteiro do trem (118 m, tools/hl2/trajeto.py) fica na área 10. A sala isolada da área 14 é a cópia que o Xbox usa só no script_intro e sai do porte (substitui a cena vagao_na_estacao de 21/11, que levava a área 14 para o lugar do trem 3)."
+    }
+  },
+  "qualidade_secundaria": {
+    "_leia": "A regra 12 do HL2_PROMPT_MESTRE.md (usuário, 21/11): a qualidade sai das coisas secundárias, nunca da física. Cada número muda com a medida no mesmo commit.",
+    "props_secundarios": {"lod_inicial": "primeiro_menor", "lod_longe": "menor", "lod0_so_para": ["o vagão do jogador (filhos do intro_train_2)", "as armas", "os NPCs"],
+      "medido_patio": {"lod0": 65922, "primeiro_menor": 53909, "menor": 43725},
+      "medido_mapas_21_11": {"_leia": "Triângulos dos props por mapa inteiro: o LOD 0, o menor LOD do arquivo e o menor sem os props com menos de 0,5 m; e a pior área (a que o jogador vê de uma vez, antes do recorte pela câmera). O que pesa: os cabos do teto (cable_1152connection001b, 1.400 no LOD 0, 420 no menor), os trens parados (train003 x14 na 06; train001 1.888), as treliças e os postes de luz; todos têm LODs no próprio .xbox.vtx.",
+        "d1_trainstation_01": [138887, 102823, 94029, "área 10: 41.259"], "d1_trainstation_02": [85537, 72912, 69185, "área 3: 28.451"],
+        "d1_trainstation_03": [61126, 46316, 42746, "área 5: 8.751"], "d1_trainstation_04": [91384, 53858, 51211, "área 2: 20.369"],
+        "d1_trainstation_05": [90068, 72274, 68259, "área 10: 17.750"], "d1_trainstation_06": [91293, 57667, 55837, "área 2: 51.836"]},
+      "pequenos_m": 0.5, "pequenos_somem_a_m": 12, "_pequenos": "Os props com menos de 0,5 m (latas, garrafas, papéis) somem depois de 12 m e nunca têm física cortada (a regra 12: a física fica inteira; só o desenho longe sai)."},
+    "sombras": {"props_e_cenario": "nenhuma em tempo real (só a assada)", "npcs": "achatada (sombra.c)"},
+    "reflexos": {"cubemap": false, "relevo": false, "detalhe": false, "especular": false, "agua_reflexo": false},
+    "agua": {"fisica": false},
+    "fisica": {"inteira": true, "_leia": "Nada é tirado da física (os props físicos, a arma de gravidade), só a da água."},
+    "luz_erro_patio_tons": 24,
+    "particulas_fator": 0.5,
+    "distorcao_de_tela": false,
+    "decalques_longe": false
+  },
+  "ceu": {
+    "lado_px": 64, "cores": 256, "meio_lado_pol": 12000,
+    "_leia": "O céu do mapa (tools/hl2/ceu.py, HE8). Medido no sky_day01_01rt contra o original de 256 px (erro médio em RGB): 128 px e 256 cores 2,1; 64 px e 256 cores 2,8; 128 px e 16 cores 3,8; 64 px e 16 cores 4,6. Fica 64 px e 256 cores: ~30 KB de VRAM nas 6 faces, o céu fica longe e o filtro bilinear esconde o tamanho."
+  },
+  "luz": {
+    "modo": "vertice", "erro_maximo_tons": 32, "teto_triangulos_por_area": null, "soldar": true,
+    "_soldar": "21/11, a pergunta do usuário sobre as emendas nas paredes: a cor sem a linha da junção em T dentro da face (luz.cor_continua), a média dos vértices no mesmo ponto de faces vizinhas e o vértice no meio da aresta de outra face tomando a cor da aresta (luz.soldar), e o quadrilátero cortado pela diagonal de cores parecidas (luz.melhor_diagonal, sem as cunhas). Com isso o limite subiu de 24 para 32 sem as linhas nem as cunhas (05_CONFERENCIA/hl4/mapa04_emendas.png); o 48 também sai limpo mas perde a mancha de luz das paredes.",
+    "_erro_maximo_tons": "De 16 para 24 em 21/11 (regra 12, a pergunta do usuário sobre o mapa 04): o mapa 04 tem 12.142 triângulos de geometria e a luz cortada levava a 55.707 com 16, 41.700 com 24, 33.404 com 32 e 23.738 com 48. Com 32 aparecem cunhas de luz nas paredes; com 24 fica quase igual ao 16 (05_CONFERENCIA/hl4/mapa04_luz_16_24_32.png). Os outros mapas com 24: o 02 de 34.876 para 27.647.",
+    "ganho_rgb": [0.839, 1.048, 1.174], "_ganho_rgb": "O ajuste de cor medido na foto do vagão no Xbox (usuário, 21/11): em 4 regiões (as paredes, o teto, o fundo) o vermelho fica em ~0,80 do verde e o azul em ~1,12; o ganho mantém a luminância (0,299 R + 0,587 G + 0,114 B = 1). Vai na cor do vértice: no GS não custa nada.",
+    "props": {"modo": "cubo_da_folha", "escala": 1480, "z_trocado": true, "_leia": "A luz dos props pelo cubo de luz da folha da origem (HE6, tools/hl2/luz.py pelo_cubo). A escala (luz linear para byte do GS) foi medida no vagão contra o lightmap: 1.504 no chão e 1.465 nas paredes. No Xbox as faces z do cubo saem trocadas (a -z é a do chão)."},
+    "brilho": "byte_direto", "_brilho": "A cor do vértice é o byte da página sem curva (128 = a textura como está). Conferido em 20/11 contra a foto do vagão no Xbox mandada pelo usuário: a média de brilho dá 41 no porte e 46 no Xbox; com a curva de gama 2,2 daria 79, claro demais.",
+    "_leia": "A luz do lightmap assada nos vértices (tools/hl2/luz.py), com a face cortada só onde a luz muda mais que o erro (de 0 a 255). Medido em 20/11 com 16: o vagão de 1.184 para 1.448 triângulos, o pátio de 4.383 para 11.401. O lightmap fino em duas passadas fica para depois da retomada, só nas superfícies escolhidas."
+  },
+  "reflexo": {
+    "assar": false,
+    "_leia": "O reflexo do cubemap ($envmap) assado na textura (tools/hl2/reflexo.py): textura + cubemap x máscara x $envmaptint / luz média do material. Pedido pelo usuário em 21/11 e medido no vagão: os cubemaps são cinza (de 79 a 129 por canal), e o vagão foi a 62,7 de brilho médio, contra 45,8 no Xbox e 41,4 sem o reflexo, mais claro e desbotado, sem o verde-azulado. Fica desligado; o tom do Xbox não vem do reflexo."
+  },
+  "texturas": {
+    "cenario_bits": 4,
+    "cenario_lado_px": 128,
+    "personagem_bits": 8,
+    "excecoes_8_bits": {
+      "erro_maximo_4_bits": 10,
+      "materiais": ["brick/brickwall034b", "brick/brickwall034d"], "_overlays": "21/11, os overlays dos mapas 01 a 06 medidos (o erro médio em 4 bits, só nos pixels visíveis): os cartazes, as contas, as pichações e as placas de perigo passam de 10 (de 11,3 a 53,4), o lixo (de 16,1 a 25,0), os tapetes (11,6 e 15,1) e a mancha decalstain001a (12,9) também. Todos ficam em 4 bits por decisão do usuário (21/11: 'Deixe em 4bits, o cenario do jogo é quase cenario apocaliptico'): o granulado combina com o cartaz velho e rasgado. A comparação está em 05_CONFERENCIA/hl4/cartazes_03.png.",
+      "_leia": "Vai em 8 bits a textura cuja perda em 4 bits (o erro médio em RGB contra a de 128 px com todas as cores) passe do limite, e as placas, os textos e os rostos. O limite ainda não foi medido com a paleta da engine (Ps2Paleta, CIELAB): medido=false."
+    },
+    "longe": { "lado_px": [64, 32], "bits": 4, "_leia": "O que fica longe e o jogador não alcança: 64 ou 32 px em 4 bits. O GS não tem 2 bits; 4 cores ocupam o mesmo que 16." },
+    "medido": false,
+    "_leia": "Escolha do usuário em 20/11/2026 pela folha de 8, 4 e 2 bits: 4 bits com exceções. Medidas da folha (redutor do PIL, não o da engine): vagão 91,5 KB em 4 bits contra 190 KB em 8; pátio 590 KB contra 1.223 KB."
+  }
+}

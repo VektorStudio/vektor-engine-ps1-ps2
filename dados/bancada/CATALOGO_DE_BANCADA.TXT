@@ -1,0 +1,791 @@
+CATÁLOGO DE BANCADA (PS1/PSone e PS2) - gerado de dados/bancada/componentes.json
+A bancada não afirma defeito: aponta onde MEDIR. Confiança: 'manual de serviço' (com a página), 'comunidade'
+(fonte pública) ou 'a confirmar' (sem fonte; confira na bancada antes de confiar).
+
+== PlayStation (modelo grande) PU-18, PU-22 e PU-23 (ps1_fat_pu18_pu22) ==
+Modelos: SCPH-5500, SCPH-5501, SCPH-5502, SCPH-5503, SCPH-7500, SCPH-7501, SCPH-7502, SCPH-7503, SCPH-9000, SCPH-9001, SCPH-9002, SCPH-9003
+Placas: PU-18, PU-22, PU-23
+Fonte: Manual SCPH-5500 pPDF 3 (PU-18); manual SCPH-7500 pPDF 1 e 4 (PU-22); manual SCPH-9000 3ª ed. pPDF 1, 2, 4 e 19 (PU-23). PU-7, PU-8 e PU-20 não estão nos manuais do projeto (confiança: manual de serviço)
+
+  PS601 [link_protetor] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    marcação CCP2E20; código 1-576-123-21; 0,80 A; malha MOT +8V
+    Alimenta: Da entrada de +8 V para o MOT +8V (motores do leitor), por L601. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 3), Carrinho do leitor lento ou travado (peso 2)
+    - Meça a continuidade do PS601 com o console desligado.
+    - Se abrir, meça o MOT +8V contra o terra antes de trocar (driver ou motor em curto queima o novo).
+    Atenção: A tabela colada ligava o PS601 à vibração; nos esquemas a vibração parece vir do EXT +8V (PS602).
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23): LP pPDF 22, esq. pPDF 12; Manual SCPH-7500 (PU-22) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18) pPDF 39, página escaneada
+
+  PS602 [link_protetor] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    marcação CCP2E20; código 1-576-123-21; 0,80 A; malha EXT +8V
+    Alimenta: EXT +8V; o +8 V do conector frontal (motores do controle) parece sair dele (PU-22 pPDF 21, leitura provável). (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 3)
+    - Meça a continuidade do PS602.
+    - Meça os 8 V no pino de alimentação dos motores da porta de controle com o console ligado.
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23): LP pPDF 22, esq. pPDF 12; Manual SCPH-7500 (PU-22) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18) pPDF 39, página escaneada
+
+  PS603 [link_protetor] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    marcação CCP2E20; código 1-576-123-21; 0,80 A; malha entrada do regulador de 5 V
+    Alimenta: Entrada do IC601 TA78M05F (regulador de 5 V). Não alimenta o driver óptico. (ligação: a confirmar)
+    Sintomas: Não liga (peso 1), Leitor sem energia (peso 1)
+    - Meça a continuidade do PS603.
+    - Meça os 5 V na saída do IC601 com o console ligado.
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23): LP pPDF 22, esq. pPDF 12; Manual SCPH-7500 (PU-22) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18) pPDF 39, página escaneada
+
+  PS604 [link_protetor] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    marcação CCP2E50 (PU-18); 2,00 A; malha DIG +3.3V
+    Alimenta: Da entrada de +3,3 V para o DIG +3.3V (a alimentação principal da lógica). (ligação: a confirmar)
+    Sintomas: Não liga (peso 3), Erro de cálculo (CPU/GTE/VU/FPU) (peso 1), RAM com erro (peso 1)
+    - Meça a continuidade do PS604 com o console desligado.
+    - Se abrir, meça o DIG +3.3V contra o terra antes de trocar.
+    - Meça os 3,3 V com o console ligado.
+    Atenção: O próprio manual do PU-23 diverge: 2 A no esquema e 2,3 A na lista de peças.
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23): LP pPDF 22, esq. pPDF 12 (2 A no esquema, 2,3 A na LP, código 1-576-384-21); Manual SCPH-7500 (PU-22) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18) pPDF 39, página escaneada
+
+  PS605 [link_protetor] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    marcação CCP2F10 (PU-18); código 1-576-259-21; 0,60 A; malha CTR 3.3V
+    Alimenta: CTR 3.3V: a alimentação das portas de controle e do cartão. (ligação: a confirmar)
+    Sintomas: Controle sem resposta (peso 3)
+    - Meça a continuidade do PS605.
+    - Meça os 3,3 V na porta de controle com o console ligado.
+    Atenção: A tabela colada trocava as funções do PS604 e do PS605.
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23): LP pPDF 22, esq. pPDF 12; Manual SCPH-7500 (PU-22) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18) pPDF 39, página escaneada
+
+  IC704 [ci_driver] placas: PU-18 - confiança: manual de serviço
+    marcação BA6392FP-E2
+    Alimenta: Driver do leitor (foco, tracking, carrinho, spindle). (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça a alimentação do IC704 (MOT +8V) com o console ligado.
+    - Meça as bobinas e o motor do spindle antes de trocar o CI.
+    Atenção: No PU-18 o IC702 é outro chip (NJM2904M).
+    Fonte: Manual SCPH-5500 (PU-18) pPDF 68, 69 e 87, página escaneada
+
+  IC722 [ci_driver] placas: PU-22, PU-23 - confiança: manual de serviço
+    marcação BA5977FP-E2
+    Alimenta: Driver do leitor, alimentado pelo MOT +8V. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça o MOT +8V no IC722 com o console ligado.
+    - Meça as bobinas e o motor do spindle antes de trocar o CI.
+    Fonte: Manual SCPH-9000 3ª ed. (PU-23) pPDF 21; manual SCPH-7500 (PU-22) pPDF 19, página escaneada
+
+  Unidade óptica KSM-440ADM (PU-18) / KSM-440AEM (PU-22, PU-23) [unidade_optica] placas: PU-18, PU-22, PU-23 - confiança: manual de serviço
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2)
+    - Meça as leituras antes e depois de limpar a lente (o próprio teste da bancada).
+    - Meça o sinal de RF no ponto de teste do manual: 0,95 a 1,35 Vp-p (SCPH-5500) ou 0,90 a 1,35 Vp-p (SCPH-7500/9000).
+    Atenção: 'KSM-440ACM' e 'BIAS 1,72 V' (da tabela colada) não aparecem nos manuais.
+    Fonte: Manual SCPH-5500 pPDF 4 e 65 (página escaneada); manual SCPH-9000 3ª ed. pPDF 3
+
+  Bobinas da KSM-440 (faixa colada) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,4 a 5,0 Ω
+    Sintomas: Leitor sem foco (peso 1)
+    - Meça as bobinas no conector com o console desligado e compare com uma unidade boa: a faixa veio de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026); nenhum manual traz resistência de bobina
+
+  IC601 (regulador de 5 V) [regulador] placas: PU-18, PU-22 - confiança: manual de serviço
+    marcação TA78M05F (TE16L); código 8-759-284-63; 5,0 V; malha AUD +5V, VID +5V, DIG +5V e o Q609
+    Alimenta: Entrada pelo PS603 (+8V do CN602); saída no AUD/VID/DIG +5V e no regulador do Q609. PU-22: entrada 7,6 V, saída 4,9 V. (ligação: manual de serviço)
+    Sintomas: Vídeo escuro ou sem cor (peso 2), Leitor sem foco (peso 1), Não liga (peso 1)
+    - Meça o pino 1 (IN, 7,6 V no esquema do PU-22) e o pino 3 (OUT, 4,9 V) com o console ligado.
+    - Se a saída estiver baixa, meça as malhas de 5 V contra o terra com o console desligado antes de trocar.
+    Atenção: Código da lista do PU-18 (-11/-21); a lista do PU-22 não está no material.
+    Fonte: Manual SCPH-7500 3ª ed. (PU-22): esquema da placa (4/5) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18): esquema (4/5) pPDF 15 e lista de peças pPDF 31, páginas escaneadas
+
+  Q609 (regulador de 3,5 V do SER +3.5V) [regulador] placas: PU-18, PU-22 - confiança: manual de serviço
+    marcação 2SB624-BV345; par Q610/Q611 (PU-18) ou Q612 FMW1 (PU-22); código 8-729-141-48; 3,5 V; malha SER +3.5V
+    Alimenta: Regulador discreto: entrada na saída do IC601, saída SER +3.5V. O destino na placa grande não foi conferido (no PSone o SER +3.5V vai ao CD DSP). (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Leitura instável (peso 1)
+    - Meça o SER +3.5V com o console ligado (PU-22: 3,5 V no coletor, 4,9 V no emissor do Q609).
+    - Se faltar com a entrada certa, meça o Q609 e o par de controle em teste de diodo, fora do circuito.
+    Fonte: Manual SCPH-7500 3ª ed. (PU-22): esquema da placa (4/5) pPDF 3, página escaneada; Manual SCPH-5500 (PU-18): esquema (4/5) pPDF 15 e lista de peças pPDF 31, páginas escaneadas
+
+  CN602 (conector de 5 pinos do bloco de força) [conector] placas: PU-18, PU-22 - confiança: manual de serviço
+    código 1-766-278-11; malha +8V (pino 1), GND (2), +3.3V (3), GND (4), RESET (5)
+    Alimenta: +8V vai a PS601/602/603; +3.3V a PS604/605. No bloco de força o cabo sai pelo CN101 (8V, GND, 3.5V, GND, MOUT). (ligação: manual de serviço)
+    Sintomas: Não liga (peso 2)
+    - Meça o pino 1 (+8V) e o pino 3 (+3.3V) contra o GND com o console ligado.
+    - Se faltar, meça no CN101 do bloco de força e a continuidade do cabo.
+    Fonte: Manual SCPH-7500 3ª ed. (PU-22): esquema da placa (4/5) pPDF 3 e bloco de força 1-468-176-11 pPDF 2; Manual SCPH-5500 (PU-18): esquema (4/5) pPDF 15, lista de peças pPDF 30, bloco de força pPDF 18; páginas escaneadas
+
+  F001 / F101 (fusível do bloco de força) [fusivel] placas: PU-18, PU-22 - confiança: manual de serviço
+    marcação 2 A 250 V (1-468-176-11: SCPH-5500/7500); 2 A 125 V (1-468-218-21 e -31: SCPH-5501); 1,6 A 250 V (1-468-219-13: SCPH-5502; 1-468-243-11); malha entrada de rede (CA)
+    Alimenta: Em série com a entrada de rede, antes do filtro e da ponte. (ligação: manual de serviço)
+    Sintomas: Não liga (peso 3)
+    - Meça a continuidade com o cabo fora da tomada e os capacitores descarregados.
+    - Se abrir, meça o FET de chaveamento e a ponte antes de trocar; use o valor do seu bloco.
+    Atenção: Lado da rede: tensão perigosa. Blocos 1-468-218-11 e de PU-23 não conferidos.
+    Fonte: Manual SCPH-5500 (PU-18): esquemas do bloco de força pPDF 18 (1-468-176-11), 20 (1-468-218-21), 22 (1-468-218-31), 24 (1-468-219-13) e 26 (1-468-243-11), páginas escaneadas; Manual SCPH-7500 3ª ed.: bloco 1-468-176-11 pPDF 2
+
+  SW101 / SW201 (chave POWER no bloco de força) [chave] placas: PU-18, PU-22 - confiança: manual de serviço
+    Alimenta: Chave dupla que corta os 8 V e os 3,5 V antes do CN101 (SW101 em 1-468-176-11, SW201 em 1-468-218-21). (ligação: manual de serviço)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade dos dois contatos nas duas posições com o cabo fora da tomada.
+    Fonte: Manual SCPH-5500 (PU-18): bloco de força pPDF 18 (1-468-176-11) e pPDF 20 (1-468-218-21), páginas escaneadas; Manual SCPH-7500 3ª ed.: bloco 1-468-176-11 pPDF 2
+
+  S301 (provável chave da tampa) [chave] placas: PU-18 - confiança: manual de serviço
+    marcação PUSH SWITCH (1KEY); código 1-570-953-21
+    Alimenta: A lista do PU-18 só diz PUSH SWITCH (1KEY); no PSone o S301 é o CD DOOR OPEN/CLOSE DET. (ligação: a confirmar)
+    Sintomas: Sensor da tampa/gaveta com falha (peso 3)
+    - Meça a continuidade da chave apertada e solta com o console desligado.
+    Fonte: Manual SCPH-5500 (PU-18 -11/-21): lista de peças pPDF 33, página escaneada
+
+  CN701 (conector de 4 pinos dos motores do leitor) [conector] placas: PU-18 - confiança: manual de serviço
+    marcação PIN, CONNECTOR (1.5mm) (SMD) 4P; código 1-573-290-21; malha motores do spindle e do carrinho
+    Alimenta: Pinos conferidos só no PSone (mesma peça): SL-, SL+, SP+, SP-. (ligação: a confirmar)
+    Sintomas: Carrinho do leitor lento ou travado (peso 2), Leitura instável (peso 1)
+    - Meça a resistência de cada motor pelo conector com o console desligado e compare com um leitor bom.
+    Fonte: Manual SCPH-5500 (PU-18 -11/-21): lista de peças pPDF 30, página escaneada; pinagem pelo Manual SCPH-100 5ª ed. (PM-41) pPDF 26
+
+  CN702 (conector flat de 16 pinos da unidade óptica) [conector] placas: PU-18 - confiança: manual de serviço
+    marcação CONNECTOR, FFC/FPC (LIF(NON-ZIF)) 16P; código 1-779-071-21; malha laser, fotodiodos, foco e tracking
+    Alimenta: Pinos conferidos só no PSone (mesma peça): 13/16 foco, 14/15 tracking. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Leitura instável (peso 2), Leitura com muitas retentativas (peso 1)
+    - Meça a continuidade das bobinas e de cada via do flat com o console desligado.
+    Fonte: Manual SCPH-5500 (PU-18 -11/-21): lista de peças pPDF 30, página escaneada; pinagem pelo Manual SCPH-100 5ª ed. (PM-41) pPDF 26
+
+== PSone PM-41 (psone_pm41) ==
+Modelos: SCPH-100, SCPH-101, SCPH-102, SCPH-103
+Placas: PM-41
+Fonte: Manual SCPH-100 5ª ed. pPDF 2, 4 e 28 (PM-41 -11 a -71) (confiança: manual de serviço)
+
+  PS600 [link_protetor] placas: PM-41 - confiança: manual de serviço
+    marcação CCP2E63 (-21 a -61); micro-fusível 2 A (-71); código 1-576-398-21; 2,50 A; malha entrada DC 7,5 V
+    Alimenta: Perto do DC IN 7.5V nas vistas da placa (pPDF 9 a 12); a ligação não foi conferida no esquema. (ligação: a confirmar)
+    Sintomas: Não liga (peso 3)
+    - Meça a continuidade do PS600 com o console desligado.
+    - Meça os 7,5 V no jack J001 com a fonte ligada.
+    - Se o PS600 abrir, meça a entrada contra o terra antes de trocar.
+    Atenção: Na placa -71 o PS600 é um micro-fusível de 2 A (1-576-415-11). Não existe PS001 no PSone.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): LP pPDF 31; vistas da placa pPDF 9 a 12
+
+  J001 (jack de entrada 7,5 V) [conector] placas: PM-41 - confiança: manual de serviço
+    7,5 V
+    Sintomas: Não liga (peso 2)
+    - Meça os 7,5 V no J001 com a fonte ligada e o console desligado.
+    - Meça a continuidade do pino central até a placa (solda trincada é comum).
+    Atenção: A tabela colada chamava o jack de CN601.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41) pPDF 3 e 30
+
+  PS601 [link_protetor] placas: PM-41 - confiança: manual de serviço
+    marcação CCP2E20 (micro-fusível na -71); código 1-576-123-21; 0,80 A; malha provável CTR7.5V
+    Alimenta: A malha CTR7.5V existe (pPDF 6), mas a ligação do PS601 a ela não foi conferida. (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 2)
+    - Meça a continuidade do PS601.
+    - Meça a tensão dos motores na porta de controle com o console ligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): LP pPDF 31
+
+  PS603 [link_protetor] placas: PM-41 - confiança: manual de serviço
+    marcação CCP2E20; código 1-576-123-21; 0,80 A
+    Alimenta: Função não conferida (esquema vetorial sem texto); não existe na placa -71. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 1)
+    - Meça a continuidade do PS603 (placas -11 a -61).
+    - Siga a trilha até o componente que ele alimenta antes de concluir.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): LP pPDF 31
+
+  PS004 / PS606 [link_protetor] placas: PM-41 - confiança: manual de serviço
+    marcação CCP2E20 (micro-fusível na -71); código 1-576-123-21; 0,80 A
+    Alimenta: Função não conferida (esquema vetorial sem texto). (ligação: a confirmar)
+    Sintomas: Não liga (peso 1)
+    - Meça a continuidade do PS004 e do PS606.
+    - Siga a trilha até o componente que cada um alimenta antes de concluir.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): LP pPDF 31
+
+  IC722 [ci_driver] placas: PM-41 - confiança: manual de serviço
+    marcação BA5947FP-E2
+    Alimenta: Driver do leitor do PSone. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça a alimentação do IC722 com o console ligado.
+    - Meça as bobinas e o motor do spindle antes de trocar o CI.
+    Atenção: A tabela colada dizia BA5977FP (esse é o do PU-22/PU-23).
+    Fonte: Manual SCPH-100 5ª ed. (PM-41) pPDF 30
+
+  S001 (liga/desliga) [chave] placas: PM-41 - confiança: manual de serviço
+    código 1-762-745-22
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade da chave nas duas posições com o console desligado.
+    - Troque só se ela não fechar o contato.
+    Atenção: A tabela colada chamava de SW001/PB6161 (não aparece no manual).
+    Fonte: Manual SCPH-100 5ª ed. (PM-41) pPDF 32
+
+  C550 / C551 [capacitor] placas: PM-41 - confiança: manual de serviço
+    marcação 220 µF 4 V (ELECT CHIP); código 1-126-246-11
+    Alimenta: Acoplamento do vídeo composto (segundo a tabela colada; não conferido no esquema). (ligação: a confirmar)
+    Sintomas: Vídeo escuro ou sem cor (peso 3)
+    - Meça a capacitância e a ESR fora da placa (ou compare com um capacitor bom).
+    - Troque só os que estiverem fora do valor.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41) pPDF 29
+
+  Unidade óptica KSM-440BAM [unidade_optica] placas: PM-41 - confiança: manual de serviço
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2)
+    - Meça as leituras antes e depois de limpar a lente (o próprio teste da bancada).
+    - Meça o RF no ponto de teste do manual.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41) pPDF 3 e 4
+
+  Bobinas da KSM-440BAM (faixa colada) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,5 a 5,0 Ω
+    Sintomas: Leitor sem foco (peso 1)
+    - Meça as bobinas no conector com o console desligado e compare com uma unidade boa: a faixa veio de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026); nenhum manual traz resistência de bobina
+
+  PS602 (só na PM-41 -11) [link_protetor] placas: PM-41 - confiança: manual de serviço
+    marcação CCP2E20; código 1-576-123-21; 0,80 A
+    Alimenta: Um dos links depois do S001 na -11; a carga não foi conferida. (ligação: a confirmar)
+    Sintomas: Não liga (peso 1)
+    - Meça a continuidade do PS602 com o console desligado (só na placa -11).
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 31; esquema da -11 pPDF 23
+
+  IC601 (regulador de 5 V) [regulador] placas: PM-41 - confiança: manual de serviço
+    marcação MC78M05CDTRK; código 8-759-391-69; 5,0 V; malha AUD +5V, VID +5V, DIG +5V e a entrada do IC602
+    Alimenta: Entrada pelo PS603 (-11 a -61; 7,4 V no esquema); saída de 5 V no áudio, vídeo e IC602. (ligação: manual de serviço)
+    Sintomas: Vídeo escuro ou sem cor (peso 2), Leitor sem foco (peso 1), Não liga (peso 1)
+    - Meça o pino 1 (VIN, 7,4 V no esquema) e o pino 3 (VOUT, 5 V) com o console ligado.
+    - Se a entrada faltar, meça o PS603; se a saída estiver baixa, meça as malhas de 5 V contra o terra desligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; esquemas de alimentação pPDF 23 (-11), 24 (-21 a -61) e 25 (-71)
+
+  IC602 (regulador de 3,5 V do SER +3.5V) [regulador] placas: PM-41 - confiança: manual de serviço
+    marcação LP2985IM5X-3.5 (placas -11 a -61); código 8-759-598-12; 3,5 V; malha SER +3.5V e AUD +3.5V
+    Alimenta: Entrada de 5 V do IC601; saída 3,5 V (pino 5) no SER +3.5V, que vai ao IC732 (CD DSP, servo e SPU). Não montado na -71. (ligação: manual de serviço)
+    Sintomas: Leitor sem foco (peso 2), Leitura instável (peso 1), RAM de som com erro (peso 1)
+    - Meça a entrada (pinos 1 e 3, 5 V) e a saída (pino 5, 3,5 V) com o console ligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; esquemas pPDF 23 (-11), 24 (-21 a -61) e 26 (servo, entrada do SER +3.5V)
+
+  IC607 / IC606 (controle do regulador de 3,3 V) [regulador] placas: PM-41 - confiança: manual de serviço
+    marcação TL594CPWR (IC607, placas -31 a -71); TL594CD-R2 (IC606, placa -21); código 8-759-680-31; malha DIG +3.3V e CTR 3.3V
+    Alimenta: Controla o Q602 a partir do PS606; saída DIG +3.3V e CTR 3.3V. Na -11 o papel é do IC603/IC604 (BA00AST-V5, BA00ASFP-E2). (ligação: manual de serviço)
+    Sintomas: Não liga (peso 3), Controle sem resposta (peso 1), Erro de cálculo (CPU/GTE/VU/FPU) (peso 1), RAM com erro (peso 1)
+    - Meça o DIG +3.3V e o CTR 3.3V com o console ligado.
+    - Meça o VCC do IC607 (pino 12) e o PS606 antes de suspeitar do CI.
+    Atenção: IC606 (-21): 8-759-346-78.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; esquemas pPDF 24 (-21 a -61) e 25 (-71); bloco pPDF 6
+
+  Q602 (transistor do regulador de 3,3 V) [regulador] placas: PM-41 - confiança: manual de serviço
+    marcação 2SB1424-T100-QR (placas -21 a -71); código 8-729-053-92; malha DIG +3.3V e CTR 3.3V
+    Alimenta: Transistor de passagem do regulador de 3,3 V: depois do PS606 e do L602, saída por L603. (ligação: manual de serviço)
+    Sintomas: Não liga (peso 3)
+    - Meça o emissor (7,4 V no esquema) e o coletor (3,5 V) com o console ligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 31; esquemas pPDF 24 (-21 a -61) e 25 (-71)
+
+  IC205 / IC608 (regulador de 2,5 V) [regulador] placas: PM-41 - confiança: manual de serviço
+    marcação MM1562FFBE (IC205 na -61; IC608 na -71); código 8-759-837-19; 2,5 V; malha DIG 2.5V (+2.5V)
+    Alimenta: Gera o DIG 2.5V da GPU com SG-RAM (CXD9500Q) nas placas -61 e -71. (ligação: manual de serviço)
+    Sintomas: Vídeo escuro ou sem cor (peso 2), VRAM com erro (peso 1), Não liga (peso 1)
+    - Meça o +2.5V na saída e a entrada do regulador com o console ligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; bloco pPDF 6 (-61) e pPDF 7 (-71); esquema da -71 pPDF 25
+
+  S301 (chave da tampa do CD) [chave] placas: PM-41 - confiança: manual de serviço
+    marcação SWITCH, PUSH (1 KEY) (CD DOOR OPEN/CLOSE DET); código 1-771-764-11
+    Alimenta: Ligada ao Mechacon IC304 como CD DOOR OPEN/CLOSE DET. (ligação: manual de serviço)
+    Sintomas: Sensor da tampa/gaveta com falha (peso 3)
+    - Meça a continuidade da chave apertada e solta com o console desligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 32; esquema do Mechacon pPDF 19
+
+  CN701 (conector de 4 pinos dos motores do leitor) [conector] placas: PM-41 - confiança: manual de serviço
+    marcação PIN, CONNECTOR (1.5mm) (SMD) 4P; código 1-573-290-21; malha 1 SL-, 2 SL+, 3 SP+, 4 SP-
+    Alimenta: Saídas do IC722 (por FB701 a FB704) aos motores do carrinho e do spindle. (ligação: manual de serviço)
+    Sintomas: Carrinho do leitor lento ou travado (peso 2), Leitura instável (peso 1)
+    - Meça a resistência do spindle (pinos 3-4) e do carrinho (1-2) com o console desligado e compare com um leitor bom.
+    Atenção: Servo da -71 não conferido.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; esquema do servo (-11 a -61) pPDF 26
+
+  CN702 (conector flat de 16 pinos da unidade óptica) [conector] placas: PM-41 - confiança: manual de serviço
+    marcação CONNECTOR, FFC/FPC 16P; código 1-779-071-21; malha 1 LD, 2 VCC, 12 LS, 13 FCS+, 14 TRK+, 15 TRK-, 16 FCS-
+    Alimenta: Liga a unidade óptica ao IC723, ao Q701 e ao IC722. (ligação: manual de serviço)
+    Sintomas: Leitor sem foco (peso 2), Leitura instável (peso 2), Leitura com muitas retentativas (peso 1)
+    - Meça a continuidade do foco (13-16), do tracking (14-15) e de cada via do flat com o console desligado.
+    Atenção: Servo da -71 não conferido.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; esquema do servo (-11 a -61) pPDF 26
+
+  CN101 / CN102 (portas frontais: controle e cartão) [conector] placas: PM-41 - confiança: manual de serviço
+    marcação TERMINAL BOARD (FRONT), 17 pinos; código 1-694-748-11; malha CTR 3.3V e CTR 7.5V (bloco pPDF 6)
+    Alimenta: Portas de controle e cartão; recebem CTR 3.3V e CTR 7.5V (diagrama de blocos). (ligação: manual de serviço)
+    Sintomas: Controle sem resposta (peso 3), Vibração não funciona (peso 1)
+    - Meça o CTR 3.3V na porta com o console ligado e a continuidade de cada pino com ele desligado.
+    Fonte: Manual SCPH-100 5ª ed. (PM-41): lista de peças pPDF 30; diagrama de blocos pPDF 6 e 7
+
+== PS2 FAT antes do SCPH-50000 (GH-001 a GH-022) (ps2_fat_v1_v8) ==
+Modelos: SCPH-10000, SCPH-15000, SCPH-18000, SCPH-30000, SCPH-35000, SCPH-37000, SCPH-39000
+Placas: GH-001, GH-003, GH-004, GH-005, GH-006, GH-007, GH-008, GH-010, GH-012, GH-013, GH-014, GH-015, GH-016, GH-017, GH-018, GH-019, GH-022
+Fonte: PS2Ident ident.c (chassis A a G por placa); GH-010/012: manual SCPH-30000 6ª ed.; GH-013: manual SCPH-30000/35000 3ª ed. (confiança: comunidade)
+
+  F001 [fusivel] placas: GH-010, GH-012 - confiança: manual de serviço
+    código 1-576-434-21; 5,10 A; malha 12 V do CN401
+    Alimenta: Entrada do conversor de 1,5 V (IC404, DIG_+1.5V1). (ligação: a confirmar)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade do F001 com o console desligado e sem a fonte.
+    - Se abrir, meça a resistência entre a saída do conversor e o terra antes de trocar (curto adiante queima o novo).
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 22; esq. pPDF 12
+
+  F003 [fusivel] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-576-434-21; 5,10 A; malha 12 V
+    Alimenta: Entrada do conversor de 5 V (IC409). (ligação: a confirmar)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade do F003 com o console desligado.
+    - Se abrir, meça a linha de 5 V contra o terra antes de trocar.
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 22, esq. pPDF 12; manual SCPH-30000/35000 3ª ed.: LP pPDF 31
+
+  PS007 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha HDD_+5V
+    Alimenta: Via Q411, gera o HDD_+5V da baia de expansão. (ligação: a confirmar)
+    Sintomas: Baia de expansão / HD sem resposta (peso 2)
+    - Meça a continuidade do PS007.
+    - Meça o HDD_+5V no conector da baia com o console ligado (sem o HD).
+    Atenção: Nestas placas o PS007 NÃO é a vibração (a tabela colada errava).
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23, esq. pPDF 12; 3ª ed.: LP pPDF 31
+
+  PS008 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-940-21; 1,20 A; malha SER_+3.5V
+    Alimenta: Via IC413 (LP2985), gera o SER_+3.5V do servo do leitor. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 1), Leitor sem energia (peso 1)
+    - Meça a continuidade do PS008.
+    - Meça o SER_+3.5V na saída do IC413 com o console ligado.
+    Atenção: O PS008 NÃO é o USB (o USB é protegido pelos termistores TH002/TH003).
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23, esq. pPDF 12
+
+  PS009 [link_protetor] placas: GH-010, GH-012 - confiança: manual de serviço
+    código 1-533-915-41; malha CON_+8V
+    Alimenta: 12 V para o IC414 TA7808F, que gera o CON_+8V das portas de controle (CN302). (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 3)
+    - Meça a continuidade do PS009.
+    - Meça o CON_+8V na saída do IC414 com o console ligado.
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23, esq. pPDF 12 (corrente não indicada no esquema)
+
+  PS009 [link_protetor] placas: GH-013 - confiança: manual de serviço
+    código 1-533-915-41; 0,70 A; malha CON_+8V
+    Alimenta: Via IC414 TA7808F, gera o CON_+8V. (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 3)
+    - Meça a continuidade do PS009.
+    - Meça o CON_+8V na saída do IC414 com o console ligado.
+    Fonte: Manual SCPH-30000/35000 3ª ed.: LP pPDF 31, esq. pPDF 20
+
+  PS010 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha HDD_+12V
+    Alimenta: Via Q414 (GH-010) / Q412 (GH-013), gera o HDD_+12V. (ligação: a confirmar)
+    Sintomas: Baia de expansão / HD sem resposta (peso 2)
+    - Meça a continuidade do PS010.
+    - Meça o HDD_+12V no conector da baia com o console ligado.
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23, esq. pPDF 12; 3ª ed.: LP pPDF 31, esq. pPDF 20
+
+  PS012 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-915-41; malha +8.5V da ventoinha
+    Alimenta: 12 V para o driver da ventoinha IC415/Q415, saída CN403. (ligação: a confirmar)
+    Sintomas: Ventoinha parada (peso 3)
+    - Meça a continuidade do PS012.
+    - Meça a tensão no CN403 com o console ligado e a ventoinha desligada do conector.
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23, esq. pPDF 12; 3ª ed.: LP pPDF 31
+
+  PS013 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-940-21; 1,20 A; malha 5 V do controle do spindle
+    Alimenta: 5 V do pino VCC (25) do IC803 BA6664FM. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 2)
+    - Meça a continuidade do PS013.
+    - Meça os 5 V no pino 25 do IC803 com o console ligado.
+    Fonte: Manual SCPH-30000 6ª ed.: esq. pPDF 15; 3ª ed.: LP pPDF 31, esq. pPDF 23
+
+  PS014 [link_protetor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha 12 V do driver óptico
+    Alimenta: 12 V do pino POWVCC12 (8) do IC802 BA5815FM. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 3), Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça a continuidade do PS014.
+    - Se abrir, meça a resistência entre o pino 8 do IC802 e o terra antes de trocar.
+    - Meça os 12 V no pino 8 do IC802 com o console ligado.
+    Atenção: Nestas placas o driver óptico NÃO é alimentado pelo PS011/PS013.
+    Fonte: Manual SCPH-30000 6ª ed.: esq. pPDF 15; 3ª ed.: LP pPDF 31, esq. pPDF 23
+
+  PS005 [link_protetor] placas: GH-013 - confiança: manual de serviço
+    código 1-576-398-21; 2,50 A; malha 12 V do CN401
+    Alimenta: Entrada do conversor de 1,8 V IC404 (núcleo). (ligação: a confirmar)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade do PS005 com o console desligado.
+    - Se abrir, meça a saída do conversor de 1,8 V contra o terra antes de trocar.
+    Atenção: No GH-013 o PS005 NÃO é a ventoinha.
+    Fonte: Manual SCPH-30000/35000 3ª ed.: LP pPDF 31, esq. pPDF 20
+
+  TH002 / TH003 [termistor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    malha USB_+5V1 / USB_+5V2
+    Alimenta: Protegem o 5 V de cada porta USB. (ligação: a confirmar)
+    Sintomas: USB sem energia (peso 3)
+    - Meça os 5 V em cada porta USB com o console ligado.
+    - Meça a resistência do termistor da porta sem 5 V com o console desligado.
+    Fonte: Manual SCPH-30000 6ª ed.: esq. pPDF 12; 3ª ed.: esq. pPDF 20
+
+  TH001 [termistor] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    malha CON_+3.4V / CON_+3.5V
+    Alimenta: Protege o 3,4/3,5 V dos controles e do cartão. (ligação: a confirmar)
+    Sintomas: Controle sem resposta (peso 2)
+    - Meça o 3,5 V no pino de alimentação da porta de controle com o console ligado.
+    - Meça a resistência do TH001 com o console desligado.
+    Fonte: Manual SCPH-30000 6ª ed.: esq. pPDF 12; 3ª ed.: esq. pPDF 20
+
+  IC802 [ci_driver] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    marcação BA5815FM-E2
+    Alimenta: Driver do foco/tracking/carrinho (no esquema, 'TILT DRIVER'). (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça os 12 V no pino 8 (POWVCC12) com o console ligado.
+    - Meça a resistência das bobinas da unidade óptica no conector antes de trocar o CI (bobina em curto queima o CI novo).
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23; 3ª ed.: LP pPDF 31
+
+  IC803 [ci_driver] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    marcação BA6664FM-E2
+    Alimenta: Controle do motor que gira o disco (spindle). (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 1), Leitura com muitas retentativas (peso 1)
+    - Meça os 5 V no pino 25 com o console ligado.
+    - Verifique se o disco gira; meça o motor do spindle antes de trocar o CI.
+    Fonte: Manual SCPH-30000 6ª ed.: LP pPDF 23; 3ª ed.: LP pPDF 31
+
+  Unidade óptica KHS-400B [unidade_optica] placas: GH-010, GH-012, GH-013 - confiança: manual de serviço
+    código 8-820-141-10
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 1)
+    - Meça (com o leitor de teste e o disco de teste) as leituras antes e depois de limpar a lente.
+    - Meça a resistência das bobinas de foco e tracking no conector; a faixa aceitável NÃO está nos manuais (comunidade/a confirmar).
+    Fonte: Manual SCPH-30000 6ª ed.: pPDF 5; 3ª ed.: pPDF 10
+
+  Bobinas da KHS-400B/C (faixa colada) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,8 a 5,2 Ω
+    Sintomas: Leitor sem foco (peso 1)
+    - Meça a resistência das bobinas no conector da unidade com o console desligado.
+    - Compare com uma unidade boa do mesmo modelo: a faixa abaixo veio de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026), sem fonte; nenhum manual traz resistência de bobina
+
+  BT101 [bateria] placas: GH-010, GH-012, GH-013, GH-023, GH-026 - confiança: manual de serviço
+    marcação CR2032 (lítio); código 1-528-174-41 (a bateria) / 1-756-076-21 (o suporte BT101); malha a reserva do relógio (Timer backup power)
+    Alimenta: A bateria CR2032 no suporte BT101 mantém o relógio com o console desligado. (ligação: manual de serviço)
+    Sintomas: Não guarda a data e a hora (peso 3), Relógio parado ou com data impossível (peso 2)
+    - Meça a tensão da CR2032 no BT101 com o console desligado e fora da tomada.
+    - Compare com a tensão nominal impressa na própria bateria; abaixo dela, troque por uma CR2032.
+    - Com a bateria boa e o relógio ainda perdendo a hora, meça a continuidade do BT101 até o resto do circuito (contatos do suporte, procurando oxidação).
+    Fonte: Manual SCPH-30000 6ª ed.: pPDF 2 ('CR2032 lithium battery onboard ... as Timer backup power') e pPDF 25 (BT101 1-756-076-21); SCPH-35000 GH-013 3ª ed.: pPDF 2, 14 e 35; SCPH-50000 GH-023 2ª ed.: pPDF 18 e 20; SCPH-50000 GH-026 2ª ed.: pPDF 19
+
+== PS2 FAT SCPH-50000 (GH-023, GH-026, GH-029) (ps2_fat_v9_v10) ==
+Modelos: SCPH-50000, SCPH-50001, SCPH-50002, SCPH-50003, SCPH-50004
+Placas: GH-023, GH-026, GH-029
+Fonte: manual SCPH-50000 2ª ed. H-chassis (GH-023) e I-chassis (GH-026); GH-029 só pelo PS2Ident ident.c (confiança: manual de serviço)
+
+  Bobinas da KHS-400B/C (faixa colada) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,8 a 5,2 Ω
+    Sintomas: Leitor sem foco (peso 1)
+    - Meça a resistência das bobinas no conector da unidade com o console desligado.
+    - Compare com uma unidade boa do mesmo modelo: a faixa abaixo veio de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026), sem fonte; nenhum manual traz resistência de bobina
+
+  PS005 [fusivel] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-586-21; 0,70 A; malha +8.5V da ventoinha
+    Alimenta: Driver da ventoinha IC415/Q415, CN403. (ligação: a confirmar)
+    Sintomas: Ventoinha parada (peso 3)
+    - Meça a continuidade do PS005.
+    - Meça a tensão no CN403 com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23, esq. pPDF 8; I (GH-026): LP pPDF 23
+
+  PS007 [fusivel] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-586-21; 0,70 A; malha CON_+8V
+    Alimenta: IC414 (regulador), gera o CON_+8V das portas de controle. No GH-026 o destino está fora da área visível do esquema. (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 3)
+    - Meça a continuidade do PS007.
+    - Meça o CON_+8V no pino de alimentação dos motores da porta de controle com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23, esq. pPDF 8
+
+  PS008 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-282-21; 1,20 A; malha SER_+3.5V
+    Alimenta: IC413, gera o SER_+3.5V do servo. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 1), Leitor sem energia (peso 1)
+    - Meça a continuidade do PS008.
+    - Meça o SER_+3.5V com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23
+
+  PS009 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha HDD_+5V
+    Alimenta: Q411, gera o HDD_+5V (GH-026: destino cortado no PDF). (ligação: a confirmar)
+    Sintomas: Baia de expansão / HD sem resposta (peso 2)
+    - Meça a continuidade do PS009.
+    - Meça o HDD_+5V no conector da baia com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23
+
+  PS010 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha HDD_+12V
+    Alimenta: Q412, gera o HDD_+12V (GH-026: destino cortado no PDF). (ligação: a confirmar)
+    Sintomas: Baia de expansão / HD sem resposta (peso 2)
+    - Meça a continuidade do PS010.
+    - Meça o HDD_+12V no conector da baia com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23
+
+  PS011 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha alimentação de motor do LA6508
+    Alimenta: Alimentação de motor do IC802 LA6508. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 3), Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2)
+    - Meça a continuidade do PS011.
+    - Se abrir, meça a resistência entre os pinos de alimentação de motor do IC802 e o terra antes de trocar.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23, esq. pPDF 11; I (GH-026): esq. pPDF 11
+
+  PS012 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-282-21; 1,20 A; malha driver do spindle
+    Alimenta: Área do IC803 LB11971 (driver do spindle). (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 2)
+    - Meça a continuidade do PS012.
+    - Verifique se o disco gira com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23; I (GH-026): esq. pPDF 11
+
+  PS013 [fusivel] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-519-21; 0,40 A; malha SERV_+5V
+    Alimenta: Banco de resistores até a entrada do IC807 78M05 (5 V do servo). NÃO alimenta o driver. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 1), Leitor sem energia (peso 1)
+    - Meça a continuidade do PS013.
+    - Meça os 5 V na saída do IC807 com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23, esq. pPDF 11
+
+  PS014 [link_protetor] placas: GH-023 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha CON_+3.4V
+    Alimenta: IC417, gera o CON_+3.4V dos controles e do cartão. (ligação: a confirmar)
+    Sintomas: Controle sem resposta (peso 3)
+    - Meça a continuidade do PS014.
+    - Meça o 3,4 V na porta de controle com o console ligado.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23
+
+  PS015 [link_protetor] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 1-576-677-21; 4,00 A; malha conversor de 5,13 V
+    Alimenta: Conversor de 5 V (Q417/IC409). (ligação: a confirmar)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade do PS015 com o console desligado.
+    - Se abrir, meça a linha de 5 V contra o terra antes de trocar.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23; I (GH-026): LP pPDF 23
+
+  TH002 / TH003 [termistor] placas: GH-023, GH-026 - confiança: manual de serviço
+    malha USB_+5V1 / USB_+5V2
+    Alimenta: Protegem o 5 V de cada porta USB. (ligação: a confirmar)
+    Sintomas: USB sem energia (peso 3)
+    - Meça os 5 V em cada porta USB com o console ligado.
+    - Meça a resistência do termistor da porta sem 5 V com o console desligado.
+    Fonte: Manual SCPH-50000 H (GH-023): esq. pPDF 8
+
+  IC802 [ci_driver] placas: GH-023, GH-026 - confiança: manual de serviço
+    marcação LA6508H-TLM-E
+    Alimenta: Driver de motor (carrinho, gaveta, foco, tracking). Pino 17 = VM1, 13 = VM2, 16 = MUTE (esq. GH-026 pPDF 11). (ligação: manual de serviço)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2), Leitor sem energia (peso 1)
+    - Meça a alimentação nos pinos VM1 (17) e VM2 (13) com o console ligado.
+    - Meça a resistência das bobinas da unidade óptica antes de trocar o CI (bobina em curto queima o CI novo).
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23; I (GH-026): LP pPDF 23, esq. pPDF 11
+
+  IC802 LA6508 (troca + 'Romeo Mod', colado) [ci_driver] placas: GH-023, GH-026 - confiança: a confirmar
+    Sintomas: Leitor sem foco (peso 1)
+    - Meça as bobinas antes de qualquer troca.
+    - A modificação no pino 17 e o limite de 4 Ω vieram de uma tabela sem fonte: nenhum manual cita; não execute sem uma fonte técnica confiável.
+    Fonte: tabela colada pelo usuário (13/11/2026); HSOP-36, '< 4 Ω' e 'Romeo Mod' não constam dos manuais
+
+  IC803 [ci_driver] placas: GH-023, GH-026 - confiança: manual de serviço
+    marcação LB11971H-TLM-E
+    Alimenta: Driver do motor do spindle. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 1), Leitura com muitas retentativas (peso 1)
+    - Meça a alimentação do IC803 (via PS012) com o console ligado.
+    - Verifique se o disco gira; meça o motor do spindle antes de trocar o CI.
+    Fonte: Manual SCPH-50000 H (GH-023): LP pPDF 23; I (GH-026): LP pPDF 23
+
+  Unidade óptica KHS-400C (pickup SF-HD7/8/9/10) [unidade_optica] placas: GH-023, GH-026 - confiança: manual de serviço
+    código 8-820-151-18
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 1)
+    - Meça as leituras antes e depois de limpar a lente (o próprio teste da bancada).
+    - Meça a resistência das bobinas no conector; a faixa aceitável NÃO está nos manuais.
+    Fonte: Manual SCPH-50000 H (GH-023): pPDF 19; I (GH-026): pPDF 17
+
+  BT101 [bateria] placas: GH-010, GH-012, GH-013, GH-023, GH-026 - confiança: manual de serviço
+    marcação CR2032 (lítio); código 1-528-174-41 (a bateria) / 1-756-076-21 (o suporte BT101); malha a reserva do relógio (Timer backup power)
+    Alimenta: A bateria CR2032 no suporte BT101 mantém o relógio com o console desligado. (ligação: manual de serviço)
+    Sintomas: Não guarda a data e a hora (peso 3), Relógio parado ou com data impossível (peso 2)
+    - Meça a tensão da CR2032 no BT101 com o console desligado e fora da tomada.
+    - Compare com a tensão nominal impressa na própria bateria; abaixo dela, troque por uma CR2032.
+    - Com a bateria boa e o relógio ainda perdendo a hora, meça a continuidade do BT101 até o resto do circuito (contatos do suporte, procurando oxidação).
+    Fonte: Manual SCPH-30000 6ª ed.: pPDF 2 ('CR2032 lithium battery onboard ... as Timer backup power') e pPDF 25 (BT101 1-756-076-21); SCPH-35000 GH-013 3ª ed.: pPDF 2, 14 e 35; SCPH-50000 GH-023 2ª ed.: pPDF 18 e 20; SCPH-50000 GH-026 2ª ed.: pPDF 19
+
+== PS2 Slim SCPH-70000 a 77000 (GH-032 a GH-052) (ps2_slim_7000x) ==
+Modelos: SCPH-70000, SCPH-70001, SCPH-70002, SCPH-70003, SCPH-70004, SCPH-75000, SCPH-75001, SCPH-77000, SCPH-77001
+Placas: GH-032, GH-035, GH-037, GH-040, GH-041, GH-051, GH-052
+Fonte: manual SCPH-70000 1ª ed. (GH-035); o resto pelo PS2Ident ident.c (chassis K, L e M) (confiança: comunidade)
+
+  F0001 [fusivel] placas: GH-035 - confiança: manual de serviço
+    código 1-576-438-21; 6,30 A; malha entrada DC (J4000)
+    Alimenta: Entrada DC vinda da fonte. (ligação: a confirmar)
+    Sintomas: Não liga (peso 3)
+    - Meça a continuidade do F0001 com o console desligado.
+    - Se abrir, meça a resistência da entrada contra o terra antes de trocar.
+    Fonte: Manual SCPH-70000 1ª ed. (GH-035): LP pPDF 23, esq. pPDF 7
+
+  PS0005 [fusivel] placas: GH-035 - confiança: a confirmar
+    código 9-886-100-39; malha +8.5V da ventoinha (CN4562)
+    Alimenta: FB4001 até o CN4562 (+8.5V / GND / PWM). (ligação: a confirmar)
+    Sintomas: Ventoinha parada (peso 3)
+    - Meça a continuidade do PS0005.
+    - Meça os 8,5 V no CN4562 com o console ligado.
+    Atenção: O próprio manual diverge na corrente (1,25 A no esquema, 1,6 A na lista de peças).
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23 (TF16SN1.60T, 1,6 A) × esq. pPDF 7 (1,25 A)
+
+  PS0007 [fusivel] placas: GH-035 - confiança: manual de serviço
+    código 1-576-586-21; 0,70 A; malha CON_+8V
+    Alimenta: CON_+8V, tirado do +8,5 V comutado por Q4562. (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 3)
+    - Meça a continuidade do PS0007.
+    - Meça o CON_+8V na porta de controle com o console ligado.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 7
+
+  PS0011 [link_protetor] placas: GH-035 - confiança: manual de serviço
+    código 1-576-398-21; 2,50 A; malha alimentação do driver RS2004FS
+    Alimenta: Linha que segue para a região do IC7201 RS2004FS (VM1 = pino 32, VM2 = pino 24); ligação ao pino não confirmada traço a traço. (ligação: a confirmar)
+    Sintomas: Leitor sem energia (peso 3), Leitor sem foco (peso 2)
+    - Meça a continuidade do PS0011.
+    - Se abrir, meça os pinos VM1/VM2 do IC7201 contra o terra antes de trocar.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 10
+
+  PS0013 [fusivel] placas: GH-035 - confiança: manual de serviço
+    código 1-576-519-21; 0,40 A; malha 5 V do servo
+    Alimenta: +8.5V até a entrada do IC7001 78M05 (NÃO alimenta o driver). (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 1), Leitor sem energia (peso 1)
+    - Meça a continuidade do PS0013.
+    - Meça os 5 V na saída do IC7001 com o console ligado.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 10
+
+  PS0014 [link_protetor] placas: GH-035 - confiança: manual de serviço
+    código 1-533-282-21; 2,00 A; malha CON_+3.4V
+    Alimenta: IC4300 NCP631, gera o CON_+3.4V (não é a ventoinha). (ligação: a confirmar)
+    Sintomas: Controle sem resposta (peso 3)
+    - Meça a continuidade do PS0014.
+    - Meça o 3,4 V na porta de controle com o console ligado.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 7
+
+  PS0015 [link_protetor] placas: GH-035 - confiança: manual de serviço
+    código 1-576-677-21; 4,00 A; malha conversor de 5,13 V
+    Alimenta: Conversor de 5,13 V. (ligação: a confirmar)
+    Sintomas: Não liga (peso 2)
+    - Meça a continuidade do PS0015 com o console desligado.
+    - Se abrir, meça a linha de 5 V contra o terra antes de trocar.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23 (alternativa CCP2E100)
+
+  PS0017 [fusivel] placas: GH-035 - confiança: manual de serviço
+    código 9-886-100-38; 2,50 A; malha +8.5V comutado
+    Alimenta: Q4562 (comutado por SW8.5), alimenta o +8.5V e o CON_+8V. (ligação: a confirmar)
+    Sintomas: Vibração não funciona (peso 2), Ventoinha parada (peso 1)
+    - Meça a continuidade do PS0017.
+    - Meça o +8,5 V comutado com o console ligado.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 7
+
+  TH4001 / TH4002 [termistor] placas: GH-035 - confiança: manual de serviço
+    marcação miniSMDC100F; malha USB_+5V1 / USB_+5V2
+    Alimenta: Protegem o 5 V de cada porta USB. (ligação: a confirmar)
+    Sintomas: USB sem energia (peso 3)
+    - Meça os 5 V em cada porta USB com o console ligado.
+    - Meça a resistência do termistor da porta sem 5 V com o console desligado.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 26, esq. pPDF 7
+
+  IC7201 [ci_driver] placas: GH-035 - confiança: manual de serviço
+    marcação RS2004FS-E2
+    Alimenta: Driver único do leitor: spindle e atuadores. (ligação: a confirmar)
+    Sintomas: Leitor sem foco (peso 2), Carrinho do leitor lento ou travado (peso 2), Leitor sem energia (peso 2)
+    - Meça a alimentação nos pinos VM1 (32) e VM2 (24) com o console ligado.
+    - Meça as bobinas da unidade óptica antes de trocar o CI.
+    Fonte: Manual SCPH-70000 1ª ed.: LP pPDF 23, esq. pPDF 10
+
+  S7301 (OPEN_SW) e S4552 (OPEN_DETECT) [chave] placas: GH-035 - confiança: manual de serviço
+    marcação S7301 MPU11190MLBA
+    Alimenta: Chaves que detectam a tampa aberta. (ligação: a confirmar)
+    Sintomas: Sensor da tampa/gaveta com falha (peso 3), Leitor sem energia (peso 1)
+    - Meça a continuidade de cada chave com a tampa aberta e fechada (console desligado).
+    - Limpe ou troque só a chave que não muda de estado.
+    Atenção: SW301/SW302 (da tabela colada) não existem no GH-035.
+    Fonte: Manual SCPH-70000 1ª ed.: esq. pPDF 10 e 13, LP pPDF 26
+
+  Unidade óptica do Slim (PVR-802W / KHS-430A, colado) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,7 a 5,2 Ω
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2)
+    - Meça as leituras antes e depois de limpar a lente.
+    - Meça as bobinas e compare com uma unidade boa: modelo e faixa vieram de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026); o manual do GH-035 só traz 'TRAVERSE SANKYO/MITSUMI' (pPDF 16), sem modelo de pickup
+
+  Bateria do relógio (Slim) [bateria] placas: todas - confiança: a confirmar
+    Sintomas: Não guarda a data e a hora (peso 3), Relógio parado ou com data impossível (peso 2)
+    - Meça a tensão da bateria do relógio com o console desligado e fora da tomada.
+    - Compare com a tensão nominal impressa na própria bateria; abaixo dela, troque por uma do mesmo tipo.
+    - Com a bateria boa e o relógio ainda perdendo a hora, meça a continuidade do caminho dela (trilha e contatos, procurando oxidação).
+    Atenção: No SCPH-90006 do usuário o console não guarda data nem hora: o caso de teste desta sonda.
+    Fonte: o manual do SCPH-70000 (GH-035) do projeto não traz bateria na lista de peças nem no esquema (procurado em 13/11); as 9000x não têm manual no projeto. O lugar, o designador e o tipo: conferir na placa (o SCPH-90006 do usuário, regra 24)
+
+== PS2 Slim SCPH-79000 e 90000 (GH-061 a GH-072) (ps2_slim_9000x) ==
+Modelos: SCPH-79000, SCPH-79001, SCPH-90000, SCPH-90001, SCPH-90006, SCPH-90010
+Placas: GH-061, GH-062, GH-070, GH-071, GH-072
+Fonte: PS2Ident ident.c (chassis N, P e R); sem manual de serviço no material; o SCPH-90006 pela etiqueta do console de teste do usuário (13/11/2026) (confiança: comunidade)
+
+  Unidade óptica do Slim (PVR-802W / KHS-430A, colado) [unidade_optica] placas: todas - confiança: a confirmar
+    bobina 4,7 a 5,2 Ω
+    Sintomas: Leitura com muitas retentativas (peso 3), Leitura instável (peso 3), Leitor sem foco (peso 2)
+    - Meça as leituras antes e depois de limpar a lente.
+    - Meça as bobinas e compare com uma unidade boa: modelo e faixa vieram de uma tabela sem fonte.
+    Fonte: tabela colada pelo usuário (13/11/2026); o manual do GH-035 só traz 'TRAVERSE SANKYO/MITSUMI' (pPDF 16), sem modelo de pickup
+
+  Fusível de entrada do SCPH-9000x (colado) [fusivel] placas: todas - confiança: a confirmar
+    7,5 V
+    Sintomas: Não liga (peso 2)
+    - Meça a tensão da fonte e a continuidade do fusível de entrada com o console desligado.
+    - Sem manual destas placas: confirme o designador na serigrafia.
+    Fonte: tabela colada pelo usuário (13/11/2026); sem manual do SCPH-9000x no material
+
+  Fusível da ventoinha do SCPH-9000x (colado) [fusivel] placas: todas - confiança: a confirmar
+    Sintomas: Ventoinha parada (peso 2)
+    - Meça a tensão no conector da ventoinha com o console ligado.
+    - Sem manual destas placas: confirme o designador na serigrafia.
+    Fonte: tabela colada pelo usuário (13/11/2026)
+
+  Linha de 8 V dos controles do SCPH-9000x (colado) [fusivel] placas: todas - confiança: a confirmar
+    Sintomas: Vibração não funciona (peso 2)
+    - Meça a tensão dos motores na porta de controle com o console ligado.
+    - Sem manual destas placas: confirme o designador na serigrafia.
+    Fonte: tabela colada pelo usuário (13/11/2026)
+
+  Driver do leitor do SCPH-9000x (colado) [ci_driver] placas: todas - confiança: a confirmar
+    Sintomas: Leitor sem foco (peso 1), Leitor sem energia (peso 1)
+    - Meça a alimentação do driver do leitor com o console ligado.
+    - Sem manual destas placas: confirme o CI na serigrafia.
+    Fonte: tabela colada pelo usuário (13/11/2026)
+
+  Proteção do USB do SCPH-9000x (colado) [termistor] placas: todas - confiança: a confirmar
+    Sintomas: USB sem energia (peso 2)
+    - Meça os 5 V em cada porta USB com o console ligado.
+    - Sem manual destas placas: confirme o componente na serigrafia (nos modelos com manual é um termistor).
+    Fonte: tabela colada pelo usuário (13/11/2026)
+
+  Chaves da tampa do SCPH-9000x (colado) [chave] placas: todas - confiança: a confirmar
+    Sintomas: Sensor da tampa/gaveta com falha (peso 2)
+    - Meça a continuidade das chaves da tampa aberta e fechada.
+    - Sem manual destas placas: confirme as chaves na serigrafia.
+    Fonte: tabela colada pelo usuário (13/11/2026)
+
+  Bateria do relógio (Slim) [bateria] placas: todas - confiança: a confirmar
+    Sintomas: Não guarda a data e a hora (peso 3), Relógio parado ou com data impossível (peso 2)
+    - Meça a tensão da bateria do relógio com o console desligado e fora da tomada.
+    - Compare com a tensão nominal impressa na própria bateria; abaixo dela, troque por uma do mesmo tipo.
+    - Com a bateria boa e o relógio ainda perdendo a hora, meça a continuidade do caminho dela (trilha e contatos, procurando oxidação).
+    Atenção: No SCPH-90006 do usuário o console não guarda data nem hora: o caso de teste desta sonda.
+    Fonte: o manual do SCPH-70000 (GH-035) do projeto não traz bateria na lista de peças nem no esquema (procurado em 13/11); as 9000x não têm manual no projeto. O lugar, o designador e o tipo: conferir na placa (o SCPH-90006 do usuário, regra 24)
+
+== Identificação do PS2 pelo Mechacon ==
+  Mechacon 5.x: SCPH-50000 (chassi H/I/J; GH-023, GH-026, GH-029) -> PS2 FAT SCPH-50000 (GH-023, GH-026, GH-029) (confiança: comunidade; PS2Ident ident.c (github.com/AKuHAK/PS2Ident))
+  Mechacon 6.0 a 6.5: SCPH-70000 (chassi K; GH-032, GH-035) -> PS2 Slim SCPH-70000 a 77000 (GH-032 a GH-052) (confiança: comunidade; PS2Ident ident.c)
+  Mechacon 6.6 e 6.7: SCPH-75000 (chassi L; GH-037, GH-040, GH-041) -> PS2 Slim SCPH-70000 a 77000 (GH-032 a GH-052) (confiança: comunidade; PS2Ident ident.c)
+  Mechacon 6.10 e 6.11: SCPH-77000 (chassi M; GH-051, GH-052) -> PS2 Slim SCPH-70000 a 77000 (GH-032 a GH-052) (confiança: comunidade; PS2Ident ident.c)
+  Mechacon 6.x acima de 6.11: SCPH-79000/90000 (chassi N/P/R; o PS2Ident decide pelo ModelID) -> PS2 Slim SCPH-79000 e 90000 (GH-061 a GH-072) (confiança: comunidade; PS2Ident ident.c (separa N, P e R pelo ModelID e pelo ROMVER))
+  Mechacon até 4.x: FAT anterior ao SCPH-50000 (chassi A a G) -> PS2 FAT antes do SCPH-50000 (GH-001 a GH-022) (confiança: a confirmar; PS2Ident ident.c (os chassis A a G são decididos pela placa, não pelo Mechacon): regra por exclusão)
+
+== Glossário ==
+  jitter: variação do tempo de leitura
+  sled: carrinho do leitor (leva a lente do centro à borda do disco)
+  focus lock: foco travado (a lente achou a superfície do disco)
+  spindle: motor que gira o disco
+  seek: busca (o carrinho vai até um setor distante)
+  tracking: acompanhamento da trilha (a lente segue a espiral do disco)
+  pickup: unidade óptica / leitor (o conjunto lente + laser)
+  LBA: endereço do setor no disco (bloco lógico)
+  CRC32: soma de conferência de 32 bits (dois blocos iguais dão o mesmo CRC)
+  March C-: teste de memória que escreve e lê padrões subindo e descendo pelos endereços
+  scratchpad: memória rápida de 16 KB dentro do EE (1 KB no PS1)
+  RDRAM: a memória principal de 32 MB do PS2
+  GS: o processador gráfico do PS2 (4 MB de memória de vídeo)
+  VU0 / VU1: as unidades vetoriais do PS2 (contas de 3D)
+  Mechacon: o microcontrolador do leitor do PS2 (versão diz a família do console)
+  NVM: a memória não volátil do Mechacon (configuração do console; a bancada só lê)
+  DEV9: a baia de expansão do PS2 (rede e HD)
+  IC LINK / RINK: link protetor: um fusível pequeno com corrente nominal
+  termistor: proteção que aumenta a resistência quando esquenta (volta sozinha)
+  ROMVER: a versão da BIOS gravada na ROM (versão, região, data)
+  OPL: Open PS2 Loader (carregador de jogos e de apps pelo pendrive, HD ou rede)

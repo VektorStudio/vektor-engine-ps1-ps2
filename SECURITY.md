@@ -14,4 +14,4 @@ Se você encontrar uma falha de segurança, exposição acidental de dados sens�
 ## Proteções automatizadas no repositório
 O pipeline [`.github/workflows/ci.yml`](.github/workflows/ci.yml) bloqueia automaticamente:
 - Arquivos proibidos (`*.pdf`, `bios/`, `*.BIN`, `SCPH*`, `*.exe`, `*.dll`, `*.apk`, `local.properties`).
-- Padrões comuns de tokens/chaves privadas e caminhos locais de usuário (`C:\Users\...`).
+- Padrões comuns de tokens/chaves privadas e caminhos locais de usuário (`<USER_HOME>`).

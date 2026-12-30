@@ -1,0 +1,47 @@
+# Eventos do jogo (VM de scripts do PS1). Um comando por linha; "quando" começa um evento.
+# Comandos: mensagem, som, musica, esperar, escurecer, clarear, ligar_flag, desligar_flag, se_flag/se_item ... senao ... fim,
+#           dar_item, tirar_item, emitir, cena, teleportar, tremer, esconder, mostrar, girar, apagar_luz, acender_luz,
+#           expressao, parar. Veja docs/SCRIPTS.md.
+
+quando entrar_sala 2          # a primeira vez no corredor: um sino ao longe
+  se_flag 1
+    parar
+  fim
+  ligar_flag 1
+  esperar 30
+  som SINO
+
+quando inimigo_morto          # cada inimigo morto conta para a flag 2 (o primeiro)
+  ligar_flag 2
+
+# ---- usados pelo autoteste VMTEST (não aparecem no jogo) ----
+quando sinal 99
+  ligar_flag 30
+  esperar 3
+  se_flag 30
+    ligar_flag 31
+  senao
+    ligar_flag 28
+  fim
+  emitir 98
+
+quando sinal 98
+  ligar_flag 29
+
+# ---- usado pelo autoteste TREMERTEST (não aparece no jogo) ----
+quando sinal 97
+  tremer 50
+
+# ---- usados pelo autoteste SCRIPTOBJTEST (não aparecem no jogo) ----
+quando sinal 90
+  esconder 1 "Bau"
+  girar 1 "Bau" 90 30
+  apagar_luz 3 2
+
+quando sinal 91
+  mostrar 1 "Bau"
+  acender_luz 3 2
+
+# ---- usado pelo autoteste EXPRTEST (não aparece no jogo; o rosto com expressões vem do editor de personagem) ----
+quando sinal 92
+  expressao "sorriso"

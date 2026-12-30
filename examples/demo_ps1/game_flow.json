@@ -1,0 +1,68 @@
+{
+  "title": "MANSAO (EXEMPLO)",
+  "pressStart": "APERTE START",
+  "footer": "VEKTOR ENGINE 2026",
+  "endingRoom": 4,
+  "endingMin": [
+    -1.5,
+    -2,
+    18
+  ],
+  "endingMax": [
+    1.5,
+    0,
+    20
+  ],
+  "endingLines": [
+    "VOCE ATRAVESSOU A NEBLINA",
+    "E SAIU DA CIDADE.",
+    "",
+    "FIM"
+  ],
+  "endingSeconds": 4,
+  "corpoSomeSegundos": 4,
+  "introVideo": "ABERTURA",
+  "titleImage": "assets/splash/titulo.tim",
+  "splashImage": "gerado:logo",
+  "splashLines": [
+    "FEITO COM A VEKTOR ENGINE"
+  ],
+  "splashFadeIn": 30,
+  "splashHold": 120,
+  "splashFadeOut": 30,
+  "splashSkippable": true,
+  "splashSound": "MENUOK",
+  "splashTrack": 0,
+  "splashPhases": [
+    {
+      "color": [
+        90,
+        0,
+        0
+      ],
+      "image": "",
+      "sound": "",
+      "track": 0,
+      "fadeIn": 20,
+      "hold": 40,
+      "fadeOut": 20,
+      "curve": "Suave"
+    },
+    {
+      "color": [
+        0,
+        16,
+        64
+      ],
+      "image": "",
+      "sound": "",
+      "track": 0,
+      "fadeIn": 15,
+      "hold": 30,
+      "fadeOut": 15,
+      "curve": "Linear"
+    }
+  ],
+  "flashlightEnabled": true,
+  "framesPerSecond": 30
+}

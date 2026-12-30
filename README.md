@@ -4,7 +4,7 @@
 [![Site Oficial](https://img.shields.io/badge/Site%20Oficial-Vektor%20Studios-1f6feb.svg)](https://vektorstudios.blogspot.com/)
 [![Apoie via LivePix](https://img.shields.io/badge/Apoie%20o%20Projeto-Pix%20%2F%20LivePix-00b894.svg)](#apoie-o-desenvolvimento-da-engine)
 
-Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas de **PlayStation 1 e PlayStation 2**, a interface **Studio (Avalonia / .NET)**, o runtime C, o SDK clean-room, testes automatizados, documentação técnica em Markdown e o **blueprint** para que qualquer desenvolvedor ou agente de IA (**Claude, Gemini, Codex, Cursor, etc.**) consiga baixar dependências externas, montar o ambiente e evoluir o projeto.
+Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arquivo do GitHub) contendo o código-fonte das engines nativas de **PlayStation 1 e PlayStation 2**, a interface **Studio (Avalonia / .NET)**, o runtime C, o SDK clean-room, 19 pipelines de produção (`tools/`), fontes/texturas livres, projetos de demonstração, app Android complementar, testes automatizados, documentação técnica com diagramas e um **Kit IA completo** (`llms.txt`, `AI_CONTEXT.md`, `schemas/`, `prompts/`, `AGENTS.md`, `.cursorrules`, `copilot-instructions.md`) para que qualquer desenvolvedor ou agente de IA (**Claude, Gemini, Codex, Cursor, Copilot, etc.**) consiga montar o ambiente e evoluir o projeto.
 
 🌐 **Site oficial (notícias, devlogs, downloads e testes em hardware real):** **[https://vektorstudios.blogspot.com/](https://vektorstudios.blogspot.com/)**
 
@@ -30,19 +30,29 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 ├── CONTRIBUTING.md            # Guia de contribuição e regras técnicas
 ├── SECURITY.md                # Política de segurança e privacidade de rede local
 ├── .gitattributes             # Padronização de finais de linha (LF/CRLF)
+├── llms.txt                   # Ponto de entrada padrão para LLMs
+├── AI_CONTEXT.md              # Mapa técnico de módulos, APIs e comandos para IAs
 ├── AGENTS.md                  # Contrato agnóstico de regras para agentes de IA
 ├── CLAUDE.md / GEMINI.md      # Ponteiros curtos para AGENTS.md
+├── .cursorrules               # Auto-descoberta de regras para Cursor / Windsurf
 ├── deps.manifest.json         # Manifesto de dependências, toolchains e repos oficiais
+├── schemas/                   # JSON Schemas formais (ps2projeto, controls, game_flow, config)
+├── prompts/                   # Receitas prontas de prompt para criar jogos/telas com IA
 ├── .github/
 │   ├── FUNDING.yml            # Botão oficial de apoio no GitHub
+│   ├── copilot-instructions.md# Instruções automáticas para GitHub Copilot
 │   ├── workflows/ci.yml       # CI automático (.NET 8 build + auditoria de segurança)
 │   └── assets/                # Imagens oficiais do projeto e QR code de apoio
 ├── scripts/
 │   ├── bootstrap.ps1          # Bootstrap Windows (com -CloneRefs opcional)
 │   └── bootstrap.sh           # Bootstrap Linux/macOS (com --clone-refs opcional)
+├── docker/linux-ci/           # Container Docker Linux para builds e testes
 ├── examples/
 │   ├── hello_ps1/             # Esqueleto mínimo de projeto PlayStation 1
-│   └── hello_ps2/             # Esqueleto mínimo de projeto PlayStation 2 (Lua 5.4)
+│   ├── hello_ps2/             # Esqueleto mínimo de projeto PlayStation 2 (Lua 5.4)
+│   ├── demo_ps1/              # Projeto real de referência PS1 3D (código e JSONs)
+│   ├── demo_ps1_2d/           # Projeto real de referência PS1 2D
+│   └── demo_ps2/              # Projeto real de referência PS2 3D (Lua + fontes C)
 ├── Ps1EngineStudio.sln        # Solução .NET (Core + Studio UI + Testes)
 ├── Directory.Build.props      # Configurações compartilhadas de build .NET
 ├── Makefile                   # Alvos de build do runtime PS1
@@ -53,8 +63,14 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 ├── tests/                     # Testes automatizados (.NET / xUnit)
 ├── tools/
 │   ├── verify/                # Scripts de verificação (gates)
-│   └── ps2_captura_android/   # Código-fonte Kotlin/Gradle do app Android (sem modelos/APK)
-├── docs/                      # Documentação técnica em Markdown (sem PDFs)
+│   ├── ps2_captura_android/   # Código-fonte Kotlin/Gradle do app Android (sem modelos/APK)
+│   ├── fonts/                 # Fontes livres (OFL) prontas para uso nos jogos
+│   ├── texture_packs/         # Texturas livres (CC0) prontas para uso
+│   ├── modelos_padrao/        # Modelos 3D base
+│   └── asset3d/, ps2_gs/, ... # 19 pipelines de conversão, depuração e automação PS1/PS2
+├── dados/                     # Catálogo e schemas da bancada
+├── cd/                        # Assets mínimos de smoke-test PS1
+├── docs/                      # Documentação técnica em Markdown + diagramas PNG (sem PDFs)
 ├── skills/                    # Skills auxiliares para agentes
 └── _reversa_sdd/              # Especificações SDD em texto
 ```
@@ -88,18 +104,18 @@ Repositório enxuto (**< 35 MB**) contendo o código-fonte das engines nativas d
 
 ## Instruções para Agentes de IA
 
-Ao abrir este repositório em qualquer ferramenta (Claude Code, Gemini / Antigravity, Cursor, Codex, etc.), leia primeiro:
-1. [`AGENTS.md`](AGENTS.md)
-2. [`ARQUITETURA_DO_PROJETO.md`](ARQUITETURA_DO_PROJETO.md)
-3. [`GATES.md`](GATES.md)
-4. [`PROGRESS.md`](PROGRESS.md)
-5. [`deps.manifest.json`](deps.manifest.json)
+Ao abrir este repositório em qualquer ferramenta (Claude Code, Gemini / Antigravity, Cursor, GitHub Copilot, Codex, etc.), leia primeiro:
+1. [`llms.txt`](llms.txt) e [`AI_CONTEXT.md`](AI_CONTEXT.md)
+2. [`AGENTS.md`](AGENTS.md)
+3. [`ARQUITETURA_DO_PROJETO.md`](ARQUITETURA_DO_PROJETO.md)
+4. [`GATES.md`](GATES.md) e [`deps.manifest.json`](deps.manifest.json)
+5. [`schemas/`](schemas/) e [`prompts/`](prompts/)
 
 ---
 
 ## Limites do GitHub (observação importante)
 
-Este pacote foi montado para ficar bem abaixo do limite do GitHub (**~30 MB total**, nenhum arquivo próximo de 50/100 MB). Caso você adicione arquivos maiores futuramente:
+Este pacote foi montado para ficar enxuto (**~75 MB** em disco, nenhum arquivo próximo de 50/100 MB). Caso você adicione arquivos maiores futuramente:
 - **Git padrão:** limite de **100 MB por arquivo** (aviso a partir de 50 MB).
 - **Acima de 100 MB:** use **Git LFS** (até 2 GB por arquivo no plano gratuito) ou **GitHub Releases** (até 2 GB por anexo, sem inflar o `git clone` — recomendado para executáveis publicados, APKs e pacotes de toolchain).
 

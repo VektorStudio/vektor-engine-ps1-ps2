@@ -1,0 +1,30 @@
+# O container da engine no servidor Linux (ver docker/linux-ci/LEIAME.md).
+#   docker compose -f docker/linux-ci/docker-compose.yml up -d --build
+# O código fica no volume "engine-codigo" (/engine), clonado na 1ª vez do repositório git do servidor Linux
+# (/srv/app-data/engine-ps1ps2/repo.git, que o PC Windows atualiza com git push pelo SSH); o login do Claude Code fica no
+# volume "engine-claude" (/home/engine/.claude). Recriar o container não perde nenhum dos dois.
+name: engine-ps1ps2
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: engine-ps1ps2:local
+    container_name: engine-ps1ps2
+    hostname: engine-ps1ps2
+    restart: unless-stopped
+    # a rede padrão do Docker: o servidor Linux do usuário não tem mais faixas livres para uma rede nova (18/10/2026)
+    network_mode: bridge
+    tty: true
+    stdin_open: true
+    # o servidor do jogo online da engine (ps1cli ps2 servidor --porta 27200), em UDP
+    ports:
+      - "27200:27200/udp"
+    volumes:
+      - engine-codigo:/engine
+      - engine-claude:/home/engine/.claude
+      # o repositório git do servidor Linux (o "origin" do /engine): o PC envia por git push, o container recebe por git pull
+      - /srv/app-data/engine-ps1ps2/repo.git:/repo.git
+volumes:
+  engine-codigo:
+  engine-claude:

@@ -1,0 +1,40 @@
+{
+  "versao": 1,
+  "pedido": "pistol",
+  "pasta": "pistol_3",
+  "nome": "Pistol",
+  "descricao": "Um pequeno ecompactado objeto com uma arma, usado para disparar balas.",
+  "promptImagem": "Pistol",
+  "material": "Metal e plástico",
+  "falas": [
+    {
+      "id": "fala1",
+      "texto": "O que é isso?",
+      "vag": "fala1.vag",
+      "wav": "fala1.wav",
+      "segundos": 1.2
+    },
+    {
+      "id": "fala2",
+      "texto": "É uma arma, para disparar balas.",
+      "vag": "fala2.vag",
+      "wav": "fala2.wav",
+      "segundos": 2.24
+    }
+  ],
+  "semente": 10,
+  "voz": "pf_dora",
+  "alturaMetros": 1,
+  "imagem": "imagem.png",
+  "icone": "icone.png",
+  "textura": "textura.png",
+  "malha": "malha.obj",
+  "faces": 93,
+  "texturaNoProjeto": "pis1",
+  "etapas": [
+    "Ideacao",
+    "Imagens",
+    "Modelagem",
+    "Audio"
+  ]
+}

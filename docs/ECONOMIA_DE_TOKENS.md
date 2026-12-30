@@ -18,7 +18,7 @@ Vale para toda sessão e subagente. O cofre é `<TEMP_DIR>\context_vault` (o `.c
 - `Edit` no trecho; `Write` só para arquivo novo. Juntar as edições do mesmo arquivo em poucas chamadas.
 
 ## Terminal (filtrar na fonte)
-- Build e teste: `cmd > D:/PSX_TEMP/context_vault/last_cmd.log 2>&1; RC=$?; echo "EXIT:$RC"; [ $RC -ne 0 ] && grep -iE "error|fail|fatal|exception|undefined" D:/PSX_TEMP/context_vault/last_cmd.log | tail -n 30`
+- Build e teste: `cmd > <TEMP_DIR>/context_vault/last_cmd.log 2>&1; RC=$?; echo "EXIT:$RC"; [ $RC -ne 0 ] && grep -iE "error|fail|fatal|exception|undefined" <TEMP_DIR>/context_vault/last_cmd.log | tail -n 30`
 - PowerShell: `cmd *> <TEMP_DIR>\context_vault\last_cmd.log; "EXIT:$LASTEXITCODE"; if ($LASTEXITCODE -ne 0) { Select-String -Path <TEMP_DIR>\context_vault\last_cmd.log -Pattern "error|fail|fatal|exception" | Select-Object -Last 30 }`
 - Git: só `git status -s`, `git diff --stat`, `git diff --unified=1 <arq>`, `git log -n 3 --oneline`.
 - JSON e logs: `head`/`tail -n 25`, `sed -n 'a,bp'`, `jq -c 'keys'`, `jq -c '.[0:2]'`. Nunca `cat`/`Get-Content` sem limite.

@@ -1,0 +1,346 @@
+{
+  "Id": "papel",
+  "Title": "Papel PSX",
+  "License": "CC0 1.0 (dom\u00EDnio p\u00FAblico)",
+  "Author": "\u0022PSX Paper Textures 32x32\u0022",
+  "Source": "modelos_e_engines/3d e texturas/3d_e_texturas/psx_paper_textures_32x32px",
+  "Textures": [
+    {
+      "Name": "pa01",
+      "Label": "cream",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa02",
+      "Label": "cream grid black",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_grid_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa03",
+      "Label": "cream grid black hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_grid_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa04",
+      "Label": "cream grid blue",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_grid_blue.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa05",
+      "Label": "cream grid blue hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_grid_blue_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa06",
+      "Label": "cream hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa07",
+      "Label": "cream hole center",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_hole_center.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa08",
+      "Label": "cream lines black",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa09",
+      "Label": "cream lines black hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa10",
+      "Label": "cream lines black margin black",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black_margin_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa11",
+      "Label": "cream lines black margin black hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black_margin_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa12",
+      "Label": "cream lines black margin pink",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa13",
+      "Label": "cream lines black margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_black_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa14",
+      "Label": "cream lines blue",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_blue.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa15",
+      "Label": "cream lines blue hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_blue_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa16",
+      "Label": "cream lines blue margin pink",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_blue_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa17",
+      "Label": "cream lines blue margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_lines_blue_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa18",
+      "Label": "cream margin black",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_margin_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa19",
+      "Label": "cream margin black hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_margin_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa20",
+      "Label": "cream margin pink",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa21",
+      "Label": "cream margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/Cream Paper/Paper_cream_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa22",
+      "Label": "white",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa23",
+      "Label": "white grid black",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_grid_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa24",
+      "Label": "white grid black hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_grid_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa25",
+      "Label": "white grid blue",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_grid_blue.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa26",
+      "Label": "white grid blue hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_grid_blue_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa27",
+      "Label": "white hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa28",
+      "Label": "white hole center",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_hole_center.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa29",
+      "Label": "white lines black",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa30",
+      "Label": "white lines black hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa31",
+      "Label": "white lines black margin black",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black_margin_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa32",
+      "Label": "white lines black margin black hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black_margin_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa33",
+      "Label": "white lines black margin pink",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa34",
+      "Label": "white lines black margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_black_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa35",
+      "Label": "white lines blue",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_blue.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa36",
+      "Label": "white lines blue hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_blue_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa37",
+      "Label": "white lines blue margin pink",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_blue_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa38",
+      "Label": "white lines blue margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_lines_blue_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa39",
+      "Label": "white margin black",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_margin_black.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa40",
+      "Label": "white margin black hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_margin_black_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa41",
+      "Label": "white margin pink",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_margin_pink.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pa42",
+      "Label": "white margin pink hole",
+      "Original": "PSX Paper Textures 32x32px/White Paper/Paper_white_margin_pink_hole.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    }
+  ],
+  "VramBytes": 22848
+}

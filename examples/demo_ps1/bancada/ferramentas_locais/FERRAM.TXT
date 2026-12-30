@@ -1,0 +1,9 @@
+ANALOG.EXE|Disco de serviço do controle analógico (Sony, Europa)|o teste oficial do DualShock: botões, analógicos e motores
+PSXTEST.EXE|psxtest (Haunted, 2012)|3 músicas para os alto-falantes, pixels mortos e os botões
+RRTEST.EXE|RetroRegen PS1 Test (completo)|a suíte de teste de hardware da Retro Regen (sem modificar)
+RRLITE.EXE|RetroRegen PS1 Test (leve)|a versão leve da suíte da Retro Regen (sem modificar)
+JOYMON.EXE|joymon (monitor pela porta do controle)|conversa com o PC por um cabo na porta do controle (veja o README do joymon)
+PT_BENCH.EXE|ps1-tests: GPU benchmark|a velocidade de desenho do GPU, na tela
+PT_TRIAN.EXE|ps1-tests: triângulo girando|o desenho com buffer duplo, na tela
+PT_TRANS.EXE|ps1-tests: transparência|os 4 modos de mistura do GPU, na tela
+PT_STERE.EXE|ps1-tests: som estéreo|vozes tocadas na esquerda e na direita

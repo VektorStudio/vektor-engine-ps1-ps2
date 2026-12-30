@@ -1,0 +1,70 @@
+RETRO REGEN PLAYSTATION HARDWARE TEST SUITE - FREEWARE LICENSE
+Version 0.1.23. Copyright (c) 2026 Retro Regen. All rights reserved.
+
+"The Software" means the files rrtest.exe, rrlite.exe, RetroRegen-PS1-Test.cue
+and RetroRegen-PS1-Test.bin and the documentation distributed with them.
+
+1. PERMITTED USE
+   You may download and use the Software free of charge for any lawful
+   purpose, including commercial use such as testing consoles in a repair
+   or resale business. You may copy it to your own memory cards, discs,
+   devices, and backups.
+
+2. SHARING
+   You may redistribute the Software only as the complete, unmodified ZIP
+   archive, including this license, and only free of charge. A link to
+   https://retroregen.com is appreciated.
+
+3. WHAT IS NOT PERMITTED
+   You may not:
+   a. sell, rent, or license the Software, or charge for access to it,
+      whether on its own, on a disc or card, or bundled with other products.
+      Charging for a repair or testing service in which you use the Software
+      is permitted;
+   b. modify, translate, or create derivative versions of the Software, or
+      remove or alter its branding, copyright, or version information;
+   c. present the Software, or results it produces, as certification,
+      approval, or endorsement by Retro Regen of any console, accessory,
+      seller, or listing.
+
+4. BRANDING
+   The Retro Regen name, logo, mascot, and artwork are the property of Retro
+   Regen. This license grants no right to use them apart from distributing
+   the unmodified Software as described above.
+
+5. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, ACCURACY OF RESULTS, AND
+   NONINFRINGEMENT. A PASSING OR FAILING RESULT IS NOT A GUARANTEE OF THE
+   CONDITION OF ANY HARDWARE.
+
+6. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL RETRO REGEN BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, INCLUDING DAMAGE TO HARDWARE, LOSS OF DATA, OR LOSS OF PROFIT,
+   ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR ITS USE. YOU USE THE
+   SOFTWARE, AND RUN IT ON YOUR EQUIPMENT, AT YOUR OWN RISK.
+
+7. TERMINATION
+   This license ends automatically if you breach it. Retro Regen may release
+   later versions under different terms.
+
+8. GOVERNING LAW
+   This license is governed by the laws of the State of Texas, United
+   States, without regard to its conflict-of-law rules, except where
+   applicable law requires otherwise. Subject to any non-waivable rights or
+   mandatory jurisdiction and venue requirements, any legal action arising
+   from or relating to this license or the Software shall be brought
+   exclusively in a state court of competent jurisdiction in Fort Bend
+   County, Texas, or, where federal subject-matter jurisdiction exists, in
+   the United States District Court for the Southern District of Texas,
+   Houston Division. You and Retro Regen consent to the personal
+   jurisdiction of those courts. If any provision of this license is found
+   unenforceable, the remaining provisions remain in effect to the extent
+   permitted by applicable law.
+
+The Software is built with the PSn00bSDK, which keeps its own Mozilla Public
+License 2.0. That component and its terms are listed in THIRD-PARTY-NOTICES.txt
+and reproduced in full in the licenses/ folder. This Retro Regen license
+applies to the Retro Regen code and artwork only and does not override the
+PSn00bSDK license for its code.

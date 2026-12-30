@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vektor Engine PS1 Game Flow (game_flow.json)",
+  "type": "object",
+  "required": ["title"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "initial_room": { "type": "integer", "minimum": 1 },
+    "show_title_screen": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

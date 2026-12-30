@@ -1,0 +1,122 @@
+{
+  "Id": "padrao",
+  "Title": "Padr\u00E3o do Studio",
+  "License": "pr\u00F3pria (gerada no projeto)",
+  "Author": "Studio (c\u00F3digo pr\u00F3prio)",
+  "Source": "src/Ps1Engine.Core/Textures/TexturasPadrao.cs",
+  "Textures": [
+    {
+      "Name": "pd01",
+      "Label": "pele clara",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd02",
+      "Label": "pele m\u00E9dia",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd03",
+      "Label": "pele escura",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd04",
+      "Label": "tecido (trama)",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd05",
+      "Label": "jeans",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd06",
+      "Label": "couro",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd07",
+      "Label": "madeira",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 128,
+      "Height": 128,
+      "Bpp": 8
+    },
+    {
+      "Name": "pd08",
+      "Label": "metal escovado",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd09",
+      "Label": "pedra",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 128,
+      "Height": 128,
+      "Bpp": 8
+    },
+    {
+      "Name": "pd10",
+      "Label": "terra",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd11",
+      "Label": "grama",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd12",
+      "Label": "tijolo",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 128,
+      "Height": 128,
+      "Bpp": 8
+    },
+    {
+      "Name": "pd13",
+      "Label": "concreto",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    },
+    {
+      "Name": "pd14",
+      "Label": "ferrugem",
+      "Original": "gerada (src/Ps1Engine.Core/Textures/TexturasPadrao.cs)",
+      "Width": 64,
+      "Height": 64,
+      "Bpp": 4
+    }
+  ],
+  "VramBytes": 73568
+}

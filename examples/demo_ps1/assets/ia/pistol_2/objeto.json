@@ -1,0 +1,30 @@
+{
+  "versao": 1,
+  "pedido": "pistol",
+  "pasta": "pistol_2",
+  "nome": "Pistol",
+  "descricao": "Um dispositivo compacto com múltiplas balas.",
+  "promptImagem": "pistol.png",
+  "material": "Metal e plástico",
+  "falas": [
+    {
+      "id": "fala1",
+      "texto": "Aqui está sua arma.",
+      "vag": "",
+      "wav": "",
+      "segundos": 0
+    }
+  ],
+  "semente": 7,
+  "voz": "pf_dora",
+  "alturaMetros": 1,
+  "imagem": "",
+  "icone": "",
+  "textura": "",
+  "malha": "",
+  "faces": 0,
+  "texturaNoProjeto": "",
+  "etapas": [
+    "Ideacao"
+  ]
+}

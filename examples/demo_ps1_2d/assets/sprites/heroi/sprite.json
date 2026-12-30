@@ -1,0 +1,138 @@
+{
+  "fps": 8,
+  "animacoes": [
+    {
+      "nome": "parado",
+      "ini": 0,
+      "n": 2,
+      "fps": 3,
+      "laco": true
+    },
+    {
+      "nome": "andar",
+      "ini": 2,
+      "n": 4,
+      "fps": 10,
+      "laco": true
+    },
+    {
+      "nome": "pular",
+      "ini": 6,
+      "n": 1,
+      "fps": 1,
+      "laco": true
+    },
+    {
+      "nome": "ataque",
+      "ini": 7,
+      "n": 3,
+      "fps": 12,
+      "laco": false
+    },
+    {
+      "nome": "dano",
+      "ini": 10,
+      "n": 1,
+      "fps": 1,
+      "laco": true
+    }
+  ],
+  "caixas": [
+    {
+      "quadro": 0,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 1,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 2,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 3,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 4,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 5,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 6,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 7,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 8,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 9,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 10,
+      "tipo": "corpo",
+      "x": -5,
+      "y": -22,
+      "w": 10,
+      "h": 22
+    },
+    {
+      "quadro": 8,
+      "tipo": "golpe",
+      "x": 4,
+      "y": -16,
+      "w": 14,
+      "h": 8
+    }
+  ]
+}

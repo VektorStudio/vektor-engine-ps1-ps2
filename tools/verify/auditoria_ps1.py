@@ -69,7 +69,7 @@ def fora_do_build(p: au.Projeto) -> list[au.Achado]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    temp = Path("D:/PSX_TEMP") if Path("D:/").exists() else Path(os.environ.get("TEMP", "."))
+    temp = Path("<TEMP_DIR>") if Path("D:/").exists() else Path(os.environ.get("TEMP", "."))
     ap.add_argument("--saida", type=Path, default=temp / "auditoria_ps1" / time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--gravar-base", action="store_true")
     ap.add_argument("--sem-analyzer", action="store_true")

@@ -1,0 +1,12 @@
+# Regras do Projeto para Cursor / Windsurf / IDEs com IA
+Leia e siga integralmente:
+1. AGENTS.md
+2. AI_CONTEXT.md
+3. deps.manifest.json
+
+Resumo obrigatorio:
+- Idioma de respostas e comentarios tecnicos: portugues do Brasil.
+- PS1: sem float/double no codigo de console (ponto fixo Q12/Q16.16), sem malloc no laco principal, RAM <= 2 MB.
+- PS2: modo entrega (PS2_ENTREGA) sem autotestes graficos de boot e ID aleatorio no SYSTEM.CNF.
+- Seguranca: NUNCA adicionar PDFs, BIOS (SCPH*, *.BIN), executaveis/APKs, local.properties, caminhos pessoais (<USER_HOME> IPs privados reais ou tokens.
+- Provas reais: valide sempre com dotnet build/test ou python tools/verify/verify.py.

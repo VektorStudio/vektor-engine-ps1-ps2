@@ -1,0 +1,234 @@
+{
+  "Id": "prototipo",
+  "Title": "Prot\u00F3tipo",
+  "License": "CC0 1.0 (dom\u00EDnio p\u00FAblico)",
+  "Author": "GameDev Market / \u0022Prototyping Textures 32x32\u0022",
+  "Source": "modelos_e_engines/3d e texturas/3d_e_texturas/prototyping_textures_32x32px",
+  "Textures": [
+    {
+      "Name": "pr01",
+      "Label": "black",
+      "Original": "Prototype_black_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr02",
+      "Label": "blue",
+      "Original": "Prototype_blue_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr03",
+      "Label": "blue persian",
+      "Original": "Prototype_blue_persian_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr04",
+      "Label": "checkers 01",
+      "Original": "Prototype_checkers_01_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr05",
+      "Label": "checkers 02",
+      "Original": "Prototype_checkers_02_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr06",
+      "Label": "checkers 03",
+      "Original": "Prototype_checkers_03_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr07",
+      "Label": "checkers 04",
+      "Original": "Prototype_checkers_04_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr08",
+      "Label": "cyan",
+      "Original": "Prototype_cyan_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr09",
+      "Label": "cyan fountain",
+      "Original": "Prototype_cyan_fountain_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr10",
+      "Label": "green",
+      "Original": "Prototype_green_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr11",
+      "Label": "green lime",
+      "Original": "Prototype_green_lime_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr12",
+      "Label": "grey",
+      "Original": "Prototype_grey_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr13",
+      "Label": "grey dark",
+      "Original": "Prototype_grey_dark_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr14",
+      "Label": "orange",
+      "Original": "Prototype_orange_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr15",
+      "Label": "orange ochre",
+      "Original": "Prototype_orange_ochre_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr16",
+      "Label": "pink",
+      "Original": "Prototype_pink_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr17",
+      "Label": "purple",
+      "Original": "Prototype_purple_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr18",
+      "Label": "red",
+      "Original": "Prototype_red_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr19",
+      "Label": "red carmine",
+      "Original": "Prototype_red_carmine_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr20",
+      "Label": "symbol cross",
+      "Original": "Prototype_symbol_cross_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr21",
+      "Label": "symbol no",
+      "Original": "Prototype_symbol_no_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr22",
+      "Label": "symbol skull",
+      "Original": "Prototype_symbol_skull_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr23",
+      "Label": "transparent",
+      "Original": "Prototype_transparent_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr24",
+      "Label": "trigger",
+      "Original": "Prototype_trigger_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr25",
+      "Label": "water",
+      "Original": "Prototype_water_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr26",
+      "Label": "white",
+      "Original": "Prototype_white_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr27",
+      "Label": "yellow",
+      "Original": "Prototype_yellow_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    },
+    {
+      "Name": "pr28",
+      "Label": "yellow gold",
+      "Original": "Prototype_yellow_gold_32x32px.png",
+      "Width": 32,
+      "Height": 32,
+      "Bpp": 4
+    }
+  ],
+  "VramBytes": 15232
+}

@@ -1,0 +1,13 @@
+{
+  "sobre": "o pior ponto do robô de cada sala no gate de sala (verify.py sala), em linhas do quadro",
+  "salas": {
+    "1": {
+      "comLanterna": 445,
+      "semLanterna": 366,
+      "x": -1.8,
+      "z": 1.2,
+      "pontos": 19,
+      "data": "2026-12-03"
+    }
+  }
+}

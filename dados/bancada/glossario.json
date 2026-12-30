@@ -1,0 +1,23 @@
+{
+  "jitter": "variação do tempo de leitura",
+  "sled": "carrinho do leitor (leva a lente do centro à borda do disco)",
+  "focus lock": "foco travado (a lente achou a superfície do disco)",
+  "spindle": "motor que gira o disco",
+  "seek": "busca (o carrinho vai até um setor distante)",
+  "tracking": "acompanhamento da trilha (a lente segue a espiral do disco)",
+  "pickup": "unidade óptica / leitor (o conjunto lente + laser)",
+  "LBA": "endereço do setor no disco (bloco lógico)",
+  "CRC32": "soma de conferência de 32 bits (dois blocos iguais dão o mesmo CRC)",
+  "March C-": "teste de memória que escreve e lê padrões subindo e descendo pelos endereços",
+  "scratchpad": "memória rápida de 16 KB dentro do EE (1 KB no PS1)",
+  "RDRAM": "a memória principal de 32 MB do PS2",
+  "GS": "o processador gráfico do PS2 (4 MB de memória de vídeo)",
+  "VU0 / VU1": "as unidades vetoriais do PS2 (contas de 3D)",
+  "Mechacon": "o microcontrolador do leitor do PS2 (versão diz a família do console)",
+  "NVM": "a memória não volátil do Mechacon (configuração do console; a bancada só lê)",
+  "DEV9": "a baia de expansão do PS2 (rede e HD)",
+  "IC LINK / RINK": "link protetor: um fusível pequeno com corrente nominal",
+  "termistor": "proteção que aumenta a resistência quando esquenta (volta sozinha)",
+  "ROMVER": "a versão da BIOS gravada na ROM (versão, região, data)",
+  "OPL": "Open PS2 Loader (carregador de jogos e de apps pelo pendrive, HD ou rede)"
+}

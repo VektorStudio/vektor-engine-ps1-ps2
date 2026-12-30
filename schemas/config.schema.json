@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vektor Engine Environment Config (config.json)",
+  "type": "object",
+  "properties": {
+    "duckstation_path": { "type": "string" },
+    "bios_path": { "type": "string" },
+    "toolchain_path": { "type": "string" },
+    "fast_boot": { "type": "boolean" },
+    "launch_args": { "type": "string" },
+    "default_project_path": { "type": "string" },
+    "last_project_path": { "type": "string" },
+    "last_ps2_project_path": { "type": "string" },
+    "last_platform": { "type": "string", "enum": ["PS1", "PS2"] },
+    "last_cue_path": { "type": "string" },
+    "auto_run_after_build": { "type": "boolean" },
+    "tema_visual": { "type": "string" },
+    "idioma": { "type": "string" }
+  },
+  "additionalProperties": true
+}

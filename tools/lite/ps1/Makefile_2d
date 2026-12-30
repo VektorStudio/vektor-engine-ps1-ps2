@@ -1,0 +1,70 @@
+# Compila o SDK binário 2D do PS1 para a Vektor Engine Lite (lib/libvektor_ps1_2d.a) sem incluir dados de jogo.
+.DEFAULT_GOAL := all
+
+LITE_2D_MK := $(abspath $(lastword $(MAKEFILE_LIST)))
+ROOT ?= $(abspath $(dir $(LITE_2D_MK))/../../..)
+PROJ_2D := $(ROOT)/projects/MeuJogoPS1_2D
+ENGINE_DIR := $(ROOT)/engines/ps1
+SDK_DIR := $(ROOT)/sdk
+
+TOOLCHAIN := $(ROOT)/tools/toolchains/ps1/bin
+CC := "$(TOOLCHAIN)/mipsel-none-elf-gcc.exe"
+AR := "$(TOOLCHAIN)/mipsel-none-elf-ar.exe"
+
+LITE_BUILD_DIR ?= D:/PSX_TEMP/vektor_lite_ps1_2d
+OUT_DIR ?= $(ROOT)/VektorEngineLite/PS1
+LITE_LIB_DIR := $(OUT_DIR)/lib
+INC_2D_DIR := $(OUT_DIR)/include/engine_2d
+LITE_LIB := $(LITE_LIB_DIR)/libvektor_ps1_2d.a
+
+CFLAGS := -O2 -march=r3000 -mabi=32 -EL -msoft-float -mno-gpopt -nostdlib -mdivide-breaks -fdelayed-branch \
+	-fno-builtin -Wall -Wextra -Werror -fno-strict-aliasing -Wdouble-promotion -D__NO_FLOAT__ \
+	-std=c99 -ffreestanding -ffunction-sections -fdata-sections
+
+INCLUDES := -I$(PROJ_2D)/include -I$(ENGINE_DIR)/include -I$(SDK_DIR)/include
+
+ENGINE_2D_CSRCS := main2d.c tela2d_ps1.c nucleo2d.c nucleo2d_teste.c video2d.c
+SDK_CSRCS := psxgpu_drawing.c psxgpu_env.c psxgpu_image.c psxgpu_font.c psxgpu_common.c psxgte_isin.c \
+	psxspu_common.c psxetc_interrupts.c libc_string.c libc_vsprintf.c psxgpu_font_data.c \
+	psxgte_matrix.c ps1_libc.c psxcd_common.c psxcd_cdread.c psxcd_misc.c psxcd_isofs.c \
+	psxpress_mdec.c psxpress_vlc.c psxpress_vlc2.c
+SDK_ASRCS := crt0.s psxgte_initgeom.s psxgte_squareroot.s psxgte_vector.s psxgte_matrix_ops.s \
+	psxapi_syscalls.s psxapi_sys.s libc_memset.s psxapi_stdio.s psxapi_drivers.s \
+	ps1_kernel_context.s ps1_setjmp.s ps1_math_fast.s ps1_gte_ops.s psxpress_vlc_gte.s
+
+OBJS := $(ENGINE_2D_CSRCS:%.c=$(LITE_BUILD_DIR)/e2d_%.o) \
+	$(LITE_BUILD_DIR)/eng_fmv.o \
+	$(SDK_CSRCS:%.c=$(LITE_BUILD_DIR)/sdk_%.o) \
+	$(SDK_ASRCS:%.s=$(LITE_BUILD_DIR)/sdk_%.o)
+
+.PHONY: all headers clean
+all: headers $(LITE_LIB)
+
+headers:
+	@mkdir -p "$(INC_2D_DIR)"
+	cp -f $(PROJ_2D)/include/*.h "$(INC_2D_DIR)/"
+	cp -f $(ROOT)/VektorEngineLite/PS1/templates/ps1_custom.ld "$(OUT_DIR)/templates/starter_2d/ps1_custom.ld"
+
+$(LITE_BUILD_DIR)/e2d_%.o: $(PROJ_2D)/src/%.c
+	@mkdir -p "$(LITE_BUILD_DIR)"
+	$(CC) $(CFLAGS) -fmacro-prefix-map=$(PROJ_2D)/= $(INCLUDES) -c $< -o $@
+
+$(LITE_BUILD_DIR)/eng_fmv.o: $(ENGINE_DIR)/src/fmv.c
+	@mkdir -p "$(LITE_BUILD_DIR)"
+	$(CC) $(CFLAGS) -fmacro-prefix-map=$(ENGINE_DIR)/= $(INCLUDES) -c $< -o $@
+
+$(LITE_BUILD_DIR)/sdk_%.o: $(SDK_DIR)/src/%.c
+	@mkdir -p "$(LITE_BUILD_DIR)"
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(LITE_BUILD_DIR)/sdk_%.o: $(SDK_DIR)/src/%.s
+	@mkdir -p "$(LITE_BUILD_DIR)"
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(LITE_LIB): $(OBJS)
+	@mkdir -p "$(LITE_LIB_DIR)"
+	rm -f $@
+	$(AR) rcs $@ $^
+
+clean:
+	rm -rf "$(LITE_BUILD_DIR)"
