@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check forbidden files (PDF, BIOS, binaries, APK)
+      - name: Check forbidden files (PDF, BIOS, binaries, APK, keystores)
         run: |
           set -e
-          FORBIDDEN=$(git ls-files | grep -Ei '(\.(pdf|exe|dll|apk|iso|bin|o|a|elf)$|(^|/)bios(/|$)|SCPH|local\.properties$)' || true)
+          FORBIDDEN=$(git ls-files | grep -Ei '(\.(pdf|exe|dll|apk|aab|iso|bin|o|a|elf|jks|keystore)$|(^|/)bios(/|$)|SCPH|local\.properties$)' || true)
           if [ -n "$FORBIDDEN" ]; then
             echo "ERROR: Forbidden files detected in repository:"
             echo "$FORBIDDEN"
@@ -35,12 +35,39 @@ jobs:
           fi
           echo "OK: Zero personal paths or secret patterns found."
 
-      - name: Check Python syntax in tools/verify
+      - name: Validate Python AST (all tools/**/*.py) and JSON schemas
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: |
-          python -m py_compile tools/verify/*.py
+          python - <<'PY'
+          import ast, json, pathlib, sys
+          py_errs = 0
+          py_ok = 0
+          for p in sorted(pathlib.Path("tools").rglob("*.py")):
+              try:
+                  ast.parse(p.read_text(encoding="utf-8", errors="replace"), filename=str(p))
+                  py_ok += 1
+              except SyntaxError as e:
+                  print(f"PY ERROR {p}: {e}", file=sys.stderr)
+                  py_errs += 1
+          j_errs = 0
+          j_ok = 0
+          for folder in ("schemas", "examples", "dados"):
+              base = pathlib.Path(folder)
+              if not base.exists():
+                  continue
+              for p in sorted(base.rglob("*.json")):
+                  try:
+                      json.loads(p.read_text(encoding="utf-8"))
+                      j_ok += 1
+                  except Exception as e:
+                      print(f"JSON ERROR {p}: {e}", file=sys.stderr)
+                      j_errs += 1
+          print(f"OK: {py_ok} Python files, {j_ok} JSON files validated.")
+          if py_errs or j_errs:
+              sys.exit(1)
+          PY
 
   dotnet-build:
     name: .NET 8 Build (Release)
@@ -58,3 +85,7 @@ jobs:
 
       - name: Build solution (Release)
         run: dotnet build Ps1EngineStudio.sln -c Release --no-restore
+
+      - name: Run unit tests (diagnostic on headless Linux)
+        continue-on-error: true
+        run: dotnet test Ps1EngineStudio.sln -c Release --no-build --verbosity minimal

@@ -1,0 +1,34 @@
+name: Sugerir Melhoria ou Recurso
+description: Proponha uma nova funcionalidade para as engines PS1/PS2, Studio ou ferramentas.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: alvo
+    attributes:
+      label: Alvo principal
+      options:
+        - PlayStation 1 (PS1)
+        - PlayStation 2 (PS2)
+        - Ambos (PS1 e PS2)
+        - Vektor Studio / CLI
+        - App Android / Captura
+        - Blueprint / IA / Documentação
+    validations:
+      required: true
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve?
+      placeholder: Explique o caso de uso e por que melhora o fluxo de desenvolvimento ou desempenho no console.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta técnica e restrições de hardware
+      placeholder: Descreva a ideia, impacto em RAM/VRAM (PS1 <= 2 MB RAM / PS2 <= 4 MB VRAM) e se estende algo já existente.
+    validations:
+      required: true

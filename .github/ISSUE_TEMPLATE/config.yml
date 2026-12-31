@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🌐 Site Oficial Vektor Studios (Notícias, Downloads e Testes)
+    url: https://vektorstudios.blogspot.com/
+    about: Acompanhe devlogs, builds de teste e demonstrações em PS1 e PS2 reais.
+  - name: 💚 Apoiar o Desenvolvimento (LivePix)
+    url: https://livepix.gg/vektorstudios
+    about: Apoie financeiramente a evolução contínua das engines open-source de PS1 e PS2.

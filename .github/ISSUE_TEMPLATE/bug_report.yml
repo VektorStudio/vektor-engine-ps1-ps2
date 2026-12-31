@@ -1,0 +1,57 @@
+name: Relatar Bug
+description: Informe um erro no Studio, nas engines PS1/PS2, nos pipelines ou no app Android.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! Preencha os campos abaixo (nunca anexe BIOS, PDFs comerciais ou caminhos/IPs pessoais).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afetada
+      options:
+        - Engine PS1 (C99 / runtime / sdk)
+        - Engine PS2 (C99 / VU1 / Lua / modelo3d)
+        - Vektor Studio (Avalonia / .NET 8)
+        - CLI (ps1cli) ou pipelines (tools/)
+        - App Android (tools/ps2_captura_android)
+        - Documentação / Blueprint / CI
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ambiente
+    attributes:
+      label: Onde o problema aconteceu?
+      options:
+        - Console físico real (PS1 ou PS2)
+        - Emulador — DuckStation (PS1)
+        - Emulador — PCSX2 (PS2)
+        - Emulador — Play! (PS2)
+        - Desktop — Windows
+        - Desktop — Linux / Docker
+        - Desktop — macOS
+        - Celular Android
+    validations:
+      required: true
+
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição e passos para reproduzir
+      placeholder: |
+        1. Comando ou ação executada
+        2. Resultado esperado
+        3. Resultado obtido
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / saída real do comando
+      description: Cole a saída do terminal (remova caminhos pessoais ou IPs da sua rede antes de enviar).
+      render: shell
