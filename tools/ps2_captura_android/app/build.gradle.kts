@@ -6,7 +6,6 @@ plugins {
 android {
     namespace = "br.ps2engine.captura"
     compileSdk = 35
-    buildToolsVersion = "36.0.0" // a que já está instalada no SDK do usuário
 
     defaultConfig {
         applicationId = "br.ps2engine.captura"
@@ -14,7 +13,7 @@ android {
         targetSdk = 35
         versionCode = 10
         versionName = "1.9"
-        // arm64-v8a (celulares modernos como A52s 5G) + armeabi-v7a (celulares Android 32 bits mais antigos/simples)
+        // arm64-v8a (celulares modernos 64 bits) + armeabi-v7a (celulares Android 32 bits)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 

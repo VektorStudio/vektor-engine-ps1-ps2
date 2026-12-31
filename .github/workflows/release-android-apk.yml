@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag da GitHub Release onde anexar o APK (ex.: v1.0.0; deixe vazio para apenas gerar Artifact)"
+        required: false
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Android Capture APK (Release)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Download MediaPipe & Vosk models (Apache-2.0)
+        run: |
+          chmod +x tools/ps2_captura_android/baixar_modelos.sh
+          sh tools/ps2_captura_android/baixar_modelos.sh
+
+      - name: Run JVM unit tests and build Release APK
+        working-directory: tools/ps2_captura_android
+        run: |
+          gradle testDebugUnitTest assembleRelease --no-daemon
+
+      - name: Package APK + SHA-256
+        id: pkg
+        shell: bash
+        run: |
+          mkdir -p dist/android
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            TAG="${{ inputs.release_tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v1.0.0"
+          fi
+          APK_NAME="vektor-captura-android-${TAG}.apk"
+          cp tools/ps2_captura_android/app/build/outputs/apk/release/app-release.apk "dist/android/${APK_NAME}"
+          (cd dist/android && sha256sum "${APK_NAME}" > "${APK_NAME}.sha256")
+          ls -lh dist/android/
+          cat "dist/android/${APK_NAME}.sha256"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vektor-captura-android-${{ steps.pkg.outputs.tag }}
+          path: dist/android/*
+
+      - name: Attach APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.pkg.outputs.tag }}
+          files: dist/android/*

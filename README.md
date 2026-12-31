@@ -243,8 +243,11 @@ Este projeto é **aberto a sugestões, correções de bugs, melhorias de código
 │   ├── FUNDING.yml            # Botão oficial de apoio no GitHub
 │   ├── copilot-instructions.md# Instruções automáticas para GitHub Copilot
 │   ├── ISSUE_TEMPLATE/        # Templates estruturados de Bug e Feature
-│   ├── workflows/ci.yml       # CI automático (.NET 8 build + auditoria de segurança)
+│   ├── workflows/             # CI (.NET 8 + segurança), Build Linux .deb e Build Android APK
 │   └── assets/                # Logo, GIFs do Viewport 3D, capturas da UI e QR code
+├── releases/
+│   ├── linux-deb/             # Guia, checksums e build dos pacotes .deb (Debian/Ubuntu/Mint)
+│   └── android/               # Guia, build e distribuição do app Android (.apk)
 ├── scripts/
 │   ├── bootstrap.ps1          # Bootstrap Windows (com -CloneRefs opcional)
 │   └── bootstrap.sh           # Bootstrap Linux/macOS (com --clone-refs opcional)
@@ -301,11 +304,9 @@ Este projeto é **aberto a sugestões, correções de bugs, melhorias de código
    ```powershell
    python tools/verify/verify.py dotnet
    ```
-5. **Empacotar instaladores Debian / Ubuntu (`.deb` `amd64`) nativamente no Linux:**
-   ```bash
-   ./tools/lite/build_deb_linux.sh todas 1.0.0 ./dist/deb
-   ```
-   Ou gere os pacotes `.deb` direto na nuvem em **Actions → Build Linux Debian (.deb) → Run workflow** (também anexados automaticamente nas **GitHub Releases** a cada tag `v*`).
+5. **Empacotar instaladores Linux (`.deb`) e Android (`.apk`):**
+   - **Linux Debian/Ubuntu (`.deb`):** veja [`releases/linux-deb/README.md`](releases/linux-deb/README.md) ou rode `./tools/lite/build_deb_linux.sh todas 1.0.0 ./dist/deb` (ou **Actions → Build Linux Debian (.deb) → Run workflow**).
+   - **Android (`.apk`):** veja [`releases/android/README.md`](releases/android/README.md) ou rode **Actions → Build Android APK → Run workflow** (compila e anexa o `.apk` automaticamente na Release `v1.0.0`!).
 
 ---
 
