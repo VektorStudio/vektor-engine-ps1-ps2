@@ -20,7 +20,7 @@
 <p>
   <a href="https://livepix.gg/vektorstudios"><img src="https://img.shields.io/badge/%E2%99%A1%20SPONSOR-LIVEPIX-e91e8c?style=for-the-badge" alt="Sponsor LivePix" /></a>
   &nbsp;
-  <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-LINUX%20.DEB%20(v1.0.0)-2ea44f?style=for-the-badge" alt="Download Linux .deb" /></a>
+  <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-LINUX%20.DEB%20%2B%20APK%20(v1.0.0)-2ea44f?style=for-the-badge" alt="Download Linux .deb e Android APK" /></a>
   &nbsp;
   <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/SITE%20OFICIAL-VEKTOR%20STUDIOS-5865F2?style=for-the-badge" alt="Site Oficial Vektor Studios" /></a>
 </p>
@@ -31,8 +31,8 @@
   <a href="#interface-gr%C3%A1fica-abas-e-op%C3%A7%C3%B5es">Interface &amp; Abas</a> ·
   <a href="#qualidades-e-capacidade-real-da-engine">Qualidades</a> ·
   <a href="#requisitos-de-hardware-pc--notebook">Requisitos</a> ·
+  <a href="#programas-necess%C3%A1rios-depend%C3%AAncias-e-origem">Dependências</a> ·
   <a href="#roadmap--o-que-pode-e-ser%C3%A1-melhorado">Roadmap</a> ·
-  <a href="#in%C3%ADcio-r%C3%A1pido-humanos-ou-ia">Início Rápido</a> ·
   <a href="#apoie-o-desenvolvimento-da-engine">Apoie</a>
 </p>
 
@@ -177,6 +177,26 @@ A **Vektor Engine** foi projetada para rodar bem até em notebooks modestos no m
 
 ---
 
+## Programas Necessários, Dependências e Origem
+
+Todas as dependências, links oficiais, checksums SHA-256, licenças e notas de origem estão detalhadas em **[`DEPENDENCIAS_E_CREDITOS.md`](DEPENDENCIAS_E_CREDITOS.md)** e estruturadas para leitura automática por IAs em **[`deps.manifest.json`](deps.manifest.json)**.
+
+### Resumo dos programas e downloads oficiais
+| Categoria | Programas / Pacotes | Links Oficiais |
+|---|---|---|
+| **Base (obrigatório)** | `.NET 8 SDK`, `Python 3.10+`, `Git` | [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) · [Python](https://www.python.org/downloads/) · [Git](https://git-scm.com/downloads) |
+| **Compilação & Mídia** | `GNU Make + GCC`, `FFmpeg`, `Lua 5.4.6` | [w64devkit (Win)](https://github.com/skeeto/w64devkit) · [FFmpeg](https://ffmpeg.org/download.html) · [Lua 5.4.6](https://www.lua.org/ftp/lua-5.4.6.tar.gz) |
+| **Toolchains Consoles** | `PSn00bSDK` + `psxavenc` (PS1) · `ps2dev/ps2sdk` + `ps2sdk-ports` (PS2) | [PSn00bSDK](https://github.com/Lameguy64/PSn00bSDK) · [psxavenc](https://github.com/WonderfulToolchain/psxavenc/releases) · [ps2dev](https://github.com/ps2dev/ps2dev/releases) · [ps2sdk-ports](https://github.com/ps2dev/ps2sdk-ports) |
+| **Emuladores** | `DuckStation` (PS1) · `Play!` (PS2 HLE) · `PCSX2` (PS2) | [DuckStation](https://github.com/stenzek/duckstation/releases) · [Play!](https://purei.org/downloads.php) · [PCSX2](https://pcsx2.net/downloads/) |
+| **Áudio & Assets Livres** | `FluidR3_GM` SoundFont (MIT, Debian), fontes OFL (`tools/fonts/`), texturas CC0 (`tools/texture_packs/`) | [FluidR3_GM (Debian)](https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-6_all.deb) (`python tools/ps2_setup/soundfont.py`) |
+| **Bibliotecas .NET (NuGet)** | `Avalonia 11.0.10`, `AvaloniaEdit 11.0.6`, `SkiaSharp 2.88.7`, `CommunityToolkit.Mvvm 8.4.2`, `WebView2`, `xUnit` | Restauradas automaticamente via `dotnet restore Ps1EngineStudio.sln` ([NuGet.org](https://www.nuget.org/)) |
+| **App Android (Captura Wi-Fi)** | APK pronto em [Releases (`v1.0.0`)](https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest) · Modelos MediaPipe + Vosk PT-BR (Apache-2.0) | [Android Studio](https://developer.android.com/studio) · `sh tools/ps2_captura_android/baixar_modelos.sh` |
+| **Módulos IA (100% opcionais)** | `llama.cpp`, `stable-diffusion.cpp`, `Qwen2.5/3`, `FLUX.1-schnell`, `SD 1.5`, `Kokoro`, `Depth-Anything V2 Small`, `LaMa`, `TripoSR`, `ACE-Step 1.5` | Catálogo completo com links e licenças em [`DEPENDENCIAS_E_CREDITOS.md`](DEPENDENCIAS_E_CREDITOS.md) e `src/Ps1Engine.Core/Producao/ia_*_catalogo.json` |
+| **Referências PS2 (opcional)** | `AthenaEnv`, `OpenKh`, `ps2-tim2-tool`, `ps2sdk-ports`, `tyra` | Clonadas sob demanda com `bootstrap.ps1 -CloneRefs` ou `bootstrap.sh --clone-refs` |
+| **Instaladores Prontos** | `.deb` Linux `amd64` (PS1 Lite + PS2 Lite) + APK Android (`v1.0.0`) | **[GitHub Releases (Latest)](https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest)** |
+
+---
+
 ## Roadmap — O que pode e será melhorado
 
 Este é um projeto vivo e em evolução contínua. Entre os pontos que podem e serão aprimorados ao longo do tempo pela comunidade e pelos mantenedores:
@@ -207,6 +227,7 @@ Este projeto é **aberto a sugestões, correções de bugs, melhorias de código
 .
 ├── README.md                  # Este guia (humanos e IAs)
 ├── LICENSE                    # Licença GNU GPL v3.0 (modelo comunitário / self-hosted)
+├── DEPENDENCIAS_E_CREDITOS.md # Catálogo completo de programas, links oficiais, licenças e origem
 ├── CONTRIBUTING.md            # Guia de contribuição e regras técnicas
 ├── SECURITY.md                # Política de segurança e privacidade de rede local
 ├── .gitattributes             # Padronização de finais de linha (LF/CRLF)

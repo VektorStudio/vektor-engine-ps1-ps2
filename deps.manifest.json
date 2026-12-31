@@ -2,34 +2,76 @@
   "name": "vektor-engine-blueprint",
   "license": "GPL-3.0-or-later",
   "homepage": "https://vektorstudios.blogspot.com/",
+  "releases": "https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest",
   "funding": "https://livepix.gg/vektorstudios",
-  "description": "Manifesto de dependencias externas, toolchains e repositorios de referencia para montagem manual ou por agentes de IA (Claude, Gemini, Codex, etc.).",
+  "fullCatalogDoc": "DEPENDENCIAS_E_CREDITOS.md",
+  "description": "Manifesto completo de programas necessarios, toolchains, emuladores, pacotes NuGet, soundfonts, modelos Android, modulos opcionais de IA e repositorios de referencia para montagem manual ou por agentes de IA.",
   "githubLimitsNote": {
     "gitFileLimitMB": 100,
     "gitFileWarningMB": 50,
     "recommendedOver100MB": [
       "Git LFS (arquivos binarios versionados ate 2 GB por arquivo no plano gratuito)",
-      "GitHub Releases (executaveis, APKs compilados ou toolchains compactadas ate 2 GB por anexo, sem inflar git clone)"
+      "GitHub Releases (instaladores .deb, APKs compilados e pacotes grandes ate 2 GB por anexo, sem inflar git clone)"
     ]
   },
   "prerequisites": [
     {
       "id": "dotnet-sdk",
       "name": ".NET SDK (8.0+)",
+      "url": "https://dotnet.microsoft.com/download/dotnet/8.0",
+      "license": "MIT",
       "checkCommand": "dotnet --version",
-      "requiredFor": "Compilar Ps1EngineStudio.sln (Core + Studio UI Avalonia + testes)"
+      "requiredFor": "Compilar Ps1EngineStudio.sln (Core + Studio UI Avalonia + CLI + Ps2Servidor + testes)"
     },
     {
       "id": "python",
       "name": "Python 3.10+",
+      "url": "https://www.python.org/downloads/",
+      "license": "PSF",
       "checkCommand": "python --version",
-      "requiredFor": "Executar tools/verify/verify.py e scripts utilitarios"
+      "requiredFor": "Executar tools/verify/verify.py, conversores e pipelines"
     },
     {
       "id": "git",
       "name": "Git",
+      "url": "https://git-scm.com/downloads",
+      "license": "GPL-2.0",
       "checkCommand": "git --version",
       "requiredFor": "Clonar repositorios de referencia opcionais"
+    }
+  ],
+  "optionalSystemPrograms": [
+    {
+      "id": "gcc-make",
+      "name": "GNU Make + GCC (w64devkit no Windows / build-essential no Linux)",
+      "url": "https://github.com/skeeto/w64devkit",
+      "requiredFor": "Compilar runtimes/jogos PS1/PS2 e lua_pc"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "url": "https://ffmpeg.org/download.html",
+      "requiredFor": "Conversao de video MPEG-2/STR e audio WAV/OGG"
+    },
+    {
+      "id": "lua-5.4",
+      "name": "Lua 5.4.6",
+      "url": "https://www.lua.org/ftp/lua-5.4.6.tar.gz",
+      "sha256": "7d5ea1b9cb6aa0b59ca3dde1c6adcb57ef83a1ba8e5432c0ecd06bf439b3ad88",
+      "setupScript": "tools/ps2_setup/lua_pc.sh",
+      "requiredFor": "Validacao de scripts Lua 5.4 do PS2 no PC"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "url": "https://www.blender.org/download/",
+      "requiredFor": "Modelagem/exportacao avancada opcional (.glb/.fbx)"
+    },
+    {
+      "id": "android-sdk",
+      "name": "Android SDK + Gradle 8.10+",
+      "url": "https://developer.android.com/studio",
+      "requiredFor": "Compilar tools/ps2_captura_android/ do codigo-fonte"
     }
   ],
   "externalToolchains": [
@@ -37,14 +79,68 @@
       "id": "ps1-toolchain",
       "target": "PS1 (MIPS R3000A)",
       "repo": "https://github.com/Lameguy64/PSn00bSDK",
+      "license": "MPL-2.0",
       "notes": "Compilador mipsel-none-elf-gcc + PSn00bSDK (sdk/ ja contem os arquivos clean-room base; toolchain binaria fica fora do Git em tools/toolchains/)."
+    },
+    {
+      "id": "psxavenc",
+      "target": "PS1 (MDEC .STR / .XA)",
+      "repo": "https://github.com/WonderfulToolchain/psxavenc/releases",
+      "license": "MIT / BSD",
+      "notes": "Codificador de video .STR e audio .XA para PlayStation 1."
     },
     {
       "id": "ps2-toolchain",
       "target": "PS2 (EE / IOP / VU)",
       "repo": "https://github.com/ps2dev/ps2dev",
-      "notes": "ps2dev/ps2sdk (ee-gcc, iop-gcc). Instalar fora do Git (Docker ps2dev ou WSL/toolchain local) para manter o repositorio leve."
+      "license": "AFL-2.0 / BSD",
+      "notes": "ps2dev/ps2sdk (ee-gcc, iop-gcc, dvp-as). Instalar fora do Git (releases ps2dev ou Docker) para manter o repositorio leve."
     }
+  ],
+  "emulators": [
+    {
+      "id": "duckstation",
+      "target": "PS1",
+      "url": "https://github.com/stenzek/duckstation/releases",
+      "biosNote": "Requer BIOS propria do usuario ou OpenBIOS (nunca versionar BIOS Sony)."
+    },
+    {
+      "id": "play",
+      "target": "PS2",
+      "url": "https://purei.org/downloads.php",
+      "biosNote": "Usa BIOS HLE propria (nao exige dump de BIOS)."
+    },
+    {
+      "id": "pcsx2",
+      "target": "PS2",
+      "url": "https://pcsx2.net/downloads/",
+      "biosNote": "Requer dump de BIOS propria do console do usuario."
+    }
+  ],
+  "audioAssets": [
+    {
+      "id": "fluidr3-gm",
+      "name": "FluidR3_GM SoundFont (Frank Wen)",
+      "url": "https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-6_all.deb",
+      "sha256": "9965fbcc6acee17d6f72b685d28c7f968ec64eba14645445b476d5c6cc2eee4c",
+      "license": "MIT",
+      "setupScript": "tools/ps2_setup/soundfont.py",
+      "debianPackage": "fluid-soundfont-gm"
+    }
+  ],
+  "androidCaptureModels": {
+    "setupScript": "tools/ps2_captura_android/baixar_modelos.sh",
+    "checksumFile": "tools/ps2_captura_android/modelos.sha256",
+    "prebuiltApkRelease": "https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest",
+    "sources": [
+      { "name": "Google MediaPipe (Pose, Face, Hand, Selfie, EfficientDet)", "url": "https://storage.googleapis.com/mediapipe-models", "license": "Apache-2.0" },
+      { "name": "Vosk PT-BR Small 0.3", "url": "https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip", "license": "Apache-2.0" }
+    ]
+  },
+  "optionalAiCatalogs": [
+    "src/Ps1Engine.Core/Producao/ia_runtime_catalogo.json",
+    "src/Ps1Engine.Core/Producao/ia_modelos_catalogo.json",
+    "src/Ps1Engine.Core/Producao/ia_ambientes_catalogo.json"
   ],
   "referenceRepos": [
     {
@@ -81,9 +177,10 @@
   "excludedByDesign": [
     "*.pdf (manuais comerciais vendidos separadamente)",
     "bios/, *.BIN, SCPH* (BIOS da Sony — restricao legal)",
-    "VektorEngineLite/ (saidas publicadas Avalonia/.exe — usar GitHub Releases)",
-    "tools/toolchains/, tools/bin/, tools/blender/, tools/ffmpeg/ (dezenas de GB)",
-    "tools/ps2_captura_android/app/src/main/assets/*.task e *.apk (baixar modelos via baixar_modelos.sh ou GitHub Releases)",
+    "VektorEngineLite/ (saidas publicadas — distribuicao via GitHub Releases)",
+    "tools/toolchains/, tools/bin/, tools/blender/, tools/ffmpeg/ (binarios pesados)",
+    "tools/soundfonts/FluidR3_GM.sf2 (141 MB — baixar via tools/ps2_setup/soundfont.py)",
+    "tools/ps2_captura_android/app/src/main/assets/*.task e *.apk (modelos via baixar_modelos.sh; APK pronto em GitHub Releases)",
     ".claude/, codigo_fonte_completo_engine.txt, codigo_fonte_partes/ (caches e dumps locais)"
   ]
 }

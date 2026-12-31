@@ -1,0 +1,19 @@
+{
+  "calibrado": false,
+  "origem": "Valores de partida (16/11/2026), NÃO medidos nesta webcam: vêm das regras gerais de fotografia para fotogrametria (foto nítida, sem estourar nem empretecer, fundo liso, luz por igual). Calibrar com a webcam e o lugar do usuário: python tools/captura_pc/conferir_ambiente.py calibrar --bom <pasta> --ruim <pasta>.",
+  "itens": {
+    "pessoa": {"verde": [0.02, 0.92], "vermelho_fora": [0.02, 0.92]},
+    "nitidez": {"verde_min": 100.0, "vermelho_abaixo": 40.0},
+    "brilho": {"verde": [90.0, 190.0], "vermelho_fora": [60.0, 215.0]},
+    "estourado": {"verde_max": 0.01, "vermelho_acima": 0.05},
+    "preto": {"verde_max": 0.01, "vermelho_acima": 0.05},
+    "contraste": {"verde_min": 35.0, "vermelho_abaixo": 20.0},
+    "ruido": {"verde_max": 3.0, "vermelho_acima": 6.0},
+    "fundo": {"verde_max": 0.02, "vermelho_acima": 0.06},
+    "contraluz": {"verde_max": 40.0, "vermelho_acima": 80.0},
+    "sombra_rosto": {"verde_max": 0.15, "vermelho_acima": 0.35},
+    "cintilacao": {"verde_max": 0.01, "vermelho_acima": 0.03},
+    "enquadramento_corpo": {"verde": [0.6, 0.95], "vermelho_fora": [0.45, 0.98]},
+    "enquadramento_busto": {"verde_min": 0.25, "vermelho_abaixo": 0.15}
+  }
+}

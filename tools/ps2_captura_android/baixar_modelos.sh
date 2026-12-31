@@ -36,6 +36,8 @@ if [ ! -d "$A/model-pt" ]; then
     rm -rf tmp_vosk && mkdir tmp_vosk && unzip -q cache/vosk-model-small-pt-0.3.zip -d tmp_vosk && mv tmp_vosk/vosk-model-small-pt-0.3 "$A/model-pt" && rm -rf tmp_vosk
     echo "vosk-model-small-pt-0.3" > "$A/model-pt/uuid"
 fi
-# o manual do app (39a): o PDF de docs/ps2/manuais, aberto pela tela "Manual" (PdfRenderer)
-cp ../../docs/ps2/manuais/Manual_Tecnico_Ecossistema_Captura_3D_PS2.pdf "$A/manual.pdf"
+# o manual do app (opcional — PDFs privados/comerciais nao ficam neste repositorio)
+if [ -f "../../docs/ps2/manuais/Manual_Tecnico_Ecossistema_Captura_3D_PS2.pdf" ]; then
+    cp ../../docs/ps2/manuais/Manual_Tecnico_Ecossistema_Captura_3D_PS2.pdf "$A/manual.pdf"
+fi
 echo FIM

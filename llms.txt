@@ -10,6 +10,7 @@
 - [ARQUITETURA_DO_PROJETO.md](ARQUITETURA_DO_PROJETO.md): Arquitetura detalhada de pastas e camadas.
 - [GATES.md](GATES.md): Contratos de verificação real (`tools/verify/verify.py`).
 - [deps.manifest.json](deps.manifest.json): Toolchains externas e repositórios open-source de referência.
+- [DEPENDENCIAS_E_CREDITOS.md](DEPENDENCIAS_E_CREDITOS.md): Catálogo completo de programas necessários, pacotes NuGet, emuladores, modelos opcionais, URLs oficiais e licenças.
 
 ## Schemas e receitas prontas
 - [schemas/ps2projeto.schema.json](schemas/ps2projeto.schema.json): Schema de projeto PS2 (`ps2projeto.json`).
