@@ -7,17 +7,20 @@
 **Um editor e ecossistema moderno para criar jogos reais de PlayStation 1 e PlayStation 2.**
 
 <p>
+  <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/actions/workflows/ci.yml"><img src="https://github.com/VektorStudio/vektor-engine-ps1-ps2/actions/workflows/ci.yml/badge.svg" alt="CI Build & Security Hygiene" /></a>
+  <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest"><img src="https://img.shields.io/github/v/release/VektorStudio/vektor-engine-ps1-ps2?label=Linux%20.deb&color=2ea44f&style=flat-square" alt="Linux .deb Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2ea44f?style=flat-square" alt="License GPL-3.0-or-later" /></a>
   <img src="https://img.shields.io/badge/C%23%20%2F%20.NET-8.0-1f6feb?style=flat-square" alt=".NET 8.0" />
   <img src="https://img.shields.io/badge/C99%20%2B%20VU1%20%2B%20Lua-5.4-00599C?style=flat-square" alt="C99 + VU1 + Lua 5.4" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2188ff?style=flat-square" alt="Platform Windows | Linux" />
   <img src="https://img.shields.io/badge/target-PlayStation%201%20%26%202-6f42c1?style=flat-square" alt="Target PlayStation 1 & 2" />
-  <img src="https://img.shields.io/badge/development-active-d29922?style=flat-square" alt="Development Active" />
   <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/website-live-2ea44f?style=flat-square" alt="Website Live" /></a>
 </p>
 
 <p>
   <a href="https://livepix.gg/vektorstudios"><img src="https://img.shields.io/badge/%E2%99%A1%20SPONSOR-LIVEPIX-e91e8c?style=for-the-badge" alt="Sponsor LivePix" /></a>
+  &nbsp;
+  <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-LINUX%20.DEB%20(v1.0.0)-2ea44f?style=for-the-badge" alt="Download Linux .deb" /></a>
   &nbsp;
   <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/SITE%20OFICIAL-VEKTOR%20STUDIOS-5865F2?style=for-the-badge" alt="Site Oficial Vektor Studios" /></a>
 </p>
@@ -293,6 +296,25 @@ Ao abrir este repositório em qualquer ferramenta (Claude Code, Gemini / Antigra
 3. [`ARQUITETURA_DO_PROJETO.md`](ARQUITETURA_DO_PROJETO.md)
 4. [`GATES.md`](GATES.md) e [`deps.manifest.json`](deps.manifest.json)
 5. [`schemas/`](schemas/) e [`prompts/`](prompts/)
+
+---
+
+## Para quem pretende pagar por IA para criar jogos
+
+Se você pretende usar planos pagos de IA (Claude, Gemini, GPT/Codex, etc.) junto com esta engine para criar jogos de PS1 ou PS2, leve estas orientações reais em consideração antes de começar:
+
+### As 5 dicas mais importantes
+1. **Planeje antes de programar.** Um mapa bem definido facilita o trabalho da IA.
+2. **Use referências visuais.** Imagens ajudam a obter resultados mais próximos do desejado.
+3. **Crie os objetos separadamente.** Isso facilita ajustes e melhorias.
+4. **Capriche nos pequenos detalhes.** Texturas, iluminação e imperfeições aumentam o realismo.
+5. **Não aceite a primeira versão.** O resultado apresentado foi alcançado após muitas correções.
+
+### ⚠️ Limitações
+- O desenvolvimento pode consumir muitos tokens de IA.
+- Os custos dependem das ferramentas e do tamanho do projeto.
+- Gráficos muito avançados podem prejudicar o desempenho no PS1/PS2, então é necessário um cálculo de orçamento de hardware como prévia.
+- Mesmo utilizando IA, é necessário acompanhar e corrigir o trabalho de forma constante.
 
 ---
 

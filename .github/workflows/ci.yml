@@ -86,6 +86,16 @@ jobs:
       - name: Build solution (Release)
         run: dotnet build Ps1EngineStudio.sln -c Release --no-restore
 
+      - name: Prepare demo project fixtures and Lua 5.4 for headless Linux tests
+        run: |
+          mkdir -p projects projects_ps2 tools/ps2/lua_pc
+          cp -a examples/demo_ps1 projects/MeuJogoPS1
+          cp -a examples/demo_ps2 projects_ps2/MeuJogoPS2
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4 >/dev/null
+            ln -sf "$(command -v lua5.4)" tools/ps2/lua_pc/lua
+          fi
+
       - name: Run unit tests (diagnostic on headless Linux)
         continue-on-error: true
         run: dotnet test Ps1EngineStudio.sln -c Release --no-build --verbosity minimal

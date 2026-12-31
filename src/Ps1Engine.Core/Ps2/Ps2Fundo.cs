@@ -524,7 +524,7 @@ log('TRIS', total)
 log('OK')
 """;
 
-    /// <summary>A pasta dos temporários (regra 28: <c><TEMP_DIR>/he17</c> quando o D: existe).</summary>
+    /// <summary>A pasta dos temporários (usa <c>Path.GetTempPath()</c>).</summary>
     public static string PastaTemporaria()
     {
         string raiz = Path.Combine(Path.GetTempPath(), "PSX_TEMP_he17");
