@@ -1,3 +1,4 @@
+import tempfile
 """O gate rápido do porte do HL2 (21/11/2026; o plano da equipe, docs/ps2/HL2_PLANO_EQUIPE.md, corte 1).
 
 Só a cena do porte, em minutos, no lugar das 80 minutos do gate ps2 inteiro (que segue valendo no fim de cada bloco):
@@ -24,10 +25,10 @@ from pathlib import Path
 
 PASTA_PCSX2_VAR, PASTA_PCSX2 = "PS1ENGINE_PCSX2_DADOS", "pcsx2_dados_hl2"
 
-PROJETO_PADRAO = Path("<LOCAL_PORT_DIR>/2_JOGOS_TESTE/hl2_teste")
-FOTOS = Path("<LOCAL_PORT_DIR>/1_EXTRACAO/05_CONFERENCIA/gate_rapido")
-TEMP = Path("<TEMP_DIR>/verify/hl2_rapido")
-SAIDA = Path("<LOCAL_PORT_DIR>/2_JOGOS_TESTE/saida")
+PROJETO_PADRAO = Path(os.environ.get("HL2_RAIZ", "")) / "2_JOGOS_TESTE" / "hl2_teste"
+FOTOS = Path(os.environ.get("HL2_RAIZ", "")) / "1_EXTRACAO" / "05_CONFERENCIA" / "gate_rapido"
+TEMP = Path(tempfile.gettempdir()) / "verify" / "hl2_rapido"
+SAIDA = Path(os.environ.get("HL2_RAIZ", "")) / "2_JOGOS_TESTE" / "saida"
 
 
 def _projeto(a) -> Path:

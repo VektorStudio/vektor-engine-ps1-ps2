@@ -134,7 +134,7 @@ def falas_do_alvo(alvo: Path | None, kokoro: str | None, tmp: Path) -> list[Path
 def trocar(origem: Path, saida: Path, alvo: Path | None, kokoro: str | None, tau: float) -> dict:
     import soundfile as sf
     imp, conv, prov = sessoes()
-    with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as t:
+    with tempfile.TemporaryDirectory(dir=None) as t:
         g_tgt = impressao(imp, falas_do_alvo(alvo, kokoro, Path(t)))
     t0 = time.perf_counter()
     y = ler(origem)

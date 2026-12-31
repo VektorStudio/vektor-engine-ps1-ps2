@@ -6,7 +6,7 @@ Malha: um elipsoide com UV em latitude/longitude. Roda com o Python do ComfyUI (
 """
 import sys, os, json
 AQUI = os.path.dirname(os.path.abspath(__file__))
-CU = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("COMFYUI", r"<COMFYUI_DIR>")
+CU = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("COMFYUI", "")
 sys.path.insert(0, CU); os.chdir(CU)
 sys.argv = [sys.argv[0], "--cpu"]
 import numpy as np, torch

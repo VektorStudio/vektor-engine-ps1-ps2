@@ -40,7 +40,7 @@ class TesteSemelhanca(unittest.TestCase):
         return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
 
     def test_mesma_voz_reprova_e_vozes_diferentes_passam(self) -> None:
-        with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as t:
+        with tempfile.TemporaryDirectory(dir=None) as t:
             d = Path(t)
             dora, santa = self._falas(d, "pf_dora"), self._falas(d, "pm_santa")
             iguais, diferentes = d / "iguais", d / "diferentes"

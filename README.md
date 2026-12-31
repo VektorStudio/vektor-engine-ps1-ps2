@@ -229,6 +229,11 @@ Tour animado pelas principais abas do **Vektor Studio** (Mundo & Cena 3D, Terren
    ```powershell
    python tools/verify/verify.py dotnet
    ```
+5. **Empacotar instaladores Debian / Ubuntu (`.deb` `amd64`) nativamente no Linux:**
+   ```bash
+   ./tools/lite/build_deb_linux.sh todas 1.0.0 ./dist/deb
+   ```
+   Ou gere os pacotes `.deb` direto na nuvem em **Actions → Build Linux Debian (.deb) → Run workflow** (também anexados automaticamente nas **GitHub Releases** a cada tag `v*`).
 
 ---
 

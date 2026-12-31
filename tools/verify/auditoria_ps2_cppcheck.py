@@ -1,3 +1,4 @@
+import tempfile
 """AE3 (29/11/2026): o cppcheck (do WSL) sobre o C da engine do PS2 (modelo3d, bancada, modelo2d, prds), na auditoria.
 
 Acha o que o gcc não vê: o índice fora do vetor por conta, o ponteiro nulo depois de testado, a variável usada sem
@@ -109,7 +110,7 @@ def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--so", default="")
-    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/auditoria_ps2/cppcheck"))
+    ap.add_argument("--saida", type=Path, default=Path(tempfile.gettempdir()) / "auditoria_ps2" / "cppcheck")
     a = ap.parse_args(argv)
     ps = [p for p in au.projetos() if not a.so or p.nome in a.so.split(",")]
     acs, tab = etapa_cppcheck(ps, a.saida)

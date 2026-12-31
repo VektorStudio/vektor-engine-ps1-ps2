@@ -201,9 +201,9 @@ public sealed class Ps1SalaAvancadaPanel : UserControl
         return s;
     }
 
-    private static void Por(NumericUpDown[] n, IReadOnlyList<int>? v)
+    private static void Por(NumericUpDown[] n, int[]? v)
     {
-        for (int i = 0; i < 3; i++) n[i].Value = v != null && i < v.Count ? v[i] : 0;
+        for (int i = 0; i < 3; i++) n[i].Value = v != null && i < v.Length ? v[i] : 0;
     }
 
     private static int[] Tirar(NumericUpDown[] n) => [.. n.Select(x => (int)(x.Value ?? 0))];

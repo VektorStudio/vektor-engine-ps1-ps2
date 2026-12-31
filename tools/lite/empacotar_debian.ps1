@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$DotnetExe = "<TEMP_DIR>\dotnet-sdk\dotnet.exe"
+$DotnetExe = "dotnet"
 if (-not (Test-Path $DotnetExe)) {
     $DotnetExe = "dotnet"
 }
@@ -14,7 +14,7 @@ if (-not (Test-Path $DotnetExe)) {
 Write-Host "=== Empacotador Universal Debian (.deb) — Vektor Engine Lite v$Versao ==="
 wsl dpkg-deb --version | Select-Object -First 1
 
-$StageWin = "<TEMP_DIR>\vektor_debian_publish"
+$StageWin = Join-Path ([System.IO.Path]::GetTempPath()) "vektor_debian_publish"
 if (Test-Path $StageWin) { Remove-Item -Recurse -Force $StageWin }
 New-Item -ItemType Directory -Force -Path $StageWin | Out-Null
 
@@ -55,7 +55,7 @@ def chunk(tag, data):
 png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 open(out_png, "wb").write(png)
 print("Icone PNG 256x256 gerado:", out_png, len(png), "bytes")
-'@ | C:\Python314\python.exe - $IconPng
+'@ | python - $IconPng
 
 # Publica CLI linux-x64 uma vez (usado em ambos os pacotes)
 $CliOut = Join-Path $StageWin "cli_linux"

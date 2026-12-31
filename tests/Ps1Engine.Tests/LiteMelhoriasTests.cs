@@ -111,7 +111,7 @@ public sealed class LiteMelhoriasTests
             psi.ArgumentList.Add(Ps2Ferramentas.SemEspacos(proj));
             psi.ArgumentList.Add("LITE_ENGINE=1");
             psi.ArgumentList.Add("LITE_HOME=" + Ps2Ferramentas.SemEspacos(liteHome));
-            psi.ArgumentList.Add("PYTHON=C:/Python314/python.exe");
+            psi.ArgumentList.Add("PYTHON=" + (OperatingSystem.IsWindows() ? "python" : "python3"));
             psi.ArgumentList.Add("all");
             psi.ArgumentList.Add("iso");
 

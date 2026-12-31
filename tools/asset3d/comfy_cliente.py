@@ -26,7 +26,7 @@ import urllib.request
 import uuid
 
 URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
-COMFY = os.environ.get("COMFY_DIR", r"<COMFYUI_DIR>")
+COMFY = os.environ.get("COMFY_DIR", "")
 
 
 class Recusado(RuntimeError):

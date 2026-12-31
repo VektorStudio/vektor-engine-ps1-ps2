@@ -1,3 +1,4 @@
+import tempfile
 """AE6 (28/11/2026): os módulos da engine do PS2 que não usam o hardware, compilados no PC (o gcc do WSL) com o
 AddressSanitizer e o UBSan, e cada autoteste deles (int X_Teste(char *msg, int max)) rodando sozinho, ligado só ao que
 usa (--gc-sections). O que pede o ps2sdk (math3d, draw, kernel...) não compila no PC e fica no emulador.
@@ -265,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--so", default="modelo3d")
-    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/auditoria_ps2/host"))
+    ap.add_argument("--saida", type=Path, default=Path(tempfile.gettempdir()) / "auditoria_ps2" / "host")
     ap.add_argument("--sem-valgrind", action="store_true", help="só o ASan e o UBSan")
     a = ap.parse_args(argv)
     ps = [p for p in au.projetos() if p.nome in a.so.split(",")]

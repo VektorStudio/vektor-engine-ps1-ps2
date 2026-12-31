@@ -1,3 +1,4 @@
+import tempfile
 """AE3 (29/11/2026), a metade do clang-tidy (o do WSL): o analisador estático do clang (clang-analyzer-*) e os achados de
 bug provável (bugprone-*) sobre o C da engine do PS2 (modelo3d, bancada, modelo2d, prds), na auditoria.
 
@@ -144,7 +145,7 @@ def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--so", default="")
-    ap.add_argument("--saida", type=Path, default=Path("<TEMP_DIR>/auditoria_ps2/clang_tidy"))
+    ap.add_argument("--saida", type=Path, default=Path(tempfile.gettempdir()) / "auditoria_ps2" / "clang_tidy")
     a = ap.parse_args(argv)
     ps = [p for p in au.projetos() if not a.so or p.nome in a.so.split(",")]
     acs, tab = etapa_clang_tidy(ps, a.saida)

@@ -2762,7 +2762,7 @@ public sealed class Viewport3DControl : Control
     }
 
     private static void BlitPoeiraFlipbookNoRaster(SoftRaster raster, FrameProjector proj,
-        IReadOnlyList<ViewportPoeiraParticula> parts, int rh, bool ps1Preview)
+        List<ViewportPoeiraParticula> parts, int rh, bool ps1Preview)
     {
         if (parts.Count == 0) return;
         int[] px = raster.Pixels;

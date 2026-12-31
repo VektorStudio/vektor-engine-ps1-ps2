@@ -39,7 +39,7 @@ public sealed class EditTimelineControl : Control
     private static readonly IBrush MutedBrush = new ImmutableSolidColorBrush(Color.FromArgb(140, 17, 17, 27));
     private static readonly IPen LinePen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#313244")), 1);
     private static readonly IPen TickPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#585B70")), 1);
-    private static readonly IPen PlayPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#F38BA8")), 2);
+    private static readonly ImmutablePen PlayPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#F38BA8")), 2);
     private static readonly IPen SelPen = new ImmutablePen(new ImmutableSolidColorBrush(Colors.White), 2);
     private static readonly IPen FadePen = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromArgb(200, 17, 17, 27)), 1.5);
 

@@ -5,7 +5,7 @@ import json
 import os
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-COMFY = os.environ.get("COMFYUI", r"<COMFYUI_DIR>")
+COMFY = os.environ.get("COMFYUI", "")
 
 
 def salvar(nome, grafo):

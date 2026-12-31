@@ -13,11 +13,11 @@ def _caminho(var: str, padrao: str) -> Path:
 
 
 # o disco do Xbox, como o usuário guardou
-ORIGINAL = _caminho("HL2_ORIGINAL", r"<USER_HOME>\Downloads\Half-Life 2")
+ORIGINAL = _caminho("HL2_ORIGINAL", "")
 GAMEMEDIA = ORIGINAL / "GameMedia"
 
 # a pasta do porte no D:
-RAIZ = _caminho("HL2_RAIZ", r"<LOCAL_PORT_DIR>")
+RAIZ = _caminho("HL2_RAIZ", "")
 FERRAMENTAS = RAIZ / "0_FERRAMENTAS"
 EXTRACAO = RAIZ / "1_EXTRACAO"
 MANIFESTO = EXTRACAO / "00_MANIFESTO"

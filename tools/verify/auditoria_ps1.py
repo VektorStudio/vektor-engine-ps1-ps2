@@ -1,3 +1,4 @@
+import tempfile
 """LP9 (28/11/2026): a auditoria automática da engine do PS1, a mesma do PS2 (tools/verify/auditoria_ps2.py) com o
 compilador do PS1 (mipsel-none-elf, o de tools/toolchains/ps1 ou o da variável PS1_GCC_BIN), os includes do PSn00bSDK e
 as flags do Makefile do jogo. As etapas são as de lá, sem cópia: a compilação com os avisos extras e o -fanalyzer, o
@@ -69,7 +70,7 @@ def fora_do_build(p: au.Projeto) -> list[au.Achado]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    temp = Path("<TEMP_DIR>") if Path("D:/").exists() else Path(os.environ.get("TEMP", "."))
+    temp = Path(tempfile.gettempdir())
     ap.add_argument("--saida", type=Path, default=temp / "auditoria_ps1" / time.strftime("%Y%m%d_%H%M%S"))
     ap.add_argument("--gravar-base", action="store_true")
     ap.add_argument("--sem-analyzer", action="store_true")

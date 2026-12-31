@@ -40,7 +40,7 @@ int Plant_TesteHardware(char *msg, int max) { Gs_DoConsole(); snprintf(msg, (siz
 class AuditoriaHostPlantadaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if Path("<TEMP_DIR>").exists() else None)
+        cls.tmp = tempfile.TemporaryDirectory(dir=None)
         raiz = Path(cls.tmp.name)
         src = raiz / "engines" / "ps2" / "plantado"
         src.mkdir(parents=True)

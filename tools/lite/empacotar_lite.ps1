@@ -11,11 +11,11 @@
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$Dotnet = "<TEMP_DIR>\dotnet-sdk\dotnet.exe"
-$Python = "C:\Python314\python.exe"
+$Dotnet = "dotnet"
+$Python = "python"
 $LiteRoot = Join-Path $RepoRoot "VektorEngineLite"
 $DistRoot = Join-Path $LiteRoot "Distribuicao"
-$StagingRoot = "<TEMP_DIR>\vektor_lite_pub"
+$StagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) "vektor_lite_pub"
 
 if (-not (Test-Path $Dotnet)) { throw "dotnet SDK não encontrado em $Dotnet" }
 if (-not (Test-Path $Python)) { throw "Python não encontrado em $Python" }
@@ -192,7 +192,7 @@ function Sync-SharedAssets {
         }
     }
 
-    $pyEmbed = "<TEMP_DIR>\python_embed"
+    $pyEmbed = Join-Path ([System.IO.Path]::GetTempPath()) "python_embed"
     if (Test-Path (Join-Path $pyEmbed "python.exe")) {
         $pyDst = Join-Path $toolsDir "python"
         if (Test-Path $pyDst) { Remove-Item -Recurse -Force $pyDst }

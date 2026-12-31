@@ -683,7 +683,7 @@ public static partial class Program
                 if (livres.Count == 0)
                 {
                     Console.Error.WriteLine("Uso: ps1cli ps2 importar <modelo.glb|.gltf|.fbx|.obj|.ply|.dff> [projeto] [--nome N] [--altura METROS] [--previa]");
-                    Console.Error.WriteLine("  --previa: um projeto novo em <TEMP_DIR> só com o objeto, compilado e aberto no PCSX2 (o projeto não é tocado)");
+                    Console.Error.WriteLine("  --previa: um projeto novo na pasta temporária do sistema só com o objeto, compilado e aberto no PCSX2 (o projeto não é tocado)");
                     return 2;
                 }
                 float altura = float.TryParse(Opt("--altura"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h) ? h : 1f;

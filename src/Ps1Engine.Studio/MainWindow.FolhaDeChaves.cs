@@ -246,7 +246,7 @@ public partial class MainWindow
         foreach (var (part, model) in CharacterRig.ModelSpace(Scene.Objects, root, clip, frame))
         {
             Matrix4x4 m = model * mundo;
-            IReadOnlyList<Vector3> pos = part.Mesh.Positions;
+            List<Vector3> pos = part.Mesh.Positions;
             var feitas = new HashSet<(int, int)>();
             foreach (MeshTriangle t in part.Mesh.Triangles)
             {

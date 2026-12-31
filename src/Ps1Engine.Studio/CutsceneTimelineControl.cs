@@ -39,7 +39,7 @@ public sealed class CutsceneTimelineControl : Control
     private static readonly IBrush OutBrush = new ImmutableSolidColorBrush(Color.FromArgb(150, 0, 0, 0));
     private static readonly IPen LinePen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#313244")), 1);
     private static readonly IPen TickPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#585B70")), 1);
-    private static readonly IPen PlayPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#F38BA8")), 2);
+    private static readonly ImmutablePen PlayPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#F38BA8")), 2);
     private static readonly IPen SelPen = new ImmutablePen(new ImmutableSolidColorBrush(Colors.White), 2);
     private static readonly IPen BoxPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#F9E2AF")), 1, new ImmutableDashStyle([3, 3], 0));
 

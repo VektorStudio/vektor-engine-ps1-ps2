@@ -70,7 +70,7 @@ class VozPerfil(unittest.TestCase):
             self.skipTest("sem o scipy para montar a vogal")
 
     def test_tom_e_formante_separados_na_vogal(self) -> None:
-        with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as d:
+        with tempfile.TemporaryDirectory(dir=None) as d:
             ent = Path(d) / "vogal.wav"
             vogal(ent)
             base = rodar("medir", str(ent))
@@ -93,7 +93,7 @@ class VozPerfil(unittest.TestCase):
         ia = pasta_ia()
         if not (ia / "modelos" / "kokoro" / "kokoro-v1.0.onnx").is_file():
             self.skipTest("sem o modelo do Kokoro")
-        with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as d:
+        with tempfile.TemporaryDirectory(dir=None) as d:
             bruta, pronta = Path(d) / "bruta", Path(d) / "pronta"
             pedido = Path(d) / "kokoro.json"
             pedido.write_text(json.dumps({"voz": "pf_dora", "idioma": "pt-br", "saida": str(bruta / "dora"), "falas": [
@@ -122,7 +122,7 @@ class VozPerfil(unittest.TestCase):
         cadeias = rodar("cadeias")["cadeias"]
         self.assertEqual(sorted(cadeias), sorted(["radio", "alienigena", "monstro", "robo", "zumbi", "crianca", "idoso"]))
         self.assertEqual(cadeias["radio"]["taxa"], 8000)
-        with tempfile.TemporaryDirectory(dir="<TEMP_DIR>" if os.path.isdir("<TEMP_DIR>") else None) as d:
+        with tempfile.TemporaryDirectory(dir=None) as d:
             ent = Path(d) / "ruido.wav"
             ruido = np.random.default_rng(1).standard_normal(44100 * 3) * 0.25
             with wave.open(str(ent), "wb") as w:
