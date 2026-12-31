@@ -1,12 +1,132 @@
-# Vektor Engine (PS1 & PS2) — Código-Fonte & Blueprint para IA
+<div align="center">
 
-[![Licença: GPL v3](https://img.shields.io/badge/Licen%C3%A7a-GPLv3-blue.svg)](LICENSE)
-[![Site Oficial](https://img.shields.io/badge/Site%20Oficial-Vektor%20Studios-1f6feb.svg)](https://vektorstudios.blogspot.com/)
-[![Apoie via LivePix](https://img.shields.io/badge/Apoie%20o%20Projeto-Pix%20%2F%20LivePix-00b894.svg)](#apoie-o-desenvolvimento-da-engine)
+<img src=".github/assets/vektor_logo.png" alt="Vektor Engine Logo" width="150" />
 
-Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arquivo do GitHub) contendo o código-fonte das engines nativas de **PlayStation 1 e PlayStation 2**, a interface **Studio (Avalonia / .NET)**, o runtime C, o SDK clean-room, 19 pipelines de produção (`tools/`), fontes/texturas livres, projetos de demonstração, app Android complementar, testes automatizados, documentação técnica com diagramas e um **Kit IA completo** (`llms.txt`, `AI_CONTEXT.md`, `schemas/`, `prompts/`, `AGENTS.md`, `.cursorrules`, `copilot-instructions.md`) para que qualquer desenvolvedor ou agente de IA (**Claude, Gemini, Codex, Cursor, Copilot, etc.**) consiga montar o ambiente e evoluir o projeto.
+# Vektor Engine
 
-🌐 **Site oficial (notícias, devlogs, downloads e testes em hardware real):** **[https://vektorstudios.blogspot.com/](https://vektorstudios.blogspot.com/)**
+**Um editor e ecossistema moderno para criar jogos reais de PlayStation 1 e PlayStation 2.**
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2ea44f?style=flat-square" alt="License GPL-3.0-or-later" /></a>
+  <img src="https://img.shields.io/badge/C%23%20%2F%20.NET-8.0-1f6feb?style=flat-square" alt=".NET 8.0" />
+  <img src="https://img.shields.io/badge/C99%20%2B%20VU1%20%2B%20Lua-5.4-00599C?style=flat-square" alt="C99 + VU1 + Lua 5.4" />
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2188ff?style=flat-square" alt="Platform Windows | Linux" />
+  <img src="https://img.shields.io/badge/target-PlayStation%201%20%26%202-6f42c1?style=flat-square" alt="Target PlayStation 1 & 2" />
+  <img src="https://img.shields.io/badge/development-active-d29922?style=flat-square" alt="Development Active" />
+  <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/website-live-2ea44f?style=flat-square" alt="Website Live" /></a>
+</p>
+
+<p>
+  <a href="https://livepix.gg/vektorstudios"><img src="https://img.shields.io/badge/%E2%99%A1%20SPONSOR-LIVEPIX-e91e8c?style=for-the-badge" alt="Sponsor LivePix" /></a>
+  &nbsp;
+  <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/SITE%20OFICIAL-VEKTOR%20STUDIOS-5865F2?style=for-the-badge" alt="Site Oficial Vektor Studios" /></a>
+</p>
+
+<p>
+  <a href="https://vektorstudios.blogspot.com/">Site</a> ·
+  <a href="#viewport-3d-em-a%C3%A7%C3%A3o">Viewport 3D</a> ·
+  <a href="#interface-gr%C3%A1fica-abas-e-op%C3%A7%C3%B5es">Interface &amp; Abas</a> ·
+  <a href="#capacidade-real-da-engine">Capacidade Real</a> ·
+  <a href="#in%C3%ADcio-r%C3%A1pido-humanos-ou-ia">Início Rápido</a> ·
+  <a href="#instru%C3%A7%C3%B5es-para-agentes-de-ia">Kit IA</a> ·
+  <a href="#licen%C3%A7a--gnu-gpl-v30-comunit%C3%A1ria--self-hosted">Licença</a> ·
+  <a href="#apoie-o-desenvolvimento-da-engine">Apoie</a>
+</p>
+
+</div>
+
+---
+
+A **Vektor Engine** traz um fluxo de trabalho moderno de editor visual de cenas, malhas, materiais e scripts para o desenvolvimento homebrew real de **PlayStation 1** e **PlayStation 2**. Construa níveis visualmente no **Viewport 3D**, edite vértices/arestas/faces, pinte texturas direto na malha dentro das paletas reais do console, escreva gameplay em **Lua 5.4** ou **nós visuais (`.ps1s`)**, faça prévia instantânea e exporte discos/ISOs prontos para emulador e hardware original.
+
+Sem montar pacotes de renderização à mão. Sem dezenas de utilitários retrô desconectados. Uma única base aberta unindo **Studio Desktop (Avalonia / .NET 8)**, **runtimes nativos em C99 / VU1**, **SDK clean-room**, **19 pipelines de conversão**, **app Android de captura via Wi-Fi** e um **Kit IA completo** pronto para Claude, Gemini, Cursor e GitHub Copilot.
+
+> [!TIP]
+> Se a ideia de criar jogos reais de PlayStation 1 e PlayStation 2 com um editor moderno e código aberto ressoa com você, considere deixar uma ⭐ **estrela** neste repositório. Isso ajuda mais desenvolvedores independentes a descobrirem a Vektor Engine.
+
+---
+
+## Viewport 3D em Ação
+
+O **Viewport 3D** embutido no Studio permite montar cenas, editar geometria no estilo Blender (`Tab`, `G/R/S`, `E`, `F`, `I`, `Ctrl+B`, `Ctrl+R`, `M`), inspecionar o orçamento exato de **RAM/VRAM**, visualizar texturas quantizadas como o **PS1 (15-bit + Dithering)** e o **PS2 (GS 4/8 bits + CLUT)** realmente exibem, e pintar diretamente sobre a malha 3D sincronizada com a UV 2D:
+
+<p align="center">
+  <img src=".github/assets/viewport3d_demo.gif" alt="Demonstração animada do Viewport 3D da Vektor Engine (PS1 e PS2)" width="96%" />
+</p>
+
+| Modo no Viewport 3D | O que faz na prática |
+|---|---|
+| **Prévia fiel de hardware (PS1 & PS2)** | Simula 240 linhas, cor 15-bit com *dithering* (PS1), ordem de desenho sem *backfaces*, texturas GS 4/8-bit com paleta real e redução quádrica de LODs (PS2). |
+| **Edição de malha integrada** | Modos **Vértice (1)**, **Aresta (2)** e **Face (3)** com `Inset (I)`, `Chanfro (Ctrl+B)`, `Corte em laço (Ctrl+R)`, `Extrudar (E)`, `Mesclar (M)`, `Snap (V)` e `Ctrl+Z`. |
+| **Pintura direta na malha 3D + UV 2D** | Pincel, borracha, linha, conta-gotas e balde pintando direto sobre o modelo 3D dentro da paleta real de **256 cores** do console (com índice transparente nativo). |
+| **Inspeção de orçamento em tempo real** | Exibe contagem de triângulos, vértices, KB na RAM do EE / PS1 e bytes exatos ocupados na VRAM do Graphics Synthesizer (ex.: `256×256, 8 bits = 66.560 bytes`). |
+
+---
+
+## Interface Gráfica, Abas e Opções
+
+Tour animado pelas principais abas do **Vektor Studio** (Mundo & Cena 3D, Terreno Procedural, Lógica Lua 5.4 + IA Local, Editor Visual de Nós PS1 e Mapa Real da VRAM 1024×512):
+
+<p align="center">
+  <img src=".github/assets/studio_tabs_demo.gif" alt="Tour pelas abas e opções do Vektor Studio (PS1 e PS2)" width="96%" />
+</p>
+
+### Galeria da Interface (clique nas imagens para ampliar)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps1_viewport.png"><img src=".github/assets/ui/ui_ps1_viewport.png" alt="Viewport 3D PS1" /></a><br/>
+      <strong>Viewport 3D PS1</strong> — Dithering 15-bit, Wireframe, Canais PBR, Luz Assada e Cena
+    </td>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_mundo.png"><img src=".github/assets/ui/ui_ps2_mundo.png" alt="Aba Mundo e Cena 3D PS2" /></a><br/>
+      <strong>Mundo &amp; Cena 3D (PS2)</strong> — Salas, Neblina, Lanterna, Objetos, 4 Vistas e RenderWare
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_editar_malha.png"><img src=".github/assets/ui/ui_ps2_editar_malha.png" alt="Editor de Malha 3D no Viewport" /></a><br/>
+      <strong>Editor de Malha 3D</strong> — Vértice, Aresta, Face, Inset, Chanfro e Loop Cut no Viewport
+    </td>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_previa_gs.png"><img src=".github/assets/ui/ui_ps2_previa_gs.png" alt="Prévia GS 8-bit e LODs PS2" /></a><br/>
+      <strong>Prévia GS &amp; LODs (PS2)</strong> — Textura 8-bit real, redução quádrica e orçamento RAM/VRAM
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps1_pintura_malha.png"><img src=".github/assets/ui/ui_ps1_pintura_malha.png" alt="Pintura 3D direta na malha com paleta PS1" /></a><br/>
+      <strong>Pintura 3D + Paleta 256 Cores</strong> — Pinte direto no modelo com visualização UV 2D ao vivo
+    </td>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_terreno.png"><img src=".github/assets/ui/ui_ps2_terreno.png" alt="Gerador Procedural de Terreno PS2" /></a><br/>
+      <strong>Gerador Procedural de Terreno (PS2)</strong> — Mapa de altura, morros, estradas e relevo
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_lua.png"><img src=".github/assets/ui/ui_ps2_lua.png" alt="Editor de Lógica Lua 5.4 com IA Local" /></a><br/>
+      <strong>Lógica Lua 5.4 + IA Local (PS2)</strong> — Editor embutido com validação de script no PC
+    </td>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps1_nos.png"><img src=".github/assets/ui/ui_ps1_nos.png" alt="Editor Visual de Nós PS1" /></a><br/>
+      <strong>Editor Visual de Nós (PS1)</strong> — Fluxo de eventos compilado para a VM <code>eventos.ps1s</code>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps1_vram.png"><img src=".github/assets/ui/ui_ps1_vram.png" alt="Mapa Real da VRAM 1024x512 do PS1" /></a><br/>
+      <strong>Mapa Real da VRAM 1024×512 (PS1)</strong> — Layout exato de Framebuffers, TIMs e CLUTs
+    </td>
+    <td align="center" width="50%">
+      <a href=".github/assets/ui/ui_ps2_material_gs.png"><img src=".github/assets/ui/ui_ps2_material_gs.png" alt="Inspeção de Material GS PS2" /></a><br/>
+      <strong>Material GS (PS2)</strong> — Conferência exata de 8-bit/CLUT e bytes reais na VRAM
+    </td>
+  </tr>
+</table>
+
+### Rodando em PlayStation 1 e PlayStation 2 reais
 
 <p align="center">
   <img src=".github/assets/showcase_ps1.jpg" alt="PlayStation 1 — projeto rodando na engine" width="46%" />
@@ -14,10 +134,19 @@ Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arq
   <img src=".github/assets/showcase_ps2.jpg" alt="PlayStation 2 — projeto rodando na engine" width="46%" />
 </p>
 
-> **Fora deste repositório por design:**
-> - Manuais comerciais em PDF (vendidos separadamente).
-> - BIOS da Sony (restrição legal — nunca versionar).
-> - Toolchains, emuladores, binários pré-compilados, APKs e repositórios de referência de terceiros (listados em [`deps.manifest.json`](deps.manifest.json)).
+---
+
+## Capacidade Real da Engine
+
+| Pilar | Recursos reais presentes no código-fonte |
+|---|---|
+| **Engine PS1 (`runtime/`, `sdk/`, `engines/ps1/`)** | C99 puro em ponto fixo **Q12/Q16.16** (zero `float`/`double`, zero `malloc` no loop), orçamento **2 MB RAM / 1 MB VRAM**, SDK clean-room (`PSn00bSDK`), VM de eventos `.ps1s`, mapas VRAM 1024×512, multi-disco, áudio SPU/XA e vídeo MDEC `.STR`. |
+| **Engine PS2 (`engines/ps2/`)** | C99 + **VU1** + **Lua 5.4** embutido, renderização 3D/2D (`modelo3d`/`modelo2d`), importação `.glb`/`.fbx`/`.gltf`/`.obj`/`.dff` (RenderWare com skin/animação), rede LAN/ENet/lobby, vídeo MPEG-2 IPU e empacotamento de ISO em modo entrega (`PS2_ENTREGA`). |
+| **Vektor Studio (`src/`)** | Desktop multiplataforma em **C# / .NET 8 + Avalonia 11**, Viewport 3D interativo, editor de malha, pintura 3D, editor visual de nós, editor Lua, gerador de terreno, depurador de VRAM, CLI (`ps1cli`) e servidor dedicado Linux/Windows (`Ps2Servidor`). |
+| **App Android (`tools/ps2_captura_android/`)** | Aplicativo Kotlin/Gradle complementar para captura 3D/ARCore, transmissão Wi-Fi local (mDNS `_ps2scan3d._tcp`) e atualização OTA com conferência SHA-256. |
+| **Pipelines & Kit IA (`tools/`, `schemas/`, `prompts/`)** | 19 pipelines de conversão/auditoria, fontes OFL, 498 texturas CC0, 5 projetos de exemplo/demo, `llms.txt`, `AI_CONTEXT.md`, JSON Schemas e auto-descoberta para Claude, Gemini, Cursor e Copilot. |
+
+> **Fora deste repositório por design:** manuais comerciais em PDF (vendidos separadamente), BIOS da Sony (restrição legal), toolchains binárias, emuladores, APKs compilados e repositórios de referência de terceiros (listados em [`deps.manifest.json`](deps.manifest.json)).
 
 ---
 
@@ -41,8 +170,9 @@ Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arq
 ├── .github/
 │   ├── FUNDING.yml            # Botão oficial de apoio no GitHub
 │   ├── copilot-instructions.md# Instruções automáticas para GitHub Copilot
+│   ├── ISSUE_TEMPLATE/        # Templates estruturados de Bug e Feature
 │   ├── workflows/ci.yml       # CI automático (.NET 8 build + auditoria de segurança)
-│   └── assets/                # Imagens oficiais do projeto e QR code de apoio
+│   └── assets/                # Logo, GIFs do Viewport 3D, capturas da UI e QR code
 ├── scripts/
 │   ├── bootstrap.ps1          # Bootstrap Windows (com -CloneRefs opcional)
 │   └── bootstrap.sh           # Bootstrap Linux/macOS (com --clone-refs opcional)
@@ -53,7 +183,7 @@ Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arq
 │   ├── demo_ps1/              # Projeto real de referência PS1 3D (código e JSONs)
 │   ├── demo_ps1_2d/           # Projeto real de referência PS1 2D
 │   └── demo_ps2/              # Projeto real de referência PS2 3D (Lua + fontes C)
-├── Ps1EngineStudio.sln        # Solução .NET (Core + Studio UI + Testes)
+├── Ps1EngineStudio.sln        # Solução .NET 8 (Core + Studio UI + CLI + Servidor + Testes)
 ├── Directory.Build.props      # Configurações compartilhadas de build .NET
 ├── Makefile                   # Alvos de build do runtime PS1
 ├── src/                       # Código-fonte C# (Core + Interface Avalonia PS1/PS2)
@@ -91,7 +221,7 @@ Repositório enxuto (**~75 MB** em disco, bem abaixo do limite de 100 MB por arq
 2. **Opcional — baixar os repositórios open-source de referência PS2** (clonagem `--depth 1` em `engines/ps2/terceiros/referencias/`, ignorada pelo Git):
    - Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1 -CloneRefs`
    - Linux / macOS: `./scripts/bootstrap.sh --clone-refs`
-3. **Compilar a solução .NET:**
+3. **Compilar a solução .NET 8:**
    ```powershell
    dotnet build Ps1EngineStudio.sln -c Release
    ```
@@ -115,7 +245,7 @@ Ao abrir este repositório em qualquer ferramenta (Claude Code, Gemini / Antigra
 
 ## Limites do GitHub (observação importante)
 
-Este pacote foi montado para ficar enxuto (**~75 MB** em disco, nenhum arquivo próximo de 50/100 MB). Caso você adicione arquivos maiores futuramente:
+Este pacote foi montado para manter todos os arquivos leves e bem abaixo do limite individual de 100 MB do GitHub (**nenhum arquivo próximo de 50 MB**). Caso você adicione arquivos maiores futuramente:
 - **Git padrão:** limite de **100 MB por arquivo** (aviso a partir de 50 MB).
 - **Acima de 100 MB:** use **Git LFS** (até 2 GB por arquivo no plano gratuito) ou **GitHub Releases** (até 2 GB por anexo, sem inflar o `git clone` — recomendado para executáveis publicados, APKs e pacotes de toolchain).
 
