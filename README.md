@@ -20,19 +20,21 @@
 <p>
   <a href="https://livepix.gg/vektorstudios"><img src="https://img.shields.io/badge/%E2%99%A1%20SPONSOR-LIVEPIX-e91e8c?style=for-the-badge" alt="Sponsor LivePix" /></a>
   &nbsp;
+  <a href="https://discord.gg/S6GFtdA4Z"><img src="https://img.shields.io/badge/JOIN-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Vektor Studios Discord" /></a>
+  &nbsp;
   <a href="https://github.com/VektorStudio/vektor-engine-ps1-ps2/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-LINUX%20.DEB%20%2B%20APK%20(v1.0.0)-2ea44f?style=for-the-badge" alt="Download Linux .deb e Android APK" /></a>
   &nbsp;
-  <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/SITE%20OFICIAL-VEKTOR%20STUDIOS-5865F2?style=for-the-badge" alt="Site Oficial Vektor Studios" /></a>
+  <a href="https://vektorstudios.blogspot.com/"><img src="https://img.shields.io/badge/SITE%20OFICIAL-VEKTOR%20STUDIOS-1f6feb?style=for-the-badge" alt="Site Oficial Vektor Studios" /></a>
 </p>
 
 <p>
   <a href="https://vektorstudios.blogspot.com/">Site</a> ·
+  <a href="https://discord.gg/S6GFtdA4Z">Discord</a> ·
   <a href="#viewport-3d-em-a%C3%A7%C3%A3o">Viewport 3D</a> ·
   <a href="#interface-gr%C3%A1fica-abas-e-op%C3%A7%C3%B5es">Interface &amp; Abas</a> ·
   <a href="#qualidades-e-capacidade-real-da-engine">Qualidades</a> ·
   <a href="#requisitos-de-hardware-pc--notebook">Requisitos</a> ·
   <a href="#programas-necess%C3%A1rios-depend%C3%AAncias-e-origem">Dependências</a> ·
-  <a href="#roadmap--o-que-pode-e-ser%C3%A1-melhorado">Roadmap</a> ·
   <a href="#apoie-o-desenvolvimento-da-engine">Apoie</a>
 </p>
 
@@ -394,3 +396,21 @@ Se este projeto te ajudou, te inspirou ou você quer ver a **Vektor Engine** con
 3. Confirme o Pix no aplicativo do seu banco.
 
 Muito obrigado a todos que apoiam, testam, compartilham e contribuem com o projeto!
+
+---
+
+## Entre na Comunidade Vektor Studios (Discord)
+
+Quer acompanhar de perto o desenvolvimento das engines de **PlayStation 1** e **PlayStation 2**, tirar dúvidas sobre instalação, compartilhar seus projetos, testar novas builds em emuladores ou consoles reais e trocar ideias sobre produção de jogos retrô?
+
+Faça parte da comunidade oficial da **Vektor Studios** no Discord! Seja você programador, artista 3D/2D, compositor, testador de hardware real, entusiasta de IA ou alguém começando agora a criar seu primeiro jogo de PS1/PS2, você é muito bem-vindo por lá.
+
+<p align="center">
+  <a href="https://discord.gg/S6GFtdA4Z">
+    <img src="https://img.shields.io/badge/ENTRAR%20NA%20COMUNIDADE-DISCORD%20VEKTOR%20STUDIOS-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar no Discord da Comunidade Vektor Studios" />
+  </a>
+</p>
+
+<p align="center">
+  <strong>👉 <a href="https://discord.gg/S6GFtdA4Z">https://discord.gg/S6GFtdA4Z</a></strong>
+</p>

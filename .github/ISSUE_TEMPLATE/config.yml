@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 💬 Comunidade Vektor Studios no Discord
+    url: https://discord.gg/S6GFtdA4Z
+    about: Entre para trocar ideias sobre as engines de PS1/PS2, produção de jogos e testes.
   - name: 🌐 Site Oficial Vektor Studios (Notícias, Downloads e Testes)
     url: https://vektorstudios.blogspot.com/
     about: Acompanhe devlogs, builds de teste e demonstrações em PS1 e PS2 reais.
