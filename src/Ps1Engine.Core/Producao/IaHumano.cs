@@ -316,7 +316,7 @@ public static class IaHumano
     }
 
     /// <summary>A cor de cada vértice da malha reduzida: a do vértice mais perto da malha original (uma grade de busca).</summary>
-    private static Vector3[] CoresPerto(IReadOnlyList<Vector3> pos, Vector3[] orig, Vector3[] cores)
+    private static Vector3[] CoresPerto(List<Vector3> pos, Vector3[] orig, Vector3[] cores)
     {
         Vector3 mn = new(float.MaxValue), mx = new(float.MinValue);
         foreach (Vector3 v in orig)
@@ -423,7 +423,7 @@ public static class IaHumano
     /// A textura da vista: o quadrado em volta da silhueta, em 256×256; e a projeção de um ponto da malha (espaço da
     /// câmera, ver <see cref="Fazer"/>) para o S,T dela: a caixa da malha vista de frente casa com a caixa da silhueta.
     /// </summary>
-    private static (byte[]? Png, Func<Vector3, Vector2>? Proj) Projecao(byte[] imagem, IReadOnlyList<Vector3> pos, IReadOnlyList<(int, int, int)> tris, int ladoTex)
+    private static (byte[]? Png, Func<Vector3, Vector2>? Proj) Projecao(byte[] imagem, List<Vector3> pos, IReadOnlyList<(int, int, int)> tris, int ladoTex)
     {
         using SKBitmap? bmp = SKBitmap.Decode(imagem);
         if (bmp == null || Silhueta(bmp) is not { } s) return (null, null);

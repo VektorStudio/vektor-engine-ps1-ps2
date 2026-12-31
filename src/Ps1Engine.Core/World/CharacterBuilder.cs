@@ -695,7 +695,7 @@ public static class CharacterBuilder
     }
 
     /// <summary>Grava assets/chars/PERSnn.CHR (só os que mudaram) e apaga os que sobraram de personagens que saíram.</summary>
-    private static void WriteBlobs(string projectDir, IReadOnlyList<BakedCharacter> chars, List<string> log)
+    private static void WriteBlobs(string projectDir, List<BakedCharacter> chars, List<string> log)
     {
         string dir = Path.Combine(projectDir, "assets", BlobFolder);
         Directory.CreateDirectory(dir);

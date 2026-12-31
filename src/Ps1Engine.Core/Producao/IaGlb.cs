@@ -50,7 +50,7 @@ public static class IaGlb
 
         public int Imagem(byte[] png) => View(png);
 
-        public int Floats(IReadOnlyList<float[]> itens, string tipo, bool minMax = false)
+        public int Floats(List<float[]> itens, string tipo, bool minMax = false)
         {
             int comps = itens.Count > 0 ? itens[0].Length : 1;
             var b = new byte[itens.Count * comps * 4];

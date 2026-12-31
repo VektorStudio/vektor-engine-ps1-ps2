@@ -60,7 +60,7 @@ public static class CharacterPose
     /// </summary>
     public static Vector3? TipLocal(SceneObject part)
     {
-        IReadOnlyList<Vector3> pos = part.Mesh.Positions;
+        List<Vector3> pos = part.Mesh.Positions;
         if (pos.Count == 0) return null;
         Vector3 meio = Vector3.Zero;
         foreach (Vector3 p in pos) meio += p;

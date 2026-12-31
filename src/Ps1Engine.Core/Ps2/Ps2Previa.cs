@@ -32,7 +32,7 @@ public static class Ps2Previa
 
     /// <summary>As pastas dos objetos fora do jogo.</summary>
     public static List<string> ObjetosFora(string projectDir) =>
-        Directory.Exists(Fora(projectDir)) ? [.. Directory.GetDirectories(Fora(projectDir)).Select(Path.GetFileName).Order(StringComparer.Ordinal)!] : [];
+        Directory.Exists(Fora(projectDir)) ? [.. Directory.GetDirectories(Fora(projectDir)).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)] : [];
 
     /// <summary>A prévia do objeto <paramref name="pasta"/> (em assets/ia ou, se descartado, em assets/ia_fora).</summary>
     public static PreviaPs2 De(string projectDir, string pasta)
