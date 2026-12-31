@@ -26,10 +26,10 @@
   <a href="https://vektorstudios.blogspot.com/">Site</a> ·
   <a href="#viewport-3d-em-a%C3%A7%C3%A3o">Viewport 3D</a> ·
   <a href="#interface-gr%C3%A1fica-abas-e-op%C3%A7%C3%B5es">Interface &amp; Abas</a> ·
-  <a href="#capacidade-real-da-engine">Capacidade Real</a> ·
+  <a href="#qualidades-e-capacidade-real-da-engine">Qualidades</a> ·
+  <a href="#requisitos-de-hardware-pc--notebook">Requisitos</a> ·
+  <a href="#roadmap--o-que-pode-e-ser%C3%A1-melhorado">Roadmap</a> ·
   <a href="#in%C3%ADcio-r%C3%A1pido-humanos-ou-ia">Início Rápido</a> ·
-  <a href="#instru%C3%A7%C3%B5es-para-agentes-de-ia">Kit IA</a> ·
-  <a href="#licen%C3%A7a--gnu-gpl-v30-comunit%C3%A1ria--self-hosted">Licença</a> ·
   <a href="#apoie-o-desenvolvimento-da-engine">Apoie</a>
 </p>
 
@@ -136,7 +136,14 @@ Tour animado pelas principais abas do **Vektor Studio** (Mundo & Cena 3D, Terren
 
 ---
 
-## Capacidade Real da Engine
+## Qualidades e Capacidade Real da Engine
+
+### Por que usar a Vektor Engine?
+- **Fidelidade real ao silício:** pensada desde o primeiro dia para rodar em **PlayStation 1** (2 MB RAM, 1 MB VRAM, ponto fixo Q12/Q16.16, zero `float`/`malloc` no loop) e **PlayStation 2** (32 MB EE RAM, 4 MB GS VRAM, VU1 e modo entrega `PS2_ENTREGA` sem travamentos em console físico).
+- **Tudo integrado em um só Studio:** Viewport 3D interativo, editor de malha estilo Blender, pintura direta na malha dentro da paleta de 256 cores, editor visual de nós (`.ps1s`), editor Lua 5.4, gerador procedural de terreno e mapa real da VRAM 1024×512.
+- **Multiplataforma de verdade:** roda nativamente em **Windows** e **Linux** (incluindo empacotamento nativo Debian/Ubuntu `.deb` `amd64`), além do app complementar **Android** com transmissão Wi-Fi local (mDNS) e atualização OTA verificada por SHA-256.
+- **Funciona 100% manual ou assistida por IA:** você não precisa de GPU cara nem de IA para criar jogos — o modo manual é completo, e o **Kit IA** (`llms.txt`, `AI_CONTEXT.md`, `schemas/`, `prompts/`, `AGENTS.md`, `.cursorrules`, `copilot-instructions.md`) permite acelerar o trabalho com Claude, Gemini, Cursor, Copilot ou modelos locais.
+- **100% Código Aberto (GPL v3.0) e *Self-Hosted*:** sem assinaturas, sem *lock-in*, sem telemetria invasiva e sem exposição de dados da sua rede local.
 
 | Pilar | Recursos reais presentes no código-fonte |
 |---|---|
@@ -147,6 +154,47 @@ Tour animado pelas principais abas do **Vektor Studio** (Mundo & Cena 3D, Terren
 | **Pipelines & Kit IA (`tools/`, `schemas/`, `prompts/`)** | 19 pipelines de conversão/auditoria, fontes OFL, 498 texturas CC0, 5 projetos de exemplo/demo, `llms.txt`, `AI_CONTEXT.md`, JSON Schemas e auto-descoberta para Claude, Gemini, Cursor e Copilot. |
 
 > **Fora deste repositório por design:** manuais comerciais em PDF (vendidos separadamente), BIOS da Sony (restrição legal), toolchains binárias, emuladores, APKs compilados e repositórios de referência de terceiros (listados em [`deps.manifest.json`](deps.manifest.json)).
+
+---
+
+## Requisitos de Hardware (PC / Notebook)
+
+A **Vektor Engine** foi projetada para rodar bem até em notebooks modestos no modo manual, escalando para máquinas com GPU dedicada caso você queira usar emulação PS2 pesada ou modelos de IA locais (totalmente opcionais).
+
+| Perfil | Mínimo (Studio + Código + PS1 + Build PS2) | Recomendado (Viewport 3D fluido + Emulação PS2) | Opcional — Produção com IA Local (3D / Texturas / LLM) |
+|---|---|---|---|
+| **Sistema Operacional** | Windows 10/11 (64-bit) ou Linux Debian / Ubuntu / Mint (`amd64`) | Windows 10/11 (64-bit) ou Linux `amd64` atualizado | Windows 10/11 (64-bit) ou Linux `amd64` com drivers CUDA/ROCm |
+| **Processador (CPU)** | Dual-Core / Quad-Core 64-bit (Intel i3 / Ryzen 3 ou equivalente) | Quad-Core / Hexa-Core (Intel i5 / Ryzen 5 ou superior) | 8+ núcleos (Intel i7 / Ryzen 7 ou superior) |
+| **Memória RAM** | **8 GB** *(mínimo 4 GB apenas para CLI / edição leve)* | **16 GB** | **16 GB a 32 GB** |
+| **Placa de Vídeo (GPU)** | Integrada com OpenGL 3.3+ (Intel UHD / AMD Vega / similar) | Dedicada ou integrada moderna com **4+ GB VRAM** (OpenGL 4.5 / Vulkan 1.2) | Dedicada **NVIDIA (CUDA)** ou **AMD (ROCm/Vulkan)** com **8 GB a 16 GB VRAM** |
+| **Armazenamento** | **2 GB livres** (código + Studio + toolchains básicas) | **10 GB livres em SSD** (projetos, builds e emuladores) | **20 GB a 40 GB livres em SSD** (pesos de modelos de IA locais) |
+| **Software Base** | `.NET 8 SDK`, `Python 3.10+`, `Git` | + `DuckStation` (PS1), `Play!` ou `PCSX2` (PS2), `Blender` (opcional) | + `ComfyUI` / runtimes de IA configurados sob demanda |
+
+> **Nota:** o uso de IA local é **100% opcional**. Todo o editor visual, o Viewport 3D, a programação em C/Lua/nós e a geração de discos/ISOs para PS1 e PS2 funcionam normalmente sem placa de vídeo dedicada.
+
+---
+
+## Roadmap — O que pode e será melhorado
+
+Este é um projeto vivo e em evolução contínua. Entre os pontos que podem e serão aprimorados ao longo do tempo pela comunidade e pelos mantenedores:
+
+- **Performance e microprogramas no hardware real:** evolução do pipeline VU1 no PS2 (incluindo skinning de 4 ossos com iluminação dentro do limite da memória VU), melhorias contínuas no MDEC/IPU e validação cada vez mais ampla em consoles físicos (PS1 e PS2 via OPL/CD/DVD).
+- **Viewport 3D e fluxo artístico:** atalhos e ferramentas extras de modelagem/UV, pré-visualização de shaders/efeitos de hardware (neblina, iluminação dinâmica e partículas) e integração ainda mais fluida com Blender e formatos RenderWare.
+- **Mais exemplos jogáveis e kits de gênero:** novos projetos de referência completos (terror clássico, plataforma, corrida, RPG e 2D retrô) com documentação passo a passo.
+- **Distribuição pronta para usuários finais:** publicação regular de instaladores prontos via **GitHub Releases** (`.deb` para Debian/Ubuntu/Mint, pacotes Windows e `.apk` do app Android de captura).
+- **Qualidade, testes e acessibilidade:** ampliação dos testes automatizados no Linux/Windows CI, traduções completas da interface (`pt-BR`, `en-US`, `es-ES`) e guias acessíveis para iniciantes em desenvolvimento retrô.
+
+---
+
+## Sugestões, Correções e Apoio da Comunidade
+
+Este projeto é **aberto a sugestões, correções de bugs, melhorias de código, ideias de recursos e testes** em emuladores ou consoles reais!
+
+- Encontrou um bug ou tem uma ideia? Abra uma [**Issue**](../../issues/new/choose) usando nossos templates prontos.
+- Quer corrigir algo, melhorar a compatibilidade ou adicionar um recurso? Envie um **Pull Request** seguindo o [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Quer conversar, tirar dúvidas ou compartilhar seus jogos feitos na engine? Participe nas [**Discussions**](../../discussions).
+
+**Apoio de qualquer forma é válido e faz diferença:** testar em um PS1/PS2 real, relatar um erro, melhorar a documentação, traduzir textos, deixar uma ⭐ estrela, divulgar para outros desenvolvedores ou contribuir financeiramente!
 
 ---
 
