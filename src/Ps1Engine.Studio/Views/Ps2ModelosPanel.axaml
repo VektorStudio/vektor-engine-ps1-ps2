@@ -73,7 +73,7 @@
         <Button x:Name="ImportarBotao" Classes="acao" Content="📥 Importar modelo..." Click="OnImportarClick" />
         <TextBlock Classes="dica" Text=".obj, .fbx, .gltf, .glb, .ply ou .dff (com as texturas ao lado). Também dá para arrastar o arquivo para a janela. Com esqueleto, o Studio pergunta se é o jogador, um ator ou um objeto parado." />
         <Button x:Name="PreviaPcsx2Botao" Classes="acao" Content="🎮 Ver no PCSX2..." Click="OnPreviaPcsx2Click" />
-        <TextBlock Classes="dica" Text="Um modelo visto como o PS2 mostra, sem entrar no jogo: um projeto novo só com ele (em <TEMP_DIR>) é compilado e aberto no PCSX2, com o relatório da textura, da colisão e do orçamento." />
+        <TextBlock Classes="dica" Text="Um modelo visto como o PS2 mostra, sem entrar no jogo: um projeto novo só com ele (na pasta temporária do sistema) é compilado e aberto no PCSX2, com o relatório da textura, da colisão e do orçamento." />
         <Button x:Name="BibliotecaBotao" Classes="acao" Content="📚 Da biblioteca..." Click="OnBibliotecaClick" />
         <TextBlock Classes="dica" Text="Um modelo da biblioteca da engine (a mesma do PS1, biblioteca/pacotes), com as texturas originais do pacote e o tamanho dele. A licença do pacote é conferida e o crédito vai para o creditos_biblioteca.json do jogo." />
         <Button x:Name="PreviaBotao" Classes="acao" Content="🔍 Textura, UV e aprovar..." Click="OnPreviaClick" />
