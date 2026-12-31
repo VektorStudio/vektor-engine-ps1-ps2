@@ -106,7 +106,7 @@ public sealed class Hl2CelulasTests
             Assert.Equal(5, Ps2Projeto.GerarModelos(p, []));
             string src = File.ReadAllText(Path.Combine(p, "src", "modelos_ia.c"));
             Assert.Single(System.Text.RegularExpressions.Regex.Matches(src, @"static const unsigned char s_tex\d+\[\]"));
-            Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(src, @"s_tex0, s_clut0").Count);
+            Assert.Equal(5, System.Text.RegularExpressions.Regex.Count(src, @"s_tex0, s_clut0"));
         }
         finally
         {
@@ -122,7 +122,7 @@ public sealed class Hl2CelulasTests
         {
             Assert.Equal(3, Ps2Projeto.GerarModelos(p, []));
             string src = File.ReadAllText(Path.Combine(p, "src", "modelos_ia.c"));
-            Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"static const unsigned char s_tex\d+\[\]").Count);
+            Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(src, @"static const unsigned char s_tex\d+\[\]"));
         }
         finally
         {

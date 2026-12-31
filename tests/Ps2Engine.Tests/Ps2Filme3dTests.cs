@@ -39,7 +39,7 @@ public sealed partial class Ps2Filme3dTests
         var pal = new GradeDeTempo(ModoVideo.Pal);
         // os mesmos números nas duas funções do console
         Assert.Contains($"num = modo == FILME_PAL ? {pal.Numerador} : {ntsc.Numerador}, den = modo == FILME_PAL ? {pal.Denominador} : {ntsc.Denominador};", c, StringComparison.Ordinal);
-        Assert.Equal(2, Regex.Matches(c, "num = modo == FILME_PAL").Count);
+        Assert.Equal(2, Regex.Count(c, "num = modo == FILME_PAL"));
     }
 
     private static string Exemplo() => Path.Combine(Raiz.Repo(), "tests", "Ps2Engine.Tests", "Data", "filme3d_exemplo.psmov3d");

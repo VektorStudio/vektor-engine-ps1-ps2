@@ -157,7 +157,7 @@ public sealed partial class Ps2DiretorTests : IDisposable
         string views = Path.Combine(Raiz.Repo(), "src", "Ps1Engine.Studio", "Views");
         string diretor = File.ReadAllText(Path.Combine(views, "Ps2DiretorPanel.axaml"));
         Assert.Contains("<TabControl x:Name=\"DiretorAbas\"", diretor, StringComparison.Ordinal);
-        Assert.Equal(2, Regex.Matches(diretor, "<TabItem ").Count);
+        Assert.Equal(2, Regex.Count(diretor, "<TabItem "));
         Match gravar = Regex.Match(diretor, "<Button x:Name=\"DiretorGravar\"[^>]*>");
         Assert.Contains("Classes=\"acao primario\"", gravar.Value, StringComparison.Ordinal);
         Assert.DoesNotContain("Background=", gravar.Value, StringComparison.Ordinal);

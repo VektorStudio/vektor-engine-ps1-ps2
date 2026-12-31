@@ -84,7 +84,7 @@ public sealed class CapaTests : IDisposable
         byte[] pdf = lido.Pdf(_dir);
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
         string s = System.Text.Encoding.Latin1.GetString(pdf);
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(s, @"/Type\s*/Page[^s]").Count);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(s, @"/Type\s*/Page[^s]"));
     }
 
     [Fact]

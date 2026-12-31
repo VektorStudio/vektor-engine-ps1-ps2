@@ -190,7 +190,7 @@ public sealed class Ps2IsoTests : IDisposable
         string modelo = Path.Combine(new Ps2Ferramentas(Raiz.Repo()).Modelos, "modelo3d");
         Assert.Contains("-DPS2_ENTREGA", File.ReadAllText(Path.Combine(modelo, "Makefile")), StringComparison.Ordinal);
         string main = File.ReadAllText(Path.Combine(modelo, "src", "main.c"));
-        Assert.True(Regex.Matches(main, @"#ifn?def PS2_ENTREGA").Count >= 14, "os autotestes do boot e do laço ficam fora da entrega");
+        Assert.True(Regex.Count(main, @"#ifn?def PS2_ENTREGA") >= 14, "os autotestes do boot e do laço ficam fora da entrega");
     }
 
     /// <summary>
